@@ -282,6 +282,19 @@ extension OverlayModelTests {
         #expect(!model.isVisible)
     }
 
+    /// The firmware keeps the layer on after a modifier, waiting for the key it goes with.
+    @Test mutating func aModifierDoesNotUseUpTheLayerForTheNextKey() throws {
+        useOneShotLayout()
+        let index = try #require(layout.layers[1].keys.firstIndex { $0.tap?.code.contains("SHIFT") == true })
+        rest(on: 0)
+        hold(1)
+        release(layerKey)
+        press(VoyagerGeometry.keys[index].matrix)
+        release(VoyagerGeometry.keys[index].matrix)
+        scheduler.advance(by: .seconds(5))
+        #expect(shownLayer == OverlayLayer(layout: layout, index: 1, base: 0))
+    }
+
     /// The same layer may also be turned on to stay by a combo, which the layout does not tell.
     @Test mutating func aLayerThatOutlivesTheNextKeyIsTheBase() {
         useOneShotLayout()

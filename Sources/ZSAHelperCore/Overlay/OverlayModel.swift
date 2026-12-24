@@ -42,10 +42,17 @@ public final class OverlayModel {
 
     public func handle(_ event: KeyEvent) {
         if event.isDown {
-            baseLayer.keyDown(event.key)
+            baseLayer.keyDown(event.key, isModifier: isModifier(event.key))
         } else {
             baseLayer.keyUp(event.key)
         }
+    }
+
+    private func isModifier(_ key: MatrixPosition) -> Bool {
+        guard case .layer(let layer) = currentContent,
+              let index = VoyagerGeometry.keys.firstIndex(where: { $0.matrix == key })
+        else { return false }
+        return layer.label(at: index).kind == .modifier
     }
 
     /// Keeps the overlay open, or lets it hide again.
@@ -95,7 +102,7 @@ public struct OverlayLayer: Equatable, Sendable {
     /// Colour set in Oryx, e.g. `#ffffff`.
     public var color: String? { layout.layer(index)?.color }
     /// In the order of `VoyagerGeometry.keys`.
-    public var labels: [KeyLabel] {
-        VoyagerGeometry.keys.indices.map { layout.label(ofKey: $0, onLayer: index, base: base) }
-    }
+    public var labels: [KeyLabel] { VoyagerGeometry.keys.indices.map(label(at:)) }
+
+    func label(at key: Int) -> KeyLabel { layout.label(ofKey: key, onLayer: index, base: base) }
 }

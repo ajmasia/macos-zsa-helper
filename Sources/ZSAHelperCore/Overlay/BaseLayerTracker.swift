@@ -32,7 +32,7 @@ final class BaseLayerTracker {
 
     private let scheduler: any Scheduler
     private var layer: Int?
-    /// A key has been pressed since the layer was turned on.
+    /// A key other than a modifier has been pressed since the layer was turned on.
     private var isLayerUsed = false
     /// Only the ones held right now, to know when there are none.
     private var pressed: Set<MatrixPosition> = []
@@ -51,9 +51,10 @@ final class BaseLayerTracker {
         settle()
     }
 
-    func keyDown(_ key: MatrixPosition) {
+    func keyDown(_ key: MatrixPosition, isModifier: Bool) {
         pressed.insert(key)
-        isLayerUsed = true
+        // The firmware keeps a one-shot layer on after a modifier.
+        if !isModifier { isLayerUsed = true }
         settle()
     }
 
