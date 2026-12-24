@@ -24,16 +24,31 @@ struct LayoutCacheTests {
 
     @Test func findsTheNewestOtherRevisionOfALayout() throws {
         #expect(try cache.newest(otherThan: revision("current")) == nil)
-        for (age, id) in [(30, "first1"), (20, "second2")] {
-            try cache.write(Data(id.utf8), for: revision(id))
-            try FileManager.default.setAttributes(
-                [.modificationDate: Date(timeIntervalSinceNow: Double(-age))],
-                ofItemAtPath: folder.url.appending(path: "aOa9o-\(id).json").path
-            )
-        }
+        let first = try Fixture.oryx.data
+        let second = try Fixture.trackpad.data
+        try save(first, as: "nlzDl9", secondsAgo: 30)
+        try save(second, as: "m57ozV", secondsAgo: 20)
         try cache.write(Data("other".utf8), for: revision("zzz999", layout: "other"))
-        #expect(try cache.newest(otherThan: revision("current")) == Data("second2".utf8))
-        #expect(try cache.newest(otherThan: revision("second2")) == Data("first1".utf8))
+        #expect(try cache.newest(otherThan: revision("current")) == second)
+        #expect(try cache.newest(otherThan: revision("m57ozV")) == first)
+    }
+
+    @Test func skipsDamagedRevisions() throws {
+        let damaged = Data("{".utf8)
+        try save(damaged, as: "broken", secondsAgo: 10)
+        // With nothing better it is returned, so that the reason can be reported.
+        #expect(try cache.newest(otherThan: revision("current")) == damaged)
+        let good = try Fixture.oryx.data
+        try save(good, as: "nlzDl9", secondsAgo: 30)
+        #expect(try cache.newest(otherThan: revision("current")) == good)
+    }
+
+    private func save(_ data: Data, as id: String, secondsAgo age: Double) throws {
+        try cache.write(data, for: revision(id))
+        try FileManager.default.setAttributes(
+            [.modificationDate: Date(timeIntervalSinceNow: -age)],
+            ofItemAtPath: folder.url.appending(path: "aOa9o-\(id).json").path
+        )
     }
 }
 
