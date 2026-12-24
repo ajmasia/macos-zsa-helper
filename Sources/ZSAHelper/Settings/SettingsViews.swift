@@ -81,7 +81,7 @@ private struct LayerSections: View {
     var body: some View {
         Section {
             Picker("Base layer", selection: Binding(
-                get: { settings.baseLayer(in: layout.id) }, set: { settings.setBaseLayer($0, in: layout.id) }
+                get: { settings.baseLayer(of: layout) }, set: { settings.setBaseLayer($0, in: layout.id) }
             )) {
                 Text("Automatic").tag(Int?.none)
                 Divider()

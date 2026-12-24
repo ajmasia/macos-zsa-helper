@@ -43,8 +43,13 @@ public struct Settings: Equatable, Sendable {
     }
 
     /// Nil when it is found out from the keyboard.
-    public func baseLayer(in layout: RevisionID) -> Int? {
+    func baseLayer(in layout: RevisionID) -> Int? {
         baseLayers[layout.layout]
+    }
+
+    /// The chosen one, unless this revision of the layout no longer has it.
+    public func baseLayer(of layout: Layout) -> Int? {
+        baseLayer(in: layout.id).flatMap(layout.layer)?.index
     }
 
     public mutating func setBaseLayer(_ layer: Int?, in layout: RevisionID) {

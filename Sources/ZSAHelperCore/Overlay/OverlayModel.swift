@@ -123,8 +123,7 @@ public final class OverlayModel {
         if let problem = StatusText.problem(status, layout: layoutState) { return .message(problem) }
         guard let layout = layoutState.layout, let first = layout.layers.first else { return .message("") }
         // Older firmware does not report the layer until it changes: it starts on the first one.
-        let chosen = settings.baseLayer(in: layout.id).flatMap(layout.layer)?.index
-        let base = chosen ?? baseLayer.base ?? first.index
+        let base = settings.baseLayer(of: layout) ?? baseLayer.base ?? first.index
         return .layer(OverlayLayer(layout: layout, index: status.layer ?? base, base: base))
     }
 }

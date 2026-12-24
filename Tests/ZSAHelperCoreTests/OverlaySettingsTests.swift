@@ -69,6 +69,10 @@ extension OverlayModelTests {
         rest(on: 4)
         #expect(model.currentBase == 4)
         #expect(!model.isVisible)
+        // What the settings window shows as chosen.
+        #expect(model.settings.baseLayer(of: layout) == nil)
+        model.settings.setBaseLayer(2, in: layout.id)
+        #expect(model.settings.baseLayer(of: layout) == 2)
     }
 
     @Test func previewsWithoutPinning() {
