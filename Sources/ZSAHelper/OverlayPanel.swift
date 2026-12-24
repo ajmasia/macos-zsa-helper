@@ -30,12 +30,16 @@ final class OverlayPanel {
         panel.alphaValue = 0
         panel.setAccessibilityElement(false)
         NSWorkspace.shared.notificationCenter.addObserver(
-            self, selector: #selector(focusMoved), name: NSWorkspace.didActivateApplicationNotification, object: nil
+            self, selector: #selector(screenChanged), name: NSWorkspace.didActivateApplicationNotification, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(screenChanged),
+            name: NSApplication.didChangeScreenParametersNotification, object: nil
         )
     }
 
-    /// A pinned overlay follows the focus to another screen.
-    @objc private func focusMoved() {
+    /// A pinned overlay follows the focus to another screen, and stays in place when screens change.
+    @objc private func screenChanged() {
         if isShown { place() }
     }
 
