@@ -15,6 +15,26 @@ public final class OverlayModel {
     public private(set) var isVisible = false
     public private(set) var isPinned = false
 
+    /// Shows the overlay while its look is being changed.
+    public var isPreviewing: Bool {
+        get { visibility.isPreviewing }
+        set { visibility.isPreviewing = newValue }
+    }
+
+    public var settings = Settings() {
+        didSet {
+            guard settings != oldValue else { return }
+            visibility.showDelay = .milliseconds(settings.showDelay)
+            visibility.hideDelay = .milliseconds(settings.hideDelay)
+            update()
+        }
+    }
+
+    /// The layer the keyboard rests on, or the one chosen in the settings. Nil without a layout.
+    public var currentBase: Int? {
+        if case .layer(let layer) = currentContent { layer.base } else { nil }
+    }
+
     private let visibility: OverlayVisibility
     private let baseLayer: BaseLayerTracker
     private var status = KeyboardStatus()
@@ -61,7 +81,7 @@ public final class OverlayModel {
     }
 
     private func update() {
-        if case .layer(let current) = currentContent, current.index != current.base {
+        if case .layer(let current) = currentContent, showsOnItsOwn(current) {
             if baseLayer.isSettling {
                 visibility.layerIsSettling()
             } else {
@@ -71,6 +91,10 @@ public final class OverlayModel {
             visibility.layerIsActive(false)
         }
         refresh()
+    }
+
+    private func showsOnItsOwn(_ layer: OverlayLayer) -> Bool {
+        settings.showsAutomatically && layer.index != layer.base && !settings.isQuiet(layer.index, in: layer.layout.id)
     }
 
     private func refresh() {
@@ -87,7 +111,8 @@ public final class OverlayModel {
         if let problem = StatusText.problem(status, layout: layoutState) { return .message(problem) }
         guard let layout = layoutState.layout, let first = layout.layers.first else { return .message("") }
         // Older firmware does not report the layer until it changes: it starts on the first one.
-        let base = baseLayer.base ?? first.index
+        let chosen = settings.baseLayer(in: layout.id).flatMap(layout.layer)?.index
+        let base = chosen ?? baseLayer.base ?? first.index
         return .layer(OverlayLayer(layout: layout, index: status.layer ?? base, base: base))
     }
 }

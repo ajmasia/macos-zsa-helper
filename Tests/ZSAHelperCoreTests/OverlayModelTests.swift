@@ -4,11 +4,11 @@ import Testing
 @MainActor
 @Suite("Overlay")
 struct OverlayModelTests {
-    private let scheduler = ManualScheduler()
-    private let model: OverlayModel
-    private var layout: Layout
-    private let layerKey = MatrixPosition(row: 5, column: 0)
-    private let comboKeys = [MatrixPosition(row: 3, column: 1), MatrixPosition(row: 9, column: 5)]
+    let scheduler = ManualScheduler()
+    let model: OverlayModel
+    var layout: Layout
+    let layerKey = MatrixPosition(row: 5, column: 0)
+    let comboKeys = [MatrixPosition(row: 3, column: 1), MatrixPosition(row: 9, column: 5)]
 
     /// The fixture has layers 0 to 6 and the last one is the auto-mouse layer.
     init() throws {
@@ -16,11 +16,11 @@ struct OverlayModelTests {
         model = OverlayModel(scheduler: scheduler)
     }
 
-    private var shownLayer: OverlayLayer? {
+    var shownLayer: OverlayLayer? {
         if case .layer(let layer) = model.content, model.isVisible { layer } else { nil }
     }
 
-    private func report(_ layer: Int?, link: KeyboardStatus.Link = .connected(name: "Voyager")) {
+    func report(_ layer: Int?, link: KeyboardStatus.Link = .connected(name: "Voyager")) {
         model.update(
             status: KeyboardStatus(
                 link: link, firmware: .oryx(layoutID: "aOa9o", revisionID: "m57ozV"), layer: layer
@@ -31,27 +31,27 @@ struct OverlayModelTests {
         )
     }
 
-    private func press(_ keys: MatrixPosition...) { keys.forEach { model.handle(KeyEvent(key: $0, isDown: true)) } }
-    private func release(_ keys: MatrixPosition...) { keys.forEach { model.handle(KeyEvent(key: $0, isDown: false)) } }
+    func press(_ keys: MatrixPosition...) { keys.forEach { model.handle(KeyEvent(key: $0, isDown: true)) } }
+    func release(_ keys: MatrixPosition...) { keys.forEach { model.handle(KeyEvent(key: $0, isDown: false)) } }
 
     /// In the order of the firmware: the key first, then the layer.
-    private func hold(_ layer: Int) {
+    func hold(_ layer: Int) {
         press(layerKey)
         report(layer)
     }
 
-    private func letGo(to layer: Int) {
+    func letGo(to layer: Int) {
         release(layerKey)
         scheduler.advance(by: .milliseconds(5))
         report(layer)
     }
 
-    private func rest(on layer: Int) {
+    func rest(on layer: Int) {
         report(layer)
         scheduler.advance(by: .seconds(1))
     }
 
-    private func toggle(to layer: Int, holding time: Duration = .milliseconds(80)) {
+    func toggle(to layer: Int, holding time: Duration = .milliseconds(80)) {
         press(comboKeys[0], comboKeys[1])
         report(layer)
         scheduler.advance(by: time)
