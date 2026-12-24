@@ -26,5 +26,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   it on its own, its opacity and its size.
 - Settings window: the shortcut, when the overlay shows and its delays, its opacity and size, the base
   layer, the layers that never show the overlay on their own, and opening the app at login. The menu
-  bar can show the name of the active layer. A Status tab details the keyboard and its layout.
+  bar can show the name of the active layer, except for those layers. A Status tab details the
+  keyboard and its layout.
 - An icon of its own for the menu bar and the app: half a split keyboard.

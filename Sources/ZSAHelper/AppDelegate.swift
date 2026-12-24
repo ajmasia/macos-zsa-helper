@@ -64,13 +64,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func update() {
         overlay.update(status: connection.status, layout: layout.state)
-        activeLayer.update(status: connection.status, layout: layout.state)
         updateDetails()
         updateMenuBar()
     }
 
     private func updateDetails() {
-        settings.update(status: connection.status, layout: layout, base: overlay.currentBase)
+        let base = overlay.currentBase
+        settings.update(status: connection.status, layout: layout, base: base)
+        activeLayer.update(status: connection.status, layout: layout.state, base: base, settings: settings.settings)
     }
 
     private func updateMenuBar() {

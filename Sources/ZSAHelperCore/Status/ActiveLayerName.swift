@@ -25,8 +25,9 @@ public final class ActiveLayerName {
         self.scheduler = scheduler
     }
 
-    public func update(status: KeyboardStatus, layout: CurrentLayout.State) {
-        let new = Self.name(for: status, layout: layout)
+    /// - Parameter base: named instead of the active layer when that one is quiet.
+    public func update(status: KeyboardStatus, layout: CurrentLayout.State, base: Int?, settings: Settings) {
+        let new = Self.name(for: status, layout: layout, base: base, settings: settings)
         guard new != next else { return }
         next = new
         task?.cancel()
@@ -41,10 +42,14 @@ public final class ActiveLayerName {
         }
     }
 
-    private static func name(for status: KeyboardStatus, layout: CurrentLayout.State) -> String? {
-        guard case .connected = status.link, case .oryx = status.firmware, let layer = status.layer,
-              let title = layout.layout?.layer(layer)?.title
+    private static func name(
+        for status: KeyboardStatus, layout: CurrentLayout.State, base: Int?, settings: Settings
+    ) -> String? {
+        guard case .connected = status.link, case .oryx = status.firmware, let active = status.layer,
+              let layout = layout.layout
         else { return nil }
+        let layer = settings.isQuiet(active, in: layout.id) ? base ?? active : active
+        guard let title = layout.layer(layer)?.title else { return nil }
         guard title.count > maximumLength else { return title }
         return title.prefix(maximumLength - 1).trimmingCharacters(in: .whitespaces) + "…"
     }

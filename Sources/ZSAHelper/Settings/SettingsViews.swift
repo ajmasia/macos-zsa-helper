@@ -107,9 +107,11 @@ private struct LayerSections: View {
                 }
             }
         } header: {
-            Text("Show the overlay on")
+            Text("Show these layers")
+        } footer: {
+            Text("The overlay does not show on its own for a layer that is off, and the menu bar names the base one.")
+                .foregroundStyle(.secondary)
         }
-        .disabled(!settings.showsAutomatically)
     }
 }
 
