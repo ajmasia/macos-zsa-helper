@@ -171,6 +171,14 @@ struct KeyboardConnectionTests {
         #expect(connection.status == KeyboardStatus(link: .unavailable(name: "Voyager", reason: .inUse)))
     }
 
+    /// The firmware silently drops the pairing when one of its reports cannot be sent.
+    @Test func keepsPairingWhileConnected() {
+        connection.start()
+        transport.attach(.voyager)
+        scheduler.advance(by: .seconds(6))
+        #expect(transport.sent == handshake + [OryxCommand.pair.report, OryxCommand.pair.report])
+    }
+
     @Test func closesAndRetriesWhenSendingFails() {
         transport.sendError = .failed("gone")
         connection.start()

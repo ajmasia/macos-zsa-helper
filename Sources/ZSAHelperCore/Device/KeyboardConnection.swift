@@ -131,7 +131,9 @@ public final class KeyboardConnection {
     private func checkStillOurs() {
         guard let active else { return }
         do throws(HIDTransportError) {
-            try transport.send(OryxCommand.protocolVersion.report, to: active.id)
+            // Pairing is harmless when it is still in place. The firmware drops it in silence when one of
+            // its reports cannot be sent, and layer changes would stop arriving.
+            try transport.send(OryxCommand.pair.report, to: active.id)
             scheduleCheck()
         } catch {
             retryLater(active, after: error)
