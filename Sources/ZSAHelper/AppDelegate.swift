@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             togglePin: { [overlay] in overlay.togglePin() },
             refreshLayout: { [layout] in layout.refresh() },
             openSettings: { [weak self] in self?.openSettings() },
-            preview: { [overlay] in overlay.isPreviewing = $0 }
+            preview: { [overlay] in overlay.preview($0, from: $1) }
         )
         statusItem = StatusItem(model: settings) { [weak self] in self?.panelClosed() }
         NSApp.mainMenu = .settings(target: self, open: #selector(openSettings))
@@ -102,7 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Gives the focus back to the app that had it before opening the panel.
     private func panelClosed() {
-        overlay.isPreviewing = false
+        overlay.preview(false, from: .menuBarPanel)
         if NSApp.isActive, !settingsWindow.isOpen { NSApp.hide(nil) }
     }
 

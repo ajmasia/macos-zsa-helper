@@ -56,7 +56,7 @@ struct QuickPanel: View {
     }
 
     private func preview(_ isChanging: Bool) {
-        model.actions.preview(isChanging)
+        model.actions.preview(isChanging, .menuBarPanel)
     }
 }
 

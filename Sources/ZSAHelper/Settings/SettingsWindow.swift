@@ -39,11 +39,11 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
-        model.actions.preview(false)
+        model.actions.preview(false, .settingsWindow)
     }
 
     func windowDidMiniaturize(_ notification: Notification) {
-        model.actions.preview(false)
+        model.actions.preview(false, .settingsWindow)
     }
 
     func windowDidDeminiaturize(_ notification: Notification) {
@@ -51,7 +51,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     }
 
     private func updatePreview() {
-        model.actions.preview(window.isVisible && tabs.selectedTitle == Self.appearance)
+        model.actions.preview(window.isVisible && tabs.selectedTitle == Self.appearance, .settingsWindow)
     }
 
     private func add(_ view: some View, title: String, symbol: String) {

@@ -7,6 +7,10 @@ public final class OverlayModel {
         case layer(OverlayLayer)
     }
 
+    public enum Preview: Sendable {
+        case settingsWindow, menuBarPanel
+    }
+
     /// Called when `content`, `isVisible`, `isPinned` or `currentBase` change.
     public var onChange: (@MainActor () -> Void)?
 
@@ -15,10 +19,9 @@ public final class OverlayModel {
     public private(set) var isVisible = false
     public private(set) var isPinned = false
 
-    /// Shows the overlay while its look is being changed.
-    public var isPreviewing: Bool {
-        get { visibility.isPreviewing }
-        set { visibility.isPreviewing = newValue }
+    /// Where the look of the overlay is being changed. It shows until there is none left.
+    private var previews: Set<Preview> = [] {
+        didSet { visibility.isPreviewing = !previews.isEmpty }
     }
 
     public var settings = Settings() {
@@ -76,6 +79,14 @@ public final class OverlayModel {
     /// Keeps the overlay open, or lets it hide again.
     public func togglePin() {
         visibility.togglePin()
+    }
+
+    public func preview(_ isChanging: Bool, from place: Preview) {
+        if isChanging {
+            previews.insert(place)
+        } else {
+            previews.remove(place)
+        }
     }
 
     private func update() {

@@ -73,10 +73,22 @@ extension OverlayModelTests {
 
     @Test func previewsWithoutPinning() {
         rest(on: 0)
-        model.isPreviewing = true
+        model.preview(true, from: .settingsWindow)
         #expect(shownLayer?.index == 0)
         #expect(!model.isPinned)
-        model.isPreviewing = false
+        model.preview(false, from: .settingsWindow)
+        #expect(!model.isVisible)
+    }
+
+    @Test func closingThePanelKeepsThePreviewOfTheSettingsWindow() {
+        rest(on: 0)
+        model.preview(true, from: .settingsWindow)
+        model.preview(true, from: .menuBarPanel)
+        model.preview(false, from: .menuBarPanel)
+        #expect(model.isVisible)
+        model.preview(false, from: .menuBarPanel)
+        #expect(model.isVisible)
+        model.preview(false, from: .settingsWindow)
         #expect(!model.isVisible)
     }
 

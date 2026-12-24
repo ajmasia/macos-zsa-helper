@@ -12,7 +12,7 @@ final class SettingsModel {
         var refreshLayout: () -> Void = {}
         var openSettings: () -> Void = {}
         /// Whether the look of the overlay is being changed.
-        var preview: (Bool) -> Void = { _ in }
+        var preview: (Bool, OverlayModel.Preview) -> Void = { _, _ in }
     }
 
     var settings: Settings {
