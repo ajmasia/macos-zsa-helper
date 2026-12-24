@@ -5,7 +5,6 @@ import ZSAHelperCore
 /// over full-screen apps.
 @MainActor
 final class OverlayPanel {
-    private static let opacity: CGFloat = 0.92
     private static let fade: TimeInterval = 0.12
     /// Distance to the bottom edge of the screen, above the Dock.
     private static let margin: CGFloat = 48
@@ -13,6 +12,7 @@ final class OverlayPanel {
     private let view = OverlayView(frame: NSRect(origin: .zero, size: OverlayView.size))
     private let panel: NSPanel
     private var isShown = false
+    private var opacity: CGFloat = 1
 
     init() {
         panel = NSPanel(
@@ -43,6 +43,17 @@ final class OverlayPanel {
         if isShown { place() }
     }
 
+    func apply(_ settings: Settings) {
+        opacity = settings.opacity
+        if isShown { panel.alphaValue = opacity }
+        guard view.scale != settings.scale else { return }
+        view.scale = settings.scale
+        panel.setContentSize(view.frame.size)
+        view.displayIfNeeded()
+        panel.invalidateShadow()
+        if isShown { place() }
+    }
+
     func show(_ content: OverlayModel.Content, isVisible: Bool) {
         if content != view.content {
             view.content = content
@@ -56,7 +67,7 @@ final class OverlayPanel {
         if isVisible { panel.orderFrontRegardless() }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = Self.fade
-            panel.animator().alphaValue = isVisible ? Self.opacity : 0
+            panel.animator().alphaValue = isVisible ? opacity : 0
         } completionHandler: { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, !self.isShown else { return }

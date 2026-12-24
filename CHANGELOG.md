@@ -22,4 +22,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   labels and the shape of the keyboard, and hides when returning to the base layer. The base layer is
   the one the keyboard rests on, also when it is turned on with a combo. Control + Option + Command +
   K, or *Pin Overlay* in the menu, keeps it open.
+- Settings window: the shortcut, when the overlay shows and its delays, its opacity and size, the base
+  layer, the layers that never show the overlay on their own, and opening the app at login. The menu
+  bar can show the name of the active layer. A Status tab details the keyboard and its layout.
 - An icon of its own for the menu bar and the app: half a split keyboard.

@@ -6,23 +6,25 @@ import ZSAHelperCore
 final class StatusMenu: NSObject {
     var onRefresh: (() -> Void)?
     var onTogglePin: (() -> Void)?
+    var onSettings: (() -> Void)?
 
-    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let menu = NSMenu()
     private var statusItems: [NSMenuItem] = []
-    private let pinItem = NSMenuItem(title: "Pin Overlay", action: #selector(togglePin), keyEquivalent: "k")
+    private let pinItem = NSMenuItem(title: "Pin Overlay", action: #selector(togglePin), keyEquivalent: "")
     private let layersItem = NSMenuItem(title: "Layers", action: nil, keyEquivalent: "")
     private let refreshItem = NSMenuItem(title: "Refresh Layout", action: #selector(refresh), keyEquivalent: "r")
+    private let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
 
     override init() {
         super.init()
-        item.button?.image = .menuBar
+        showInMenuBar(.icon, layer: nil)
         menu.autoenablesItems = false
         layersItem.submenu = NSMenu()
         layersItem.submenu?.autoenablesItems = false
         refreshItem.target = self
         pinItem.target = self
-        pinItem.keyEquivalentModifierMask = [.control, .option, .command]
+        settingsItem.target = self
         menu.items = [
             .separator(),
             pinItem,
@@ -30,6 +32,7 @@ final class StatusMenu: NSObject {
             layersItem,
             refreshItem,
             .separator(),
+            settingsItem,
             NSMenuItem(title: "Quit ZSA Helper", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"),
         ]
         item.menu = menu
@@ -65,6 +68,17 @@ final class StatusMenu: NSObject {
         pinItem.state = isPinned ? .on : .off
     }
 
+    func showPinShortcut(_ shortcut: KeyShortcut?) {
+        // Menus only draw the shortcuts of single characters.
+        let key = shortcut?.key.count == 1 ? shortcut?.key.lowercased() : nil
+        pinItem.keyEquivalent = key ?? ""
+        pinItem.keyEquivalentModifierMask = shortcut?.modifiers.eventFlags ?? []
+    }
+
+    func showInMenuBar(_ style: Settings.MenuBarStyle, layer: String?) {
+        item.button?.image = MenuBarImage.make(style, layer: layer)
+    }
+
     private func showLayers(_ layers: [Layout.Layer], active: Int?) {
         guard let submenu = layersItem.submenu else { return }
         layersItem.isHidden = layers.isEmpty
@@ -85,23 +99,11 @@ final class StatusMenu: NSObject {
         onTogglePin?()
     }
 
+    @objc private func openSettings() {
+        onSettings?()
+    }
+
     @objc private func refresh() {
         onRefresh?()
-    }
-}
-
-extension NSImage {
-    /// A template, so macOS gives it the colour of the menu bar.
-    fileprivate static var menuBar: NSImage {
-        let size = NSSize(width: KeyboardGlyph.side, height: KeyboardGlyph.side)
-        let image = NSImage(size: size, flipped: true) { _ in
-            guard let context = NSGraphicsContext.current?.cgContext else { return false }
-            KeyboardGlyph.keys.forEach(context.addPath)
-            context.fillPath()
-            return true
-        }
-        image.isTemplate = true
-        image.accessibilityDescription = "ZSA Helper"
-        return image
     }
 }
