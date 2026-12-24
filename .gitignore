@@ -4,3 +4,5 @@ build/
 DerivedData/
 xcuserdata/
 .claude/settings.local.json
+.rig/work/
+.rig/local.yaml

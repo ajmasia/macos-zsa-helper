@@ -1,0 +1,23 @@
+shared: false
+tracker:
+  kind: github
+  repo: ajmasia/macos-zsa-helper
+forge:
+  kind: github
+  repo: ajmasia/macos-zsa-helper
+commands:
+  build: swift build
+  test: swift test
+  lint: swiftlint
+git:
+  base: main
+  branch: "{type}/{ticket}-{slug}"
+  commits: conventional
+  history: rebase
+  pr:
+    confirm_people: false
+language:
+  default: en
+vault_project: macos-zsa-helper
+policy:
+  profile: standard
