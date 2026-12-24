@@ -33,7 +33,7 @@ public struct LoadedLayout: Equatable, Sendable {
     /// The revision flashed on the keyboard.
     public let requested: RevisionID
     /// A new download was asked for and failed.
-    public let refreshFailed: Bool
+    public internal(set) var refreshFailed: Bool
 }
 
 public struct LayoutUnavailable: Error {

@@ -299,4 +299,22 @@ struct CurrentLayoutTests {
         #expect(!current.isLoading)
         #expect(sources.contents.withLock { $0.downloads } == 2)
     }
+
+    /// Saving can fail, and then there is no copy to go back to.
+    @Test(arguments: [nil, Fixture.trackpad])
+    func keepsTheVisibleLayoutWhenRefreshingFailsWithoutACopy(older: Fixture?) async throws {
+        let sources = FakeSources(.init(older: try older?.data, oryx: try Fixture.oryx.data, canWrite: false))
+        let current = CurrentLayout(loader: sources.loader)
+        current.keyboardRuns(firmware)
+        await current.settle()
+        sources.contents.withLock { $0.oryx = nil }
+        current.refresh()
+        await current.settle()
+        guard case .loaded(let loaded) = current.state else {
+            Issue.record("The layout is gone")
+            return
+        }
+        #expect(loaded.layout.id == flashed)
+        #expect(loaded.refreshFailed)
+    }
 }

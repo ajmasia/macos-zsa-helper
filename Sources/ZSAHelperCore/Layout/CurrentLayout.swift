@@ -90,10 +90,20 @@ public final class CurrentLayout {
             }
             // A newer request has taken over.
             guard !Task.isCancelled else { return }
-            state = result
+            show(result, for: id)
             isLoading = false
             onChange?()
             if triesAgain { networkReturned() }
+        }
+    }
+
+    private func show(_ result: State, for id: RevisionID) {
+        // The layout on screen is right even if there is no saved copy of it.
+        if result.layout?.id != id, case .loaded(var current) = state, current.layout.id == id {
+            current.refreshFailed = true
+            state = .loaded(current)
+        } else {
+            state = result
         }
     }
 
