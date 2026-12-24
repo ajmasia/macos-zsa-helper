@@ -1,11 +1,25 @@
+/// A key going down or up.
+public struct KeyEvent: Equatable, Sendable {
+    public let key: MatrixPosition
+    public let isDown: Bool
+
+    public init(key: MatrixPosition, isDown: Bool) {
+        self.key = key
+        self.isDown = isDown
+    }
+}
+
 /// Connection to a ZSA Voyager over the Oryx raw HID protocol. It pairs with the keyboard, keeps
 /// its status up to date and recovers after unplugging, flashing or sleeping.
 ///
-/// Key presses arrive on the same channel. They are never stored or logged.
+/// Key presses arrive on the same channel. They are passed on, never stored or logged.
 @MainActor
 public final class KeyboardConnection {
     /// Called after every real change of `status`.
     public var onChange: (@MainActor (KeyboardStatus) -> Void)?
+
+    /// Called when a key goes down or up.
+    public var onKey: (@MainActor (KeyEvent) -> Void)?
 
     public private(set) var status = KeyboardStatus() {
         didSet {
@@ -90,7 +104,11 @@ public final class KeyboardConnection {
             status.protocolVersion = version
         case .layer(let layer):
             status.layer = layer
-        case .pairingSuccess, .keyDown, .keyUp, .error, .unknown:
+        case .keyDown(let row, let column):
+            onKey?(KeyEvent(key: MatrixPosition(row: row, column: column), isDown: true))
+        case .keyUp(let row, let column):
+            onKey?(KeyEvent(key: MatrixPosition(row: row, column: column), isDown: false))
+        case .pairingSuccess, .error, .unknown:
             break
         }
     }

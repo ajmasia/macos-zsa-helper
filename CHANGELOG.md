@@ -18,4 +18,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Oryx cannot be reached, Keymapp's copy or an older revision is used, and the menu says when it is
   out of date. The menu shows the names of the layout and its layers, and *Refresh Layout* downloads
   it again.
+- Overlay with the active layer: it appears while a layer key is held, on the screen in use, with the
+  labels and the shape of the keyboard, and hides when returning to the base layer. The base layer is
+  the one the keyboard rests on, also when it is turned on with a combo. Control + Option + Command +
+  K, or *Pin Overlay* in the menu, keeps it open.
 - An icon of its own for the menu bar and the app: half a split keyboard.

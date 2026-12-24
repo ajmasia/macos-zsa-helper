@@ -5,10 +5,12 @@ import ZSAHelperCore
 @MainActor
 final class StatusMenu: NSObject {
     var onRefresh: (() -> Void)?
+    var onTogglePin: (() -> Void)?
 
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let menu = NSMenu()
     private var statusItems: [NSMenuItem] = []
+    private let pinItem = NSMenuItem(title: "Pin Overlay", action: #selector(togglePin), keyEquivalent: "k")
     private let layersItem = NSMenuItem(title: "Layers", action: nil, keyEquivalent: "")
     private let refreshItem = NSMenuItem(title: "Refresh Layout", action: #selector(refresh), keyEquivalent: "r")
 
@@ -19,7 +21,11 @@ final class StatusMenu: NSObject {
         layersItem.submenu = NSMenu()
         layersItem.submenu?.autoenablesItems = false
         refreshItem.target = self
+        pinItem.target = self
+        pinItem.keyEquivalentModifierMask = [.control, .option, .command]
         menu.items = [
+            .separator(),
+            pinItem,
             .separator(),
             layersItem,
             refreshItem,
@@ -55,6 +61,10 @@ final class StatusMenu: NSObject {
         item.button?.toolTip = lines.first
     }
 
+    func showPin(_ isPinned: Bool) {
+        pinItem.state = isPinned ? .on : .off
+    }
+
     private func showLayers(_ layers: [Layout.Layer], active: Int?) {
         guard let submenu = layersItem.submenu else { return }
         layersItem.isHidden = layers.isEmpty
@@ -69,6 +79,10 @@ final class StatusMenu: NSObject {
         for item in submenu.items {
             item.state = item.tag == active ? .on : .off
         }
+    }
+
+    @objc private func togglePin() {
+        onTogglePin?()
     }
 
     @objc private func refresh() {

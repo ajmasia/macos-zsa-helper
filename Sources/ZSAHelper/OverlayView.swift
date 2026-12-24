@@ -1,0 +1,148 @@
+import AppKit
+import ZSAHelperCore
+
+/// Draws a layer, or a message when there is none.
+final class OverlayView: NSView {
+    var content = OverlayModel.Content.message("") {
+        didSet {
+            if content != oldValue { needsDisplay = true }
+        }
+    }
+
+    override var isFlipped: Bool { true }
+
+    static let size = NSSize(
+        width: board.width + padding.left + padding.right,
+        height: board.height + padding.top + padding.bottom + titleHeight
+    )
+
+    private static let keySize: CGFloat = 50
+    private static let keyGap: CGFloat = 6
+    private static let unit = keySize + keyGap
+    private static let board = NSSize(
+        width: VoyagerGeometry.width * unit - keyGap, height: VoyagerGeometry.height * unit - keyGap
+    )
+    private static let padding = NSEdgeInsets(top: 12, left: 18, bottom: 18, right: 18)
+    private static let titleHeight: CGFloat = 28
+
+    override func draw(_ dirtyRect: NSRect) {
+        switch content {
+        case .message(let text):
+            let font = NSFont.systemFont(ofSize: 16)
+            let width = min(bounds.width, ceil(text.size(withAttributes: [.font: font]).width) + 96)
+            let area = NSRect(x: bounds.midX - width / 2, y: bounds.maxY - 76, width: width, height: 76)
+            drawPanel(in: area)
+            draw(text, font: font, color: NSColor(hex: 0xd7d7de), centredIn: area.insetBy(dx: 46, dy: 0))
+        case .layer(let layer):
+            drawPanel(in: bounds)
+            drawTitle(of: layer)
+            for (key, label) in zip(VoyagerGeometry.keys, layer.labels) {
+                draw(label, in: NSRect(
+                    x: Self.padding.left + key.x * Self.unit,
+                    y: Self.padding.top + Self.titleHeight + key.y * Self.unit,
+                    width: Self.keySize, height: Self.keySize
+                ))
+            }
+        }
+    }
+
+    private func drawPanel(in area: NSRect) {
+        let panel = NSBezierPath(roundedRect: area.insetBy(dx: 0.5, dy: 0.5), xRadius: 15, yRadius: 15)
+        NSColor(hex: 0x222226).setFill()
+        panel.fill()
+        NSColor(white: 1, alpha: 0.07).setStroke()
+        panel.stroke()
+    }
+
+    private func drawTitle(of layer: OverlayLayer) {
+        var left = Self.padding.left
+        if let color = layer.color.flatMap(NSColor.init(css:)) {
+            color.setFill()
+            NSBezierPath(ovalIn: NSRect(x: left, y: Self.padding.top + 4, width: 10, height: 10)).fill()
+            left += 18
+        }
+        NSAttributedString(string: layer.title, attributes: [
+            .font: NSFont.systemFont(ofSize: 14, weight: .bold), .foregroundColor: NSColor(hex: 0xe8e8ec),
+        ]).draw(at: NSPoint(x: left, y: Self.padding.top))
+    }
+
+    private func draw(_ label: KeyLabel, in key: NSRect) {
+        let style = KeyStyle(label)
+        style.background.setFill()
+        NSBezierPath(roundedRect: key, xRadius: 8, yRadius: 8).fill()
+
+        var main = key.insetBy(dx: 2, dy: 3)
+        // A key that sets a colour shows it as a dot: dark colours are unreadable as text.
+        if let color = label.color.flatMap(NSColor.init(css:)) {
+            main.size.height -= 12
+            color.setFill()
+            NSBezierPath(ovalIn: NSRect(x: key.midX - 4, y: key.maxY - 14, width: 8, height: 8)).fill()
+        } else if let sub = label.sub {
+            main.size.height -= 12
+            let line = NSRect(x: main.minX, y: key.maxY - 16, width: main.width, height: 13)
+            let width = sub.size(withAttributes: [.font: NSFont.systemFont(ofSize: 9)]).width
+            let size = max(7, min(9, 9 * line.width / width))
+            draw(sub, font: .systemFont(ofSize: size), color: style.sub, centredIn: line, wraps: false)
+        }
+        let size: CGFloat = switch label.main.count {
+        case ...2: 17
+        case ...5: 12
+        default: 10
+        }
+        draw(label.main, font: .systemFont(ofSize: size, weight: .semibold), color: style.main, centredIn: main)
+    }
+
+    private func draw(_ text: String, font: NSFont, color: NSColor, centredIn area: NSRect, wraps: Bool = true) {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.lineBreakMode = wraps ? .byWordWrapping : .byTruncatingTail
+        let string = NSAttributedString(string: text, attributes: [
+            .font: font, .foregroundColor: color, .paragraphStyle: paragraph,
+        ])
+        let height = min(area.height, ceil(string.boundingRect(
+            with: NSSize(width: area.width, height: .greatestFiniteMagnitude), options: .usesLineFragmentOrigin
+        ).height))
+        string.draw(
+            with: NSRect(x: area.minX, y: area.midY - height / 2, width: area.width, height: height),
+            options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine]
+        )
+    }
+}
+
+private struct KeyStyle {
+    var background = NSColor(hex: 0x34353c)
+    var main = NSColor(hex: 0xf4f4f6)
+    var sub = NSColor(white: 1, alpha: 0.5)
+
+    init(_ label: KeyLabel) {
+        switch label.kind {
+        case .character: break
+        case .action: main = NSColor(hex: 0xd7d7de)
+        case .modifier: main = NSColor(hex: 0xffd27a)
+        case .layer:
+            background = NSColor(hex: 0x2d3a52)
+            main = NSColor(hex: 0x9fc3ff)
+        case .empty: background = NSColor(hex: 0x27282d)
+        }
+        if label.isInherited {
+            background = NSColor(hex: 0x2a2b30)
+            main = NSColor(hex: 0xf4f4f6).withAlphaComponent(0.35)
+            sub = NSColor(white: 1, alpha: 0.22)
+        }
+    }
+}
+
+extension NSColor {
+    fileprivate convenience init(hex: Int) {
+        self.init(
+            srgbRed: CGFloat(hex >> 16 & 0xff) / 255, green: CGFloat(hex >> 8 & 0xff) / 255,
+            blue: CGFloat(hex & 0xff) / 255, alpha: 1
+        )
+    }
+
+    /// From a colour set in Oryx, e.g. `#ff0000`.
+    fileprivate convenience init?(css: String) {
+        guard css.count == 7, css.hasPrefix("#"), let hex = Int(css.dropFirst(), radix: 16) else { return nil }
+        self.init(hex: hex)
+    }
+}

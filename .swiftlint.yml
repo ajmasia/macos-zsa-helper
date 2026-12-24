@@ -6,3 +6,5 @@ trailing_comma:
   mandatory_comma: true
 nesting:
   type_level: 2
+identifier_name:
+  excluded: [id, x, y]
