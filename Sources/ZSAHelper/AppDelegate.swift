@@ -15,17 +15,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let overlayPanel = OverlayPanel()
     private let activeLayer = ActiveLayerName()
     private let settings = SettingsModel()
-    private lazy var settingsWindow = makeSettingsWindow()
+    private lazy var settingsWindow = SettingsWindow(model: settings)
     private lazy var pinShortcut = GlobalShortcut { [overlay] in overlay.togglePin() }
-    private var menu: StatusMenu?
+    private var statusItem: StatusItem?
     private var lastLink: KeyboardStatus.Link?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let menu = StatusMenu()
-        self.menu = menu
-        menu.onRefresh = { [layout] in layout.refresh() }
-        menu.onTogglePin = { [overlay] in overlay.togglePin() }
-        menu.onSettings = { [weak self] in self?.openSettings() }
+        settings.actions = .init(
+            togglePin: { [overlay] in overlay.togglePin() },
+            refreshLayout: { [layout] in layout.refresh() },
+            openSettings: { [weak self] in self?.openSettings() },
+            preview: { [overlay] in overlay.isPreviewing = $0 }
+        )
+        statusItem = StatusItem(model: settings) { [weak self] in self?.panelClosed() }
         NSApp.mainMenu = .settings(target: self, open: #selector(openSettings))
         settings.onChange = { [weak self] in self?.applySettings() }
         settings.onRecording = { [weak self] in self?.registerShortcut() }
@@ -61,25 +63,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func update() {
-        menu?.show(connection.status, layout: layout)
         overlay.update(status: connection.status, layout: layout.state)
         activeLayer.update(status: connection.status, layout: layout.state)
         updateDetails()
+        updateMenuBar()
     }
 
     private func updateDetails() {
-        settings.update(status: connection.status, layout: layout.state, base: overlay.currentBase)
+        settings.update(status: connection.status, layout: layout, base: overlay.currentBase)
     }
 
     private func updateMenuBar() {
-        menu?.showInMenuBar(settings.settings.menuBarStyle, layer: activeLayer.name)
+        statusItem?.show(
+            settings.settings.menuBarStyle, layer: activeLayer.name, isConnected: settings.isConnected
+        )
     }
 
     private func applySettings() {
         let settings = settings.settings
         overlayPanel.apply(settings)
         overlay.settings = settings
-        menu?.showPinShortcut(settings.pinShortcut)
         registerShortcut()
         updateMenuBar()
         updateDetails()
@@ -93,18 +96,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openSettings() {
+        statusItem?.close()
         settingsWindow.open()
     }
 
-    private func makeSettingsWindow() -> SettingsWindow {
-        let window = SettingsWindow(model: settings)
-        window.onPreview = { [overlay] in overlay.isPreviewing = $0 }
-        return window
+    /// Gives the focus back to the app that had it before opening the panel.
+    private func panelClosed() {
+        overlay.isPreviewing = false
+        if NSApp.isActive, !settingsWindow.isOpen { NSApp.hide(nil) }
     }
 
     private func updateOverlay() {
         overlayPanel.show(overlay.content, isVisible: overlay.isVisible)
-        menu?.showPin(overlay.isPinned)
+        settings.isPinned = overlay.isPinned
+        updateDetails()
     }
 
     /// Only connection changes are logged, never layers or key presses.

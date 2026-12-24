@@ -16,12 +16,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   when Keymapp is closed.
 - The layout flashed on the keyboard is loaded from Oryx and saved, so it works offline afterwards. If
   Oryx cannot be reached, Keymapp's copy or an older revision is used, and the menu says when it is
-  out of date. The menu shows the names of the layout and its layers, and *Refresh Layout* downloads
+  out of date. The menu bar shows the names of the layout and its layers, and *Refresh Layout* downloads
   it again.
 - Overlay with the active layer: it appears while a layer key is held, on the screen in use, with the
   labels and the shape of the keyboard, and hides when returning to the base layer. The base layer is
   the one the keyboard rests on, also when it is turned on with a combo. Control + Option + Command +
-  K, or *Pin Overlay* in the menu, keeps it open.
+  K, or *Pin overlay* in the menu bar, keeps it open.
+- Panel in the menu bar with the state of the keyboard and what is used most: pinning the overlay, showing
+  it on its own, its opacity and its size.
 - Settings window: the shortcut, when the overlay shows and its delays, its opacity and size, the base
   layer, the layers that never show the overlay on their own, and opening the app at login. The menu
   bar can show the name of the active layer. A Status tab details the keyboard and its layout.

@@ -4,20 +4,21 @@ import SwiftUI
 /// The settings window, with the tabs in its toolbar like other Mac apps.
 @MainActor
 final class SettingsWindow: NSObject, NSWindowDelegate {
-    /// Called with whether the overlay is being changed and should be on screen.
-    var onPreview: ((Bool) -> Void)?
+    private static let appearance = "Appearance"
+    private static let size = NSSize(width: 480, height: 440)
 
-    private static let size = NSSize(width: 500, height: 560)
-
+    private let model: SettingsModel
     private let tabs = SettingsTabs()
     private let window: NSWindow
 
     init(model: SettingsModel) {
+        self.model = model
         tabs.tabStyle = .toolbar
         window = NSWindow(contentViewController: tabs)
         super.init()
         add(GeneralSettings(model: model), title: "General", symbol: "gearshape")
-        add(AppearanceSettings(model: model), title: "Appearance", symbol: "paintpalette")
+        add(LayerSettings(model: model), title: "Layers", symbol: "square.3.layers.3d")
+        add(AppearanceSettings(model: model), title: Self.appearance, symbol: "paintpalette")
         add(StatusSettings(model: model), title: "Status", symbol: "info.circle")
         tabs.onSelect = { [weak self] in self?.updatePreview() }
         window.styleMask = [.titled, .closable, .miniaturizable]
@@ -28,6 +29,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         window.center()
     }
 
+    var isOpen: Bool { window.isVisible || window.isMiniaturized }
+
     func open() {
         // The app has no Dock icon, so macOS does not bring it forward by itself.
         NSApp.activate()
@@ -36,11 +39,11 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
-        onPreview?(false)
+        model.actions.preview(false)
     }
 
     func windowDidMiniaturize(_ notification: Notification) {
-        onPreview?(false)
+        model.actions.preview(false)
     }
 
     func windowDidDeminiaturize(_ notification: Notification) {
@@ -48,7 +51,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     }
 
     private func updatePreview() {
-        onPreview?(window.isVisible && tabs.selectedTabViewItemIndex == 1)
+        model.actions.preview(window.isVisible && tabs.selectedTitle == Self.appearance)
     }
 
     private func add(_ view: some View, title: String, symbol: String) {
@@ -63,6 +66,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
 private final class SettingsTabs: NSTabViewController {
     var onSelect: (() -> Void)?
+    var selectedTitle: String? { tabViewItems[selectedTabViewItemIndex].label }
 
     override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         super.tabView(tabView, didSelect: tabViewItem)

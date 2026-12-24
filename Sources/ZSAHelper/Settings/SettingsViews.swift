@@ -7,7 +7,7 @@ struct GeneralSettings: View {
 
     var body: some View {
         Form {
-            Section {
+            Section("Startup") {
                 Toggle("Open at login", isOn: $model.opensAtLogin)
                 if model.loginItem == .requiresApproval {
                     LabeledContent("macOS needs your approval") {
@@ -31,13 +31,6 @@ struct GeneralSettings: View {
                     DelayRow(title: "Hide after", milliseconds: $model.settings.hideDelay)
                 }
                 .disabled(!model.settings.showsAutomatically)
-            }
-            if let layout = model.layout {
-                LayerSettings(settings: $model.settings, layout: layout)
-            } else {
-                Section("Layers") {
-                    Text("Connect your keyboard to choose what each layer does.").foregroundStyle(.secondary)
-                }
             }
         }
         .formStyle(.grouped)
@@ -66,7 +59,22 @@ private struct DelayRow: View {
     }
 }
 
-private struct LayerSettings: View {
+struct LayerSettings: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        if let layout = model.layout {
+            Form { LayerSections(settings: $model.settings, layout: layout) }.formStyle(.grouped)
+        } else {
+            ContentUnavailableView(
+                "No Layout", systemImage: "keyboard",
+                description: Text("Connect your keyboard to choose what each layer does.")
+            )
+        }
+    }
+}
+
+private struct LayerSections: View {
     @Binding var settings: Settings
     let layout: Layout
 

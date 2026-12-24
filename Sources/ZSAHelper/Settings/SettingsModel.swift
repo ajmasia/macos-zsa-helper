@@ -2,10 +2,19 @@ import Observation
 import ServiceManagement
 import ZSAHelperCore
 
-/// What the settings window shows and changes.
+/// What the settings window and the panel of the menu bar show and change.
 @MainActor
 @Observable
 final class SettingsModel {
+    /// What the panel can do besides changing the settings.
+    struct Actions {
+        var togglePin: () -> Void = {}
+        var refreshLayout: () -> Void = {}
+        var openSettings: () -> Void = {}
+        /// Whether the look of the overlay is being changed.
+        var preview: (Bool) -> Void = { _ in }
+    }
+
     var settings: Settings {
         didSet {
             guard settings != oldValue else { return }
@@ -24,11 +33,17 @@ final class SettingsModel {
     /// macOS rejected the shortcut.
     var shortcutFailed = false
 
+    var isPinned = false
+    private(set) var isConnected = false
+    private(set) var canRefresh = false
+    /// The state of the keyboard, without its connection.
+    private(set) var lines: [String] = []
     private(set) var details: [StatusText.Detail] = []
     private(set) var layout: Layout?
     private(set) var loginItem = SMAppService.mainApp.status
     private(set) var loginItemError: String?
 
+    @ObservationIgnored var actions = Actions()
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored var onRecording: (() -> Void)?
     @ObservationIgnored private let store = SettingsStore()
@@ -37,9 +52,13 @@ final class SettingsModel {
         settings = store.load()
     }
 
-    func update(status: KeyboardStatus, layout state: CurrentLayout.State, base: Int?) {
-        let details = StatusText.details(for: status, layout: state, base: base)
-        if details != self.details { self.details = details }
+    func update(status: KeyboardStatus, layout current: CurrentLayout, base: Int?) {
+        let state = current.state
+        if case .connected = status.link { isConnected = true } else { isConnected = false }
+        let lines = StatusText.lines(for: status, layout: state)
+        self.lines = isConnected ? Array(lines.dropFirst()) : lines
+        canRefresh = state != .none && !current.isLoading
+        details = StatusText.details(for: status, layout: state, base: base)
         if state.layout != layout { layout = state.layout }
     }
 
