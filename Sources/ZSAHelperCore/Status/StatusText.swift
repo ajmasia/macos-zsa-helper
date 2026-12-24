@@ -19,6 +19,14 @@ public enum StatusText {
         }
     }
 
+    /// Why there is no layer to draw, or nil if there is one.
+    static func problem(_ status: KeyboardStatus, layout: CurrentLayout.State) -> String? {
+        let lines = lines(for: status, layout: layout)
+        guard case .connected = status.link else { return lines.first }
+        guard case .oryx = status.firmware, layout.layout != nil else { return lines.dropFirst().first }
+        return nil
+    }
+
     private static func firmwareLines(for status: KeyboardStatus, layout: CurrentLayout.State) -> [String] {
         switch status.firmware {
         case nil:
