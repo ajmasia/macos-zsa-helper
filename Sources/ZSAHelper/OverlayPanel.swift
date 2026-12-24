@@ -29,6 +29,14 @@ final class OverlayPanel {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.alphaValue = 0
         panel.setAccessibilityElement(false)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(focusMoved), name: NSWorkspace.didActivateApplicationNotification, object: nil
+        )
+    }
+
+    /// A pinned overlay follows the focus to another screen.
+    @objc private func focusMoved() {
+        if isShown { place() }
     }
 
     func show(_ content: OverlayModel.Content, isVisible: Bool) {
@@ -38,12 +46,10 @@ final class OverlayPanel {
             view.displayIfNeeded()
             panel.invalidateShadow()
         }
+        if isVisible { place() }
         guard isVisible != isShown else { return }
         isShown = isVisible
-        if isVisible {
-            place()
-            panel.orderFrontRegardless()
-        }
+        if isVisible { panel.orderFrontRegardless() }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = Self.fade
             panel.animator().alphaValue = isVisible ? Self.opacity : 0
@@ -55,7 +61,7 @@ final class OverlayPanel {
         }
     }
 
-    /// On the screen of the window in use, which is what macOS calls the main one.
+    /// On the screen with the focus, which is what macOS calls the main one.
     private func place() {
         guard let area = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame else { return }
         panel.setFrameOrigin(NSPoint(
