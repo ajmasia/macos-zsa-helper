@@ -106,6 +106,16 @@ struct KeyLabelTests {
         #expect(blocked.label(ofKey: 0, onLayer: 1, base: 0) == KeyLabel())
     }
 
+    @Test func findsTheMouseButtons() {
+        let layout = layout(
+            .init(tap: .init(code: "KC_A")), .init(tap: .init(code: "KC_MS_BTN1")), .init(tap: .init(code: "MS_LEFT"))
+        )
+        #expect([0, 1, 2].map { layout.isMouseButton(0, onLayer: $0, base: 0) } == [false, true, false])
+        // Shown through a transparent key.
+        let through = self.layout(.init(tap: .init(code: "MS_BTN2")), .init(tap: .init(code: "KC_TRANSPARENT")))
+        #expect(through.isMouseButton(0, onLayer: 1, base: 0))
+    }
+
     @Test func showsTheNameOfUnknownKeycodes() {
         #expect(only(.init(tap: .init(code: "KC_LAUNCHPAD")))
             == KeyLabel(main: "LAUNCHPAD", kind: .action, unknownCodes: ["KC_LAUNCHPAD"]))

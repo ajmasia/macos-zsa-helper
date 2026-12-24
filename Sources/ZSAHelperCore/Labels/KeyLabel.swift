@@ -32,6 +32,11 @@ extension Layout {
             || KeycodeLabels.modifierGroups[code] != nil
     }
 
+    /// Whether a key clicks, as the ones of the layer that a Navigator turns on.
+    public func isMouseButton(_ key: Int, onLayer layer: Int, base: Int) -> Bool {
+        effectiveKey(key, onLayer: layer, base: base)?.key.tap?.code.contains("BTN") == true
+    }
+
     /// Transparent keys, and keys without any action, which Oryx compiles as transparent, do what the
     /// base layer does, and then the first one. The keyboard only reports the highest layer, so other
     /// layers in between are unknown.
