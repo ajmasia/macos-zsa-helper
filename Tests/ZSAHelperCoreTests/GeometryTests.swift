@@ -38,4 +38,12 @@ struct GeometryTests {
         #expect(layer.keys[24].tap?.code == "KC_SPACE")
         #expect(keys[24].y == 4.5)
     }
+
+    @Test func namesTheKeys() {
+        #expect(VoyagerGeometry.name(ofKey: 0) == "Left half, row 1, column 1")
+        #expect(VoyagerGeometry.name(ofKey: 23) == "Left half, row 4, column 6")
+        #expect(VoyagerGeometry.name(ofKey: 25) == "Left thumb, key 2")
+        #expect(VoyagerGeometry.name(ofKey: 39) == "Right half, row 3, column 2")
+        #expect(VoyagerGeometry.name(ofKey: 50) == "Right thumb, key 1")
+    }
 }

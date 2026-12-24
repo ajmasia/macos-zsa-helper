@@ -7,6 +7,7 @@ public struct Settings: Equatable, Sendable {
     }
 
     public static let delays = 0...1000
+    public static let peekTimes = 1...10
     public static let opacities = 0.3...1.0
     public static let scales = 0.5...2.0
 
@@ -15,6 +16,8 @@ public struct Settings: Equatable, Sendable {
     /// In milliseconds.
     public var showDelay = 150 { didSet { showDelay = showDelay.clamped(to: Self.delays) } }
     public var hideDelay = 300 { didSet { hideDelay = hideDelay.clamped(to: Self.delays) } }
+    /// In seconds, how long the peek key shows a layer.
+    public var peekTime = 3 { didSet { peekTime = peekTime.clamped(to: Self.peekTimes) } }
     /// Keeps the overlay open; nil for none.
     public var pinShortcut: KeyShortcut? = .standard
     public var opacity = 0.92 { didSet { opacity = opacity.clamped(to: Self.opacities) } }
@@ -25,6 +28,8 @@ public struct Settings: Equatable, Sendable {
     private var quietLayers: [String: Set<Int>] = [:]
     /// Base layers chosen by the user, by layout id.
     private var baseLayers: [String: Int] = [:]
+    /// Keys that show a layer for a moment, by layout id, as indexes of `VoyagerGeometry.keys`.
+    private var peekKeys: [String: Int] = [:]
 
     public init() {}
 
@@ -54,6 +59,15 @@ public struct Settings: Equatable, Sendable {
 
     public mutating func setBaseLayer(_ layer: Int?, in layout: RevisionID) {
         baseLayers[layout.layout] = layer
+    }
+
+    /// The key that shows, for a moment, a layer that does not show the overlay on its own.
+    public func peekKey(in layout: RevisionID) -> Int? {
+        peekKeys[layout.layout].flatMap { VoyagerGeometry.keys.indices.contains($0) ? $0 : nil }
+    }
+
+    public mutating func setPeekKey(_ key: Int?, in layout: RevisionID) {
+        peekKeys[layout.layout] = key
     }
 }
 
@@ -90,7 +104,7 @@ extension Layout.Modifiers: Codable {}
 extension Settings {
     private enum Field: String, CodingKey {
         case showsAutomatically, showDelay, hideDelay, pinShortcut, opacity, scale, menuBarStyle
-        case quietLayers, baseLayers
+        case quietLayers, baseLayers, peekKeys, peekTime
     }
 }
 
@@ -110,6 +124,8 @@ extension Settings: Codable {
         read(.menuBarStyle) { menuBarStyle = $0 }
         read(.quietLayers) { quietLayers = $0 }
         read(.baseLayers) { baseLayers = $0 }
+        read(.peekKeys) { peekKeys = $0 }
+        read(.peekTime) { peekTime = $0 }
         if (try? fields.decodeNil(forKey: .pinShortcut)) == true {
             pinShortcut = nil
         } else {
@@ -130,12 +146,15 @@ extension Settings: Codable {
         try fields.encode(menuBarStyle, forKey: .menuBarStyle)
         try fields.encode(quietLayers, forKey: .quietLayers)
         try fields.encode(baseLayers, forKey: .baseLayers)
+        try fields.encode(peekKeys, forKey: .peekKeys)
+        try fields.encode(peekTime, forKey: .peekTime)
     }
 
     /// Property observers do not run inside an initialiser.
     private mutating func clampAll() {
         showDelay = showDelay.clamped(to: Self.delays)
         hideDelay = hideDelay.clamped(to: Self.delays)
+        peekTime = peekTime.clamped(to: Self.peekTimes)
         opacity = opacity.clamped(to: Self.opacities)
         scale = scale.clamped(to: Self.scales)
     }

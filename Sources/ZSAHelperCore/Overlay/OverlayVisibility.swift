@@ -1,14 +1,15 @@
-/// Decides when the overlay is visible: while it is pinned, or while a layer other than the base one
-/// is active, with delays so that quick layer taps do not flash it.
+/// Decides when the overlay is visible: while it is pinned, for a moment when asked, or while a layer
+/// other than the base one is active, with delays so that quick layer taps do not flash it.
 @MainActor
 final class OverlayVisibility {
     /// Called when `isVisible` or `isLeaving` change.
     var onChange: (@MainActor () -> Void)?
 
-    var isVisible: Bool { isPinned || isPreviewing || showsLayer }
+    var isVisible: Bool { isPinned || isPreviewing || isPeeking || showsLayer }
     /// Back on the base layer and about to hide: the overlay keeps what it shows until then.
-    var isLeaving: Bool { hideTask != nil && !isPinned && !isPreviewing }
+    var isLeaving: Bool { hideTask != nil && !isPinned && !isPreviewing && !isPeeking }
     private(set) var isPinned = false
+    private var isPeeking: Bool { peekTask != nil }
 
     /// Shown while its look is being changed.
     var isPreviewing = false {
@@ -24,6 +25,7 @@ final class OverlayVisibility {
     private var showsLayer = false
     private var showTask: ScheduledTask?
     private var hideTask: ScheduledTask?
+    private var peekTask: ScheduledTask?
 
     init(scheduler: any Scheduler) {
         self.scheduler = scheduler
@@ -31,7 +33,24 @@ final class OverlayVisibility {
 
     func togglePin() {
         isPinned.toggle()
+        stopPeeking()
         onChange?()
+    }
+
+    /// Shows the overlay for a while, counted again from now if it was already showing for this.
+    func peek(for time: Duration) {
+        peekTask?.cancel()
+        peekTask = scheduler.schedule(after: time) { [weak self] in
+            self?.peekTask = nil
+            self?.onChange?()
+        }
+        onChange?()
+    }
+
+    /// Without calling `onChange`.
+    func stopPeeking() {
+        peekTask?.cancel()
+        peekTask = nil
     }
 
     /// The active layer may be about to become the base one: too soon to show it.

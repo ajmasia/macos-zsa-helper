@@ -28,4 +28,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   layer, the layers that never show the overlay on their own, and opening the app at login. The menu
   bar can show the name of the active layer, except for those layers. A Status tab details the
   keyboard and its layout.
+- A key of the keyboard, chosen in the settings, shows for a moment a layer that never does on its own, such
+  as the one the Navigator turns on.
 - An icon of its own for the menu bar and the app: half a split keyboard.

@@ -45,7 +45,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.layout.keyboardRuns(status.firmware)
             self?.update()
         }
-        connection.onKey = { [overlay] in overlay.handle($0) }
+        connection.onKey = { [overlay, settings] in
+            overlay.handle($0)
+            settings.handle($0)
+        }
         network.pathUpdateHandler = { [weak self] path in
             guard path.status == .satisfied else { return }
             MainActor.assumeIsolated { self?.layout.networkReturned() }
