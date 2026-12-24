@@ -41,18 +41,14 @@ struct QuickPanel: View {
 
     private var footer: some View {
         HStack {
-            Button("All Settings…") { model.actions.openSettings() }
-                .foregroundStyle(.tint)
+            Button("Preferences…") { model.actions.openSettings() }
             Spacer()
-            Button("Refresh Layout", systemImage: "arrow.clockwise") { model.actions.refreshLayout() }
-                .labelStyle(.iconOnly)
+            Button("Refresh Layout") { model.actions.refreshLayout() }
                 .disabled(!model.canRefresh)
-                .help("Refresh Layout")
-            Button("Quit ZSA Helper", systemImage: "power") { NSApp.terminate(nil) }
-                .labelStyle(.iconOnly)
-                .help("Quit ZSA Helper")
+            Spacer()
+            Button("Quit") { NSApp.terminate(nil) }
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.plain)
     }
 
     private func preview(_ isChanging: Bool) {

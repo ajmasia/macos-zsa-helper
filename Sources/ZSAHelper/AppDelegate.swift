@@ -153,7 +153,7 @@ extension NSMenu {
             item.submenu?.items = items
             return item
         }
-        let settings = NSMenuItem(title: "Settings…", action: open, keyEquivalent: ",")
+        let settings = NSMenuItem(title: "Preferences…", action: open, keyEquivalent: ",")
         settings.target = target
         let menu = NSMenu()
         menu.items = [
