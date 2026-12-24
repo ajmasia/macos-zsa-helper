@@ -24,6 +24,8 @@ public final class CurrentLayout {
 
     private let loader: LayoutLoader
     private var flashed: RevisionID?
+    /// The network returned during a request, which may still fail because of the old one.
+    private var triesAgain = false
     /// Readable for tests.
     private(set) var task: Task<Void, Never>?
 
@@ -59,8 +61,12 @@ public final class CurrentLayout {
 
     /// Tries again to get the flashed revision, if it is still missing.
     public func networkReturned() {
-        guard let flashed, !isLoading, state.layout?.id != flashed else { return }
-        load(flashed)
+        guard let flashed, state.layout?.id != flashed else { return }
+        if isLoading {
+            triesAgain = true
+        } else {
+            load(flashed)
+        }
     }
 
     /// Downloads the layout again. The current one stays visible meanwhile.
@@ -71,6 +77,7 @@ public final class CurrentLayout {
 
     private func load(_ id: RevisionID, refresh: Bool = false) {
         task?.cancel()
+        triesAgain = false
         isLoading = true
         onChange?()
         task = Task { [loader] in
@@ -86,11 +93,12 @@ public final class CurrentLayout {
             state = result
             isLoading = false
             onChange?()
+            if triesAgain { networkReturned() }
         }
     }
 
-    /// Waits for the request in progress; for tests.
+    /// Waits for the requests in progress; for tests.
     func settle() async {
-        await task?.value
+        while isLoading { await task?.value }
     }
 }

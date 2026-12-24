@@ -256,6 +256,21 @@ struct CurrentLayoutTests {
         #expect(sources.contents.withLock { $0.downloads } == 2)
     }
 
+    @Test func triesAgainWhenTheNetworkReturnsDuringARequest() async throws {
+        let gate = Gate()
+        let sources = FakeSources(gate: gate)
+        let current = CurrentLayout(loader: sources.loader)
+        current.keyboardRuns(firmware)
+        await gate.arrival()
+        let data = try Fixture.oryx.data
+        sources.contents.withLock { $0.oryx = data }
+        current.networkReturned()
+        gate.open()
+        await current.settle()
+        #expect(current.state.layout?.id == flashed)
+        #expect(sources.contents.withLock { $0.downloads } == 2)
+    }
+
     @Test func replacesAnOlderRevisionWhenTheNetworkReturns() async throws {
         let sources = FakeSources(.init(older: try Fixture.trackpad.data))
         let current = CurrentLayout(loader: sources.loader)
