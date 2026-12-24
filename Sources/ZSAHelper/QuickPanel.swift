@@ -39,16 +39,15 @@ struct QuickPanel: View {
         }
     }
 
+    /// Like the items of a menu, whose shortcuts work while the panel is open.
     private var footer: some View {
-        HStack {
-            Button("Preferences…") { model.actions.openSettings() }
-            Spacer()
-            Button("Refresh Layout") { model.actions.refreshLayout() }
+        VStack(spacing: 4) {
+            ActionRow(title: "Preferences…", key: ",") { model.actions.openSettings() }
+            ActionRow(title: "Refresh Layout", key: "r") { model.actions.refreshLayout() }
                 .disabled(!model.canRefresh)
-            Spacer()
-            Button("Quit") { NSApp.terminate(nil) }
+            Divider().padding(.vertical, 4)
+            ActionRow(title: "Quit ZSA Helper", key: "q") { NSApp.terminate(nil) }
         }
-        .buttonStyle(.plain)
     }
 
     private func preview(_ isChanging: Bool) {
@@ -71,6 +70,36 @@ private struct SwitchRow: View {
                 .controlSize(.small)
                 .labelsHidden()
         }
+    }
+}
+
+private struct ActionRow: View {
+    private static let inset: CGFloat = 8
+
+    let title: String
+    /// Pressed with Command.
+    let key: Character
+    let action: () -> Void
+    @State private var isHovered = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                Spacer()
+                Text("⌘\(key.uppercased())").foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, Self.inset)
+            .padding(.vertical, 4)
+            .background(.primary.opacity(isHovered && isEnabled ? 0.1 : 0), in: .rect(cornerRadius: 5))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .keyboardShortcut(KeyEquivalent(key))
+        .onHover { isHovered = $0 }
+        // The text lines up with the rest of the panel.
+        .padding(.horizontal, -Self.inset)
     }
 }
 
