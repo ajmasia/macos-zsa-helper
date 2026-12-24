@@ -51,10 +51,10 @@ struct OverlayModelTests {
         scheduler.advance(by: .seconds(1))
     }
 
-    private func toggle(to layer: Int) {
+    private func toggle(to layer: Int, holding time: Duration = .milliseconds(80)) {
         press(comboKeys[0], comboKeys[1])
         report(layer)
-        scheduler.advance(by: .milliseconds(80))
+        scheduler.advance(by: time)
         release(comboKeys[0], comboKeys[1])
         scheduler.advance(by: .seconds(1))
     }
@@ -119,11 +119,12 @@ struct OverlayModelTests {
         #expect(shownLayer == OverlayLayer(layout: layout, index: 0, base: 0))
     }
 
-    @Test func aQuickToggleDoesNotFlash() {
+    @Test(arguments: [80, 115, 145])
+    func aQuickToggleDoesNotFlash(milliseconds: Int) {
         var flashed = false
         rest(on: 0)
         model.onChange = { [model] in flashed = flashed || model.isVisible }
-        toggle(to: 4)
+        toggle(to: 4, holding: .milliseconds(milliseconds))
         #expect(!flashed)
     }
 

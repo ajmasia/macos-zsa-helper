@@ -2,8 +2,11 @@
 /// was turned on to stay, so the base layer is the one that is still active with no key pressed.
 @MainActor
 final class BaseLayerTracker {
-    /// Called when `base` changes.
+    /// Called when `base` or `isSettling` change.
     var onChange: (@MainActor () -> Void)?
+
+    /// With no key pressed, the active layer is about to be the base, or about to be turned off.
+    var isSettling: Bool { task != nil }
 
     /// Nil until the keyboard rests on a layer.
     private(set) var base: Int?
@@ -57,6 +60,10 @@ final class BaseLayerTracker {
     }
 
     private func settle() {
+        let wasSettling = isSettling
+        defer {
+            if isSettling != wasSettling { onChange?() }
+        }
         task?.cancel()
         task = nil
         guard let layer, layer != base, pressed.isEmpty, !temporaryLayers.contains(layer) else { return }

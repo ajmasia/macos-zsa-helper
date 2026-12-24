@@ -27,6 +27,12 @@ final class OverlayVisibility {
         onChange?()
     }
 
+    /// The active layer may be about to become the base one: too soon to show it.
+    func layerIsSettling() {
+        showTask?.cancel()
+        showTask = nil
+    }
+
     /// Whether a layer other than the base one is active.
     func layerIsActive(_ isActive: Bool) {
         if isActive {

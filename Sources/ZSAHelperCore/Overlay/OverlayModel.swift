@@ -53,8 +53,12 @@ public final class OverlayModel {
     }
 
     private func update() {
-        if case .layer(let current) = currentContent {
-            visibility.layerIsActive(current.index != current.base)
+        if case .layer(let current) = currentContent, current.index != current.base {
+            if baseLayer.isSettling {
+                visibility.layerIsSettling()
+            } else {
+                visibility.layerIsActive(true)
+            }
         } else {
             visibility.layerIsActive(false)
         }
