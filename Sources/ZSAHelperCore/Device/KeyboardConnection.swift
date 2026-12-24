@@ -176,6 +176,7 @@ public final class KeyboardConnection {
     private func recoverFromSleep() {
         wakeTask = nil
         guard let active else { return connect() }
+        status.layer = nil
         do throws(HIDTransportError) {
             try startTalking(to: active)
         } catch {

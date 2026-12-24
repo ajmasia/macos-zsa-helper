@@ -223,6 +223,17 @@ struct KeyboardConnectionTests {
         #expect(transport.opened == [1])
     }
 
+    /// Layer keys may be released while the Mac sleeps, and older firmware does not report the layer
+    /// when pairing.
+    @Test func forgetsTheLayerAfterWakingUp() {
+        connection.start()
+        transport.attach(.voyager)
+        transport.receive(report(0x05, 0x02, 0xfe), from: .voyager)
+        transport.wake()
+        scheduler.advance(by: .milliseconds(1500))
+        #expect(connection.status.layer == nil)
+    }
+
     @Test func stopReleasesEverything() {
         connection.start()
         transport.attach(.voyager)
