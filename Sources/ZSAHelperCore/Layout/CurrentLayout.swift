@@ -111,8 +111,8 @@ public final class CurrentLayout {
     }
 
     private func show(_ result: State, for id: RevisionID) {
-        // The layout on screen is right even if there is no saved copy of it.
-        if result.layout?.id != id, case .loaded(var current) = state, current.layout.id == id {
+        // The layout on screen is right, even if there is no saved copy of it or a worse one.
+        if result.problem != nil, case .loaded(var current) = state, current.layout.id == id {
             current.refreshProblem = result.problem
             state = .loaded(current)
         } else {

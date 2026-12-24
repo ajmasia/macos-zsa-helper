@@ -336,6 +336,23 @@ struct CurrentLayoutTests {
         #expect(loaded.refreshProblem == .unreachable)
     }
 
+    /// Keymapp's copy may lack the Navigator data.
+    @Test func keepsTheVisibleLayoutInsteadOfKeymappsCopy() async throws {
+        let oryx = try Fixture.oryx.data
+        let copy = try #require(String(bytes: oryx, encoding: .utf8)).replacing("Personal Settings", with: "Copy")
+        let sources = FakeSources(.init(oryx: oryx, keymapp: Data(copy.utf8), canWrite: false))
+        let current = CurrentLayout(loader: sources.loader)
+        current.keyboardRuns(firmware)
+        await current.settle()
+        let visible = current.state.layout
+        sources.contents.withLock { $0.oryx = nil }
+        current.refresh()
+        await current.settle()
+        #expect(visible?.title == "Personal Settings")
+        #expect(current.state.layout == visible)
+        #expect(current.state.problem == .unreachable)
+    }
+
     @Test func reportsWhyTheFlashedLayoutIsMissing() async throws {
         let sources = FakeSources(.init(older: try Fixture.trackpad.data))
         let current = CurrentLayout(loader: sources.loader)
