@@ -1,0 +1,203 @@
+import Foundation
+import Synchronization
+import Testing
+@testable import ZSAHelperCore
+
+/// Layout sources held in memory; `nil` in `oryx` means that Oryx cannot be reached.
+final class FakeSources: Sendable {
+    struct Contents {
+        var cache: [RevisionID: Data] = [:]
+        var older: Data?
+        var oryx: Data?
+        var keymapp: Data?
+        var canWrite = true
+        var downloads = 0
+    }
+
+    struct Offline: Error {}
+
+    let contents: Mutex<Contents>
+
+    init(_ contents: Contents = Contents()) {
+        self.contents = Mutex(contents)
+    }
+
+    var loader: LayoutLoader {
+        LayoutLoader(sources: LayoutSources(
+            cached: { id in self.contents.withLock { $0.cache[id] } },
+            store: { data, id in
+                try self.contents.withLock {
+                    if !$0.canWrite { throw Offline() }
+                    $0.cache[id] = data
+                }
+            },
+            olderCached: { _ in self.contents.withLock { $0.older } },
+            download: { _ in
+                try self.contents.withLock {
+                    $0.downloads += 1
+                    guard let data = $0.oryx else { throw Offline() }
+                    return data
+                }
+            },
+            keymapp: { _ in self.contents.withLock { $0.keymapp } }
+        ))
+    }
+}
+
+@Suite("Layout loader")
+struct LayoutLoaderTests {
+    private let flashed = RevisionID(layout: "aOa9o", revision: "nlzDl9")!
+
+    @Test func downloadsFromOryxAndKeepsACopy() async throws {
+        let sources = FakeSources(.init(oryx: try Fixture.oryx.data))
+        let loaded = try await sources.loader.load(flashed)
+        #expect(loaded.source == .oryx)
+        #expect(loaded.layout.id == flashed)
+        #expect(try sources.contents.withLock { $0.cache } == [flashed: Fixture.oryx.data])
+    }
+
+    @Test func prefersTheCacheUnlessRefreshing() async throws {
+        let data = try Fixture.oryx.data
+        let sources = FakeSources(.init(cache: [flashed: data], oryx: data))
+        #expect(try await sources.loader.load(flashed).source == .cache)
+        #expect(sources.contents.withLock { $0.downloads } == 0)
+        #expect(try await sources.loader.load(flashed, refresh: true).source == .oryx)
+        #expect(sources.contents.withLock { $0.downloads } == 1)
+    }
+
+    @Test func keepsTheSavedLayoutWhenRefreshingFails() async throws {
+        let sources = FakeSources(.init(cache: [flashed: try Fixture.oryx.data]))
+        let loaded = try await sources.loader.load(flashed, refresh: true)
+        #expect(loaded.source == .cache)
+        #expect(loaded.refreshFailed)
+        #expect(sources.contents.withLock { $0.cache.count } == 1)
+    }
+
+    @Test func fallsBackToKeymapp() async throws {
+        let sources = FakeSources(.init(older: try Fixture.trackpad.data, keymapp: try Fixture.keymapp.data))
+        #expect(try await sources.loader.load(flashed).source == .keymapp)
+    }
+
+    @Test func showsAnOlderRevisionAsALastResort() async throws {
+        let sources = FakeSources(.init(older: try Fixture.trackpad.data))
+        let loaded = try await sources.loader.load(flashed)
+        #expect(loaded.source == .olderRevision)
+        #expect(loaded.layout.id.revision == "m57ozV")
+        #expect(loaded.requested == flashed)
+    }
+
+    @Test func skipsDamagedCopies() async throws {
+        let sources = FakeSources(.init(cache: [flashed: Data("{".utf8)], oryx: try Fixture.oryx.data))
+        #expect(try await sources.loader.load(flashed).source == .oryx)
+    }
+
+    /// Showing the keys of another revision as if they were the flashed ones would mislead.
+    @Test func rejectsAnotherRevisionThanTheOneAskedFor() async throws {
+        let sources = FakeSources(.init(oryx: try Fixture.trackpad.data))
+        let error = await #expect(throws: LayoutUnavailable.self) { try await sources.loader.load(flashed) }
+        #expect(error?.reasons.contains("oryx: got aOa9o/m57ozV") == true)
+        #expect(sources.contents.withLock { $0.cache.isEmpty })
+    }
+
+    @Test func worksWhenTheCopyCannotBeSaved() async throws {
+        let sources = FakeSources(.init(oryx: try Fixture.oryx.data, canWrite: false))
+        #expect(try await sources.loader.load(flashed).source == .oryx)
+    }
+
+    @Test func failsWithEveryReason() async throws {
+        let error = try await #require(throws: LayoutUnavailable.self) {
+            try await FakeSources().loader.load(flashed)
+        }
+        #expect(error.reasons.map { $0.prefix { $0 != ":" } } == ["cache", "oryx", "keymapp", "olderRevision"])
+    }
+}
+
+@MainActor
+@Suite("Current layout")
+struct CurrentLayoutTests {
+    private let flashed = RevisionID(layout: "aOa9o", revision: "nlzDl9")!
+    private let firmware = KeyboardFirmware.oryx(layoutID: "aOa9o", revisionID: "nlzDl9")
+
+    @Test func loadsTheFlashedLayoutOnce() async throws {
+        let sources = FakeSources(.init(oryx: try Fixture.oryx.data))
+        let current = CurrentLayout(loader: sources.loader)
+        current.keyboardRuns(firmware)
+        #expect(current.state == .loading(flashed))
+        await current.settle()
+        #expect(current.state.layout?.title == "Personal Settings")
+        // Unplugged and plugged back with the same firmware.
+        current.keyboardRuns(nil)
+        current.keyboardRuns(firmware)
+        await current.settle()
+        #expect(sources.contents.withLock { $0.downloads } == 1)
+    }
+
+    @Test func followsANewRevision() async throws {
+        let sources = FakeSources(.init(oryx: try Fixture.oryx.data))
+        let current = CurrentLayout(loader: sources.loader)
+        current.keyboardRuns(firmware)
+        await current.settle()
+        let newer = try Fixture.trackpad.data
+        sources.contents.withLock { $0.oryx = newer }
+        current.keyboardRuns(.oryx(layoutID: "aOa9o", revisionID: "m57ozV"))
+        #expect(current.state.layout == nil)
+        await current.settle()
+        #expect(current.state.layout?.id.revision == "m57ozV")
+    }
+
+    @Test func aSlowOldRequestDoesNotReplaceANewerOne() async throws {
+        let sources = FakeSources(.init(cache: [
+            flashed: try Fixture.oryx.data, try revision("m57ozV"): try Fixture.trackpad.data,
+        ]))
+        let current = CurrentLayout(loader: sources.loader)
+        current.keyboardRuns(firmware)
+        current.keyboardRuns(.oryx(layoutID: "aOa9o", revisionID: "m57ozV"))
+        await current.settle()
+        #expect(current.state.layout?.id.revision == "m57ozV")
+    }
+
+    @Test func triesAgainWhenTheNetworkReturns() async throws {
+        let sources = FakeSources()
+        let current = CurrentLayout(loader: sources.loader)
+        current.keyboardRuns(firmware)
+        await current.settle()
+        #expect(current.state == .unavailable(flashed))
+        let data = try Fixture.oryx.data
+        sources.contents.withLock { $0.oryx = data }
+        current.networkReturned()
+        await current.settle()
+        #expect(current.state.layout?.id == flashed)
+        current.networkReturned()
+        await current.settle()
+        #expect(sources.contents.withLock { $0.downloads } == 2)
+    }
+
+    @Test func replacesAnOlderRevisionWhenTheNetworkReturns() async throws {
+        let sources = FakeSources(.init(older: try Fixture.trackpad.data))
+        let current = CurrentLayout(loader: sources.loader)
+        current.keyboardRuns(firmware)
+        await current.settle()
+        let data = try Fixture.oryx.data
+        sources.contents.withLock { $0.oryx = data }
+        current.networkReturned()
+        // The older one stays visible meanwhile.
+        #expect(current.state.layout?.id.revision == "m57ozV")
+        await current.settle()
+        #expect(current.state.layout?.id == flashed)
+    }
+
+    @Test func refreshesOnDemandKeepingTheLayoutVisible() async throws {
+        let sources = FakeSources(.init(oryx: try Fixture.oryx.data))
+        let current = CurrentLayout(loader: sources.loader)
+        current.refresh()
+        #expect(current.state == .none)
+        current.keyboardRuns(firmware)
+        await current.settle()
+        current.refresh()
+        #expect(current.state.layout?.id == flashed)
+        #expect(current.isLoading)
+        await current.settle()
+        #expect(!current.isLoading)
+        #expect(sources.contents.withLock { $0.downloads } == 2)
+    }
+}

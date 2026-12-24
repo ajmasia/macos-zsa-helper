@@ -1,0 +1,100 @@
+import Foundation
+
+/// Where layouts come from. Each source returns nil when it does not have the revision.
+public struct LayoutSources: Sendable {
+    var cached: @Sendable (RevisionID) throws -> Data?
+    var store: @Sendable (Data, RevisionID) throws -> Void
+    var olderCached: @Sendable (RevisionID) throws -> Data?
+    var download: @Sendable (RevisionID) async throws -> Data?
+    var keymapp: @Sendable (RevisionID) throws -> Data?
+}
+
+extension LayoutSources {
+    public init(cache: LayoutCache, keymapp: KeymappCache) {
+        self.init(
+            cached: { try cache.read($0) },
+            store: { try cache.write($0, for: $1) },
+            olderCached: { try cache.newest(otherThan: $0) },
+            download: { try await OryxAPI.download($0) },
+            keymapp: { try keymapp.read($0) }
+        )
+    }
+}
+
+public struct LoadedLayout: Equatable, Sendable {
+    public enum Source: String, Sendable {
+        case cache, oryx, keymapp
+        /// The flashed revision is not available, so this is another one of the same layout.
+        case olderRevision
+    }
+
+    public let layout: Layout
+    public let source: Source
+    /// The revision flashed on the keyboard.
+    public let requested: RevisionID
+    /// A new download was asked for and failed.
+    public let refreshFailed: Bool
+}
+
+public struct LayoutUnavailable: Error {
+    public let id: RevisionID
+    /// Why each source failed.
+    public let reasons: [String]
+}
+
+/// Finds the layout flashed on the keyboard: in the app's cache, in Oryx, in Keymapp's cache and,
+/// as a last resort, an older revision, since an old layout is better than none.
+public struct LayoutLoader: Sendable {
+    private let sources: LayoutSources
+
+    public init(sources: LayoutSources) {
+        self.sources = sources
+    }
+
+    /// With `refresh`, Oryx goes before the cache.
+    public func load(_ id: RevisionID, refresh: Bool = false) async throws -> LoadedLayout {
+        var reasons: [String] = []
+
+        func attempt(
+            _ source: LoadedLayout.Source,
+            _ read: () async throws -> Data?
+        ) async throws -> (LoadedLayout, Data)? {
+            do {
+                guard let data = try await read() else {
+                    reasons.append("\(source.rawValue): not found")
+                    return nil
+                }
+                let layout = try Layout(json: data)
+                guard source == .olderRevision ? layout.id.layout == id.layout : layout.id == id else {
+                    throw LayoutError("got \(layout.id.layout)/\(layout.id.revision)")
+                }
+                return (LoadedLayout(
+                    layout: layout, source: source, requested: id, refreshFailed: refresh && source != .oryx
+                ), data)
+            } catch {
+                try Task.checkCancellation()
+                reasons.append("\(source.rawValue): \(error.localizedDescription)")
+                return nil
+            }
+        }
+
+        if !refresh, let (found, _) = try await attempt(.cache, { try sources.cached(id) }) {
+            return found
+        }
+        if let (found, data) = try await attempt(.oryx, { try await sources.download(id) }) {
+            // Without a copy it still works; it is downloaded again next time.
+            try? sources.store(data, id)
+            return found
+        }
+        if refresh, let (found, _) = try await attempt(.cache, { try sources.cached(id) }) {
+            return found
+        }
+        if let (found, _) = try await attempt(.keymapp, { try sources.keymapp(id) }) {
+            return found
+        }
+        if let (found, _) = try await attempt(.olderRevision, { try sources.olderCached(id) }) {
+            return found
+        }
+        throw LayoutUnavailable(id: id, reasons: reasons)
+    }
+}

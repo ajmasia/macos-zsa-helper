@@ -1,0 +1,79 @@
+/// The layout of the connected keyboard. It follows the firmware, so flashing a new revision loads
+/// its layout.
+@MainActor
+public final class CurrentLayout {
+    public enum State: Equatable, Sendable {
+        /// No keyboard has said which layout it runs.
+        case none
+        case loading(RevisionID)
+        case loaded(LoadedLayout)
+        case unavailable(RevisionID)
+
+        public var layout: Layout? {
+            if case .loaded(let loaded) = self { loaded.layout } else { nil }
+        }
+    }
+
+    /// Called when `state` or `isLoading` change.
+    public var onChange: (@MainActor () -> Void)?
+    /// Called with why each source failed, when no layout or only an older one is found.
+    public var onFailure: (@MainActor ([String]) -> Void)?
+
+    public private(set) var state: State = .none
+    public private(set) var isLoading = false
+
+    private let loader: LayoutLoader
+    private var flashed: RevisionID?
+    private var task: Task<Void, Never>?
+
+    public init(loader: LayoutLoader) {
+        self.loader = loader
+    }
+
+    /// The layout stays when the keyboard leaves, ready for its return.
+    public func keyboardRuns(_ firmware: KeyboardFirmware?) {
+        guard case .oryx(let layout, let revision) = firmware,
+              let id = RevisionID(layout: layout, revision: revision), id != flashed
+        else { return }
+        flashed = id
+        state = .loading(id)
+        load(id)
+    }
+
+    /// Tries again to get the flashed revision, if it is still missing.
+    public func networkReturned() {
+        guard let flashed, !isLoading, state.layout?.id != flashed else { return }
+        load(flashed)
+    }
+
+    /// Downloads the layout again. The current one stays visible meanwhile.
+    public func refresh() {
+        guard let flashed else { return }
+        load(flashed, refresh: true)
+    }
+
+    private func load(_ id: RevisionID, refresh: Bool = false) {
+        task?.cancel()
+        isLoading = true
+        onChange?()
+        task = Task { [loader] in
+            let result: State
+            do {
+                result = .loaded(try await loader.load(id, refresh: refresh))
+            } catch {
+                result = .unavailable(id)
+                if let error = error as? LayoutUnavailable, !Task.isCancelled { onFailure?(error.reasons) }
+            }
+            // A newer request has taken over.
+            guard !Task.isCancelled else { return }
+            state = result
+            isLoading = false
+            onChange?()
+        }
+    }
+
+    /// Waits for the request in progress; for tests.
+    func settle() async {
+        await task?.value
+    }
+}
