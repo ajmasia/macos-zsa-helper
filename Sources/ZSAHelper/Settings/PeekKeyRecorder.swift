@@ -7,6 +7,8 @@ struct PeekKeyRecorder: View {
     @Bindable var model: SettingsModel
     let layout: Layout
     @State private var monitor: Any?
+    /// When the key was chosen.
+    @State private var chosenAt: Date?
 
     var body: some View {
         HStack(spacing: 10) {
@@ -26,7 +28,7 @@ struct PeekKeyRecorder: View {
             }
         }
         .onChange(of: model.isRecordingPeekKey) { _, isRecording in
-            if isRecording { ignoreTyping() } else { allowTypingSoon() }
+            if isRecording { ignoreTyping() } else { chosenAt = .now }
         }
         .onDisappear(perform: stop)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in stop() }
@@ -44,17 +46,15 @@ struct PeekKeyRecorder: View {
         allowTyping()
     }
 
-    /// The chosen key also types: it must not press a button or close the window.
+    /// The chosen key also types: it must not press a button or close the window. The keyboard may report
+    /// it to the app before macOS types it, and it repeats while it is held.
     private func ignoreTyping() {
         allowTyping()
-        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { _ in nil }
-    }
-
-    /// The keyboard may report the key to the app before macOS types it.
-    private func allowTypingSoon() {
-        Task {
-            try? await Task.sleep(for: .milliseconds(500))
-            if !model.isRecordingPeekKey { allowTyping() }
+        chosenAt = nil
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard let chosenAt, chosenAt.timeIntervalSinceNow < -0.5, !event.isARepeat else { return nil }
+            allowTyping()
+            return event
         }
     }
 
