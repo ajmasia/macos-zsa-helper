@@ -79,4 +79,14 @@ extension OverlayModelTests {
         model.isPreviewing = false
         #expect(!model.isVisible)
     }
+
+    /// The settings window names the base layer while the overlay is hidden.
+    @Test func tellsWhenTheBaseLayerChanges() {
+        rest(on: 0)
+        var bases: [Int?] = []
+        model.onChange = { [model] in bases.append(model.currentBase) }
+        toggle(to: 4)
+        #expect(!model.isVisible)
+        #expect(bases == [4])
+    }
 }

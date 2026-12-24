@@ -7,7 +7,7 @@ public final class OverlayModel {
         case layer(OverlayLayer)
     }
 
-    /// Called when `content`, `isVisible` or `isPinned` change.
+    /// Called when `content`, `isVisible`, `isPinned` or `currentBase` change.
     public var onChange: (@MainActor () -> Void)?
 
     /// It does not change while the overlay hides, so the base layer never flashes before it goes.
@@ -31,9 +31,7 @@ public final class OverlayModel {
     }
 
     /// The layer the keyboard rests on, or the one chosen in the settings. Nil without a layout.
-    public var currentBase: Int? {
-        if case .layer(let layer) = currentContent { layer.base } else { nil }
-    }
+    public private(set) var currentBase: Int?
 
     private let visibility: OverlayVisibility
     private let baseLayer: BaseLayerTracker
@@ -99,9 +97,12 @@ public final class OverlayModel {
 
     private func refresh() {
         let newContent = visibility.isVisible && !visibility.isLeaving ? currentContent : content
+        let newBase: Int? = if case .layer(let layer) = currentContent { layer.base } else { nil }
         guard newContent != content || visibility.isVisible != isVisible || visibility.isPinned != isPinned
+                || newBase != currentBase
         else { return }
         content = newContent
+        currentBase = newBase
         isPinned = visibility.isPinned
         isVisible = visibility.isVisible
         onChange?()
