@@ -127,11 +127,18 @@ struct AppearanceSettings: View {
                 Text("The overlay stays on screen while you change it, and never grows beyond the screen.")
                     .foregroundStyle(.secondary)
             }
-            Section("Menu bar") {
+            Section {
                 Picker("Show", selection: $model.settings.menuBarStyle) {
                     Text("Icon").tag(Settings.MenuBarStyle.icon)
                     Text("Active layer").tag(Settings.MenuBarStyle.layer)
                     Text("Icon and active layer").tag(Settings.MenuBarStyle.iconAndLayer)
+                }
+            } header: {
+                Text("Menu bar")
+            } footer: {
+                if model.settings.menuBarStyle != .icon {
+                    Text("Hold ⌘ and drag it to the left end of the menu bar so that it does not move other icons.")
+                        .foregroundStyle(.secondary)
                 }
             }
         }
