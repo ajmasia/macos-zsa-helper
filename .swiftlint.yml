@@ -4,3 +4,5 @@ included:
   - Tests
 trailing_comma:
   mandatory_comma: true
+nesting:
+  type_level: 2

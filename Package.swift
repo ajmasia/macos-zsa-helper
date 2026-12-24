@@ -11,6 +11,10 @@ let package = Package(
         // Pure logic, with no AppKit or IOKit: everything here is tested without a keyboard.
         .target(name: "ZSAHelperCore"),
         .executableTarget(name: "ZSAHelper", dependencies: ["ZSAHelperCore"]),
-        .testTarget(name: "ZSAHelperCoreTests", dependencies: ["ZSAHelperCore"]),
+        .testTarget(
+            name: "ZSAHelperCoreTests",
+            dependencies: ["ZSAHelperCore"],
+            resources: [.copy("Fixtures")]
+        ),
     ]
 )
