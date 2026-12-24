@@ -21,8 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.logLayout()
             self?.updateMenu()
         }
-        layout.onFailure = { [layoutLog] reasons in
-            layoutLog.error("No layout: \(reasons.joined(separator: "; "), privacy: .public)")
+        layout.onFailure = { [layoutLog] failures in
+            layoutLog.error("Layout failures: \(failures.joined(separator: "; "), privacy: .public)")
         }
         connection.onChange = { [weak self] status in
             self?.logLink(of: status)

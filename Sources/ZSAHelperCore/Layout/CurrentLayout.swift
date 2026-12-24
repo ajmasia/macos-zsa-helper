@@ -16,7 +16,7 @@ public final class CurrentLayout {
 
     /// Called when `state` or `isLoading` change.
     public var onChange: (@MainActor () -> Void)?
-    /// Called with why each source failed, when no layout or only an older one is found.
+    /// Called with what failed, even if a layout is found in the end.
     public var onFailure: (@MainActor ([String]) -> Void)?
 
     public private(set) var state: State = .none
@@ -82,14 +82,18 @@ public final class CurrentLayout {
         onChange?()
         task = Task { [loader] in
             let result: State
+            let failures: [String]
             do {
-                result = .loaded(try await loader.load(id, refresh: refresh))
+                let loaded = try await loader.load(id, refresh: refresh)
+                result = .loaded(loaded)
+                failures = loaded.failures
             } catch {
                 result = .unavailable(id)
-                if let error = error as? LayoutUnavailable, !Task.isCancelled { onFailure?(error.reasons) }
+                failures = (error as? LayoutUnavailable)?.reasons ?? []
             }
             // A newer request has taken over.
             guard !Task.isCancelled else { return }
+            if !failures.isEmpty { onFailure?(failures) }
             show(result, for: id)
             isLoading = false
             onChange?()

@@ -34,6 +34,8 @@ public struct LoadedLayout: Equatable, Sendable {
     public let requested: RevisionID
     /// A new download was asked for and failed.
     public internal(set) var refreshFailed: Bool
+    /// What failed on the way to this layout, for the log.
+    var failures: [String] = []
 }
 
 public struct LayoutUnavailable: Error {
@@ -81,18 +83,25 @@ public struct LayoutLoader: Sendable {
         if !refresh, let (found, _) = try await attempt(.cache, { try sources.cached(id) }) {
             return found
         }
-        if let (found, data) = try await attempt(.oryx, { try await sources.download(id) }) {
-            // Without a copy it still works; it is downloaded again next time.
-            try? sources.store(data, id)
+        if case (var found, let data)? = try await attempt(.oryx, { try await sources.download(id) }) {
+            do {
+                try sources.store(data, id)
+            } catch {
+                // Without a copy it still works; it is downloaded again next time.
+                found.failures = ["saving: \(error.localizedDescription)"]
+            }
             return found
         }
-        if refresh, let (found, _) = try await attempt(.cache, { try sources.cached(id) }) {
+        if refresh, var (found, _) = try await attempt(.cache, { try sources.cached(id) }) {
+            found.failures = reasons
             return found
         }
-        if let (found, _) = try await attempt(.keymapp, { try sources.keymapp(id) }) {
+        if var (found, _) = try await attempt(.keymapp, { try sources.keymapp(id) }) {
+            found.failures = reasons
             return found
         }
-        if let (found, _) = try await attempt(.olderRevision, { try sources.olderCached(id) }) {
+        if var (found, _) = try await attempt(.olderRevision, { try sources.olderCached(id) }) {
+            found.failures = reasons
             return found
         }
         throw LayoutUnavailable(id: id, reasons: reasons)

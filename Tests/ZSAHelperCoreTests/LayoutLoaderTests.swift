@@ -317,4 +317,34 @@ struct CurrentLayoutTests {
         #expect(loaded.layout.id == flashed)
         #expect(loaded.refreshFailed)
     }
+
+    @Test func reportsWhyTheFlashedLayoutIsMissing() async throws {
+        let sources = FakeSources(.init(older: try Fixture.trackpad.data))
+        let current = CurrentLayout(loader: sources.loader)
+        var failures: [[String]] = []
+        current.onFailure = { failures.append($0) }
+        current.keyboardRuns(firmware)
+        await current.settle()
+        #expect(failures.count == 1)
+        #expect(failures.first?.map { $0.prefix { $0 != ":" } } == ["cache", "oryx", "keymapp"])
+    }
+
+    @Test func reportsFailedRefreshesAndCopies() async throws {
+        let sources = FakeSources(.init(oryx: try Fixture.oryx.data))
+        let current = CurrentLayout(loader: sources.loader)
+        var failures: [[String]] = []
+        current.onFailure = { failures.append($0) }
+        current.keyboardRuns(firmware)
+        await current.settle()
+        #expect(failures.isEmpty)
+        sources.contents.withLock { $0.canWrite = false }
+        current.refresh()
+        await current.settle()
+        #expect(failures.last?.map { $0.prefix { $0 != ":" } } == ["saving"])
+        sources.contents.withLock { $0.oryx = nil }
+        current.refresh()
+        await current.settle()
+        #expect(failures.last?.map { $0.prefix { $0 != ":" } } == ["oryx"])
+        #expect(failures.count == 2)
+    }
 }
