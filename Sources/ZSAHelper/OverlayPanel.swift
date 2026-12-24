@@ -55,9 +55,9 @@ final class OverlayPanel {
         }
     }
 
-    /// On the main screen, which is the one with the menu bar.
+    /// On the screen of the window in use, which is what macOS calls the main one.
     private func place() {
-        guard let area = NSScreen.screens.first?.visibleFrame else { return }
+        guard let area = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame else { return }
         panel.setFrameOrigin(NSPoint(
             x: (area.midX - panel.frame.width / 2).rounded(), y: (area.minY + Self.margin).rounded()
         ))
