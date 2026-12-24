@@ -83,6 +83,11 @@ struct KeyLabelTests {
         #expect(!label(nav, 13).isInherited)
     }
 
+    @Test func dimsInheritedKeysThatOnlyWorkWhenHeld() {
+        let held = layout(.init(tap: .init(code: "KC_NO"), hold: .init(code: "MO", layer: 1)), .init())
+        #expect(held.label(ofKey: 0, onLayer: 1, base: 0) == KeyLabel(sub: "▸L1", isInherited: true))
+    }
+
     @Test func fallsThroughTheBaseLayerToTheFirstOne() {
         let transparent = Layout.Key(tap: .init(code: "KC_TRANSPARENT"))
         let three = layout(.init(tap: .init(code: "KC_A")), .init(tap: .init(code: "KC_B")), transparent)

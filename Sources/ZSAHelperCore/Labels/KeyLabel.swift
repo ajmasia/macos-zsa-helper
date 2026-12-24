@@ -25,7 +25,7 @@ extension Layout {
                   !keys[key].isTransparent
             else { continue }
             var label = label(of: keys[key])
-            label.isInherited = candidate != layer && layer != base && label.kind != .empty
+            label.isInherited = candidate != layer && layer != base && label != KeyLabel()
             return label
         }
         return KeyLabel()
