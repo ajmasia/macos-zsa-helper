@@ -5,14 +5,14 @@ import ZSAHelperCore
 /// over full-screen apps.
 @MainActor
 final class OverlayPanel {
-    private static let opacity: CGFloat = 0.92
     private static let fade: TimeInterval = 0.12
-    /// Distance to the bottom edge of the screen, above the Dock.
-    private static let margin: CGFloat = 48
 
     private let view = OverlayView(frame: NSRect(origin: .zero, size: OverlayView.size))
     private let panel: NSPanel
     private var isShown = false
+    private var opacity: CGFloat = 1
+    /// The chosen one; on a small screen the overlay may be smaller.
+    private var scale: CGFloat = 1
 
     init() {
         panel = NSPanel(
@@ -22,6 +22,7 @@ final class OverlayPanel {
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hidesOnDeactivate = false
+        panel.canHide = false
         panel.ignoresMouseEvents = true
         panel.isReleasedWhenClosed = false
         panel.animationBehavior = .none
@@ -43,6 +44,13 @@ final class OverlayPanel {
         if isShown { place() }
     }
 
+    func apply(_ settings: Settings) {
+        opacity = settings.opacity
+        if isShown { panel.alphaValue = opacity }
+        scale = settings.scale
+        if isShown { place() }
+    }
+
     func show(_ content: OverlayModel.Content, isVisible: Bool) {
         if content != view.content {
             view.content = content
@@ -56,7 +64,7 @@ final class OverlayPanel {
         if isVisible { panel.orderFrontRegardless() }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = Self.fade
-            panel.animator().alphaValue = isVisible ? Self.opacity : 0
+            panel.animator().alphaValue = isVisible ? opacity : 0
         } completionHandler: { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, !self.isShown else { return }
@@ -68,8 +76,13 @@ final class OverlayPanel {
     /// On the screen with the focus, which is what macOS calls the main one.
     private func place() {
         guard let area = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame else { return }
-        panel.setFrameOrigin(NSPoint(
-            x: (area.midX - panel.frame.width / 2).rounded(), y: (area.minY + Self.margin).rounded()
-        ))
+        let placement = OverlayPlacement(size: OverlayView.size, scale: scale, in: area)
+        if view.scale != placement.scale {
+            view.scale = placement.scale
+            panel.setContentSize(view.frame.size)
+            view.displayIfNeeded()
+            panel.invalidateShadow()
+        }
+        panel.setFrameOrigin(placement.origin)
     }
 }

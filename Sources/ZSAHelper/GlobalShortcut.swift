@@ -1,4 +1,5 @@
 import Carbon.HIToolbox
+import ZSAHelperCore
 
 /// A keyboard shortcut that works in every app. Registering it with macOS needs no permission, unlike
 /// listening to the keyboard, and the shortcut does not reach the app in front.
@@ -14,8 +15,10 @@ final class GlobalShortcut {
         self.action = action
     }
 
-    /// Returns the error if macOS rejects the shortcut, for example because another app has it.
-    func register(keyCode: Int, modifiers: Int) -> OSStatus {
+    /// Replaces the shortcut, or leaves none. Returns the error if macOS rejects it.
+    func register(_ shortcut: KeyShortcut?) -> OSStatus {
+        unregister()
+        guard let shortcut else { return noErr }
         var pressed = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         let status = InstallEventHandler(GetApplicationEventTarget(), { _, _, context in
             guard let context else { return OSStatus(eventNotHandledErr) }
@@ -26,7 +29,7 @@ final class GlobalShortcut {
         }, 1, &pressed, Unmanaged.passUnretained(self).toOpaque(), &handler)
         guard status == noErr else { return status }
         return RegisterEventHotKey(
-            UInt32(keyCode), UInt32(modifiers), EventHotKeyID(signature: Self.signature, id: 1),
+            UInt32(shortcut.keyCode), shortcut.modifiers.carbonFlags, EventHotKeyID(signature: Self.signature, id: 1),
             GetApplicationEventTarget(), 0, &hotKey
         )
     }

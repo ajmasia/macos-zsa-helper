@@ -1,5 +1,4 @@
 import AppKit
-import Carbon.HIToolbox
 import Network
 import os
 import ZSAHelperCore
@@ -14,15 +13,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let network = NWPathMonitor()
     private let overlay = OverlayModel()
     private let overlayPanel = OverlayPanel()
+    private let activeLayer = ActiveLayerName()
+    private let settings = SettingsModel()
+    private lazy var settingsWindow = SettingsWindow(model: settings) { [weak self] in self?.returnFocus() }
     private lazy var pinShortcut = GlobalShortcut { [overlay] in overlay.togglePin() }
-    private var menu: StatusMenu?
+    private var statusItem: StatusItem?
     private var lastLink: KeyboardStatus.Link?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let menu = StatusMenu()
-        self.menu = menu
-        menu.onRefresh = { [layout] in layout.refresh() }
-        menu.onTogglePin = { [overlay] in overlay.togglePin() }
+        settings.actions = .init(
+            togglePin: { [overlay] in overlay.togglePin() },
+            refreshLayout: { [layout] in layout.refresh() },
+            openSettings: { [weak self] in self?.openSettings() },
+            preview: { [overlay] in overlay.preview($0, from: $1) }
+        )
+        statusItem = StatusItem(model: settings) { [weak self] in self?.panelClosed() }
+        NSApp.mainMenu = .settings(target: self, open: #selector(openSettings))
+        settings.onChange = { [weak self] in self?.applySettings() }
+        settings.onRecording = { [weak self] in self?.registerShortcut() }
+        activeLayer.onChange = { [weak self] in self?.updateMenuBar() }
         overlay.onChange = { [weak self] in self?.updateOverlay() }
         layout.onChange = { [weak self] in
             self?.logLayout()
@@ -41,8 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard path.status == .satisfied else { return }
             MainActor.assumeIsolated { self?.layout.networkReturned() }
         }
-        let error = pinShortcut.register(keyCode: kVK_ANSI_K, modifiers: controlKey | optionKey | cmdKey)
-        if error != noErr { shortcutLog.error("Shortcut not registered: \(error)") }
+        applySettings()
         update()
         network.start(queue: .main)
         connection.start()
@@ -55,13 +63,58 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func update() {
-        menu?.show(connection.status, layout: layout)
         overlay.update(status: connection.status, layout: layout.state)
+        updateDetails()
+        updateMenuBar()
+    }
+
+    private func updateDetails() {
+        let base = overlay.currentBase
+        settings.update(status: connection.status, layout: layout, base: base)
+        activeLayer.update(status: connection.status, layout: layout.state, base: base, settings: settings.settings)
+    }
+
+    private func updateMenuBar() {
+        statusItem?.show(
+            settings.settings.menuBarStyle, layer: activeLayer.name, isConnected: settings.isConnected
+        )
+    }
+
+    private func applySettings() {
+        let settings = settings.settings
+        overlayPanel.apply(settings)
+        overlay.settings = settings
+        registerShortcut()
+        updateMenuBar()
+        updateDetails()
+    }
+
+    private func registerShortcut() {
+        let shortcut = settings.isRecordingShortcut ? nil : settings.settings.pinShortcut
+        let error = pinShortcut.register(shortcut)
+        settings.shortcutFailed = error != noErr
+        if error != noErr { shortcutLog.error("Shortcut not registered: \(error)") }
+    }
+
+    @objc private func openSettings() {
+        statusItem?.close()
+        settingsWindow.open()
+    }
+
+    private func panelClosed() {
+        overlay.preview(false, from: .menuBarPanel)
+        returnFocus()
+    }
+
+    /// Gives the focus back to the app that had it before opening the panel or the settings.
+    private func returnFocus() {
+        if NSApp.isActive, !settingsWindow.isOpen { NSApp.hide(nil) }
     }
 
     private func updateOverlay() {
         overlayPanel.show(overlay.content, isVisible: overlay.isVisible)
-        menu?.showPin(overlay.isPinned)
+        settings.isPinned = overlay.isPinned
+        updateDetails()
     }
 
     /// Only connection changes are logged, never layers or key presses.
@@ -89,5 +142,36 @@ extension LayoutSources {
             cache: LayoutCache(folder: support.appending(path: "dev.ajmasia.zsa-helper/Layouts")),
             keymapp: KeymappCache(file: support.appending(path: ".keymapp/keymapp.sqlite3"))
         )
+    }
+}
+
+extension NSMenu {
+    /// An app without a Dock icon never shows its main menu, but its shortcuts work in its windows.
+    fileprivate static func settings(target: AnyObject, open: Selector) -> NSMenu {
+        func submenu(_ items: [NSMenuItem]) -> NSMenuItem {
+            let item = NSMenuItem()
+            item.submenu = NSMenu()
+            item.submenu?.items = items
+            return item
+        }
+        let settings = NSMenuItem(title: "Preferences…", action: open, keyEquivalent: ",")
+        settings.target = target
+        let menu = NSMenu()
+        menu.items = [
+            submenu([
+                settings,
+                NSMenuItem(title: "Quit ZSA Helper", action: #selector(NSApplication.terminate), keyEquivalent: "q"),
+            ]),
+            submenu([
+                NSMenuItem(title: "Cut", action: #selector(NSText.cut), keyEquivalent: "x"),
+                NSMenuItem(title: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c"),
+                NSMenuItem(title: "Paste", action: #selector(NSText.paste), keyEquivalent: "v"),
+                NSMenuItem(title: "Select All", action: #selector(NSText.selectAll), keyEquivalent: "a"),
+            ]),
+            submenu([
+                NSMenuItem(title: "Close", action: #selector(NSWindow.performClose), keyEquivalent: "w"),
+            ]),
+        ]
+        return menu
     }
 }

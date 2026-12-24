@@ -19,6 +19,66 @@ public enum StatusText {
         }
     }
 
+    /// Everything that is known, for the settings window.
+    public static func details(
+        for status: KeyboardStatus, layout state: CurrentLayout.State, base: Int?
+    ) -> [Detail] {
+        guard case .connected(let name) = status.link else {
+            return [Detail("Keyboard", lines(for: status)[0])]
+        }
+        var details = [Detail("Keyboard", "\(name) connected"), Detail("Firmware", firmware(status))]
+        guard case .oryx = status.firmware else { return details }
+
+        details.append(Detail("Layout", state.layout?.title ?? layoutLines(state)?.first ?? "Unknown"))
+        if case .loaded(let loaded) = state {
+            details.append(Detail("Loaded from", source(loaded)))
+        }
+        details.append(Detail("Active layer", layerName(status.layer, in: state.layout)))
+        guard let layout = state.layout else { return details }
+        if let base { details.append(Detail("Base layer", layerName(base, in: layout))) }
+        details.append(Detail("Navigator", navigators(of: layout)))
+        return details
+    }
+
+    public struct Detail: Equatable, Sendable {
+        public let title: String
+        public let value: String
+
+        init(_ title: String, _ value: String) {
+            self.title = title
+            self.value = value
+        }
+    }
+
+    private static func firmware(_ status: KeyboardStatus) -> String {
+        let name = switch status.firmware {
+        case nil: "Reading…"
+        case .oryx(let layout, let revision): "\(layout), revision \(revision)"
+        case .other(let id): "\(id), not an Oryx layout"
+        case .silent: "Not an Oryx layout"
+        }
+        return status.protocolVersion.map { "\(name) (protocol \($0))" } ?? name
+    }
+
+    private static func source(_ loaded: LoadedLayout) -> String {
+        switch loaded.source {
+        case .cache: "Saved copy"
+        case .oryx: "Oryx"
+        case .keymapp: "Keymapp"
+        case .olderRevision: "Saved copy of an older revision, \(loaded.layout.id.revision)"
+        }
+    }
+
+    private static func navigators(of layout: Layout) -> String {
+        let modules = layout.navigators.map { navigator in
+            let kind = navigator.kind == .unknown ? "module" : navigator.kind.rawValue
+            let module = "\(navigator.side.rawValue.capitalized) \(kind)"
+            guard let layer = navigator.autoMouseLayer else { return module }
+            return "\(module), turns on \(layerName(layer, in: layout))"
+        }
+        return modules.isEmpty ? "None" : modules.joined(separator: "; ")
+    }
+
     /// Why there is no layer to draw, or nil if there is one.
     static func problem(_ status: KeyboardStatus, layout: CurrentLayout.State) -> String? {
         let lines = lines(for: status, layout: layout)

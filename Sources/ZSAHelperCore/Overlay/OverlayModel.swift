@@ -7,13 +7,34 @@ public final class OverlayModel {
         case layer(OverlayLayer)
     }
 
-    /// Called when `content`, `isVisible` or `isPinned` change.
+    public enum Preview: Sendable {
+        case settingsWindow, menuBarPanel
+    }
+
+    /// Called when `content`, `isVisible`, `isPinned` or `currentBase` change.
     public var onChange: (@MainActor () -> Void)?
 
     /// It does not change while the overlay hides, so the base layer never flashes before it goes.
     public private(set) var content = Content.message("")
     public private(set) var isVisible = false
     public private(set) var isPinned = false
+
+    /// Where the look of the overlay is being changed. It shows until there is none left.
+    private var previews: Set<Preview> = [] {
+        didSet { visibility.isPreviewing = !previews.isEmpty }
+    }
+
+    public var settings = Settings() {
+        didSet {
+            guard settings != oldValue else { return }
+            visibility.showDelay = .milliseconds(settings.showDelay)
+            visibility.hideDelay = .milliseconds(settings.hideDelay)
+            update()
+        }
+    }
+
+    /// The layer the keyboard rests on, or the one chosen in the settings. Nil without a layout.
+    public private(set) var currentBase: Int?
 
     private let visibility: OverlayVisibility
     private let baseLayer: BaseLayerTracker
@@ -60,8 +81,16 @@ public final class OverlayModel {
         visibility.togglePin()
     }
 
+    public func preview(_ isChanging: Bool, from place: Preview) {
+        if isChanging {
+            previews.insert(place)
+        } else {
+            previews.remove(place)
+        }
+    }
+
     private func update() {
-        if case .layer(let current) = currentContent, current.index != current.base {
+        if case .layer(let current) = currentContent, showsOnItsOwn(current) {
             if baseLayer.isSettling {
                 visibility.layerIsSettling()
             } else {
@@ -73,11 +102,18 @@ public final class OverlayModel {
         refresh()
     }
 
+    private func showsOnItsOwn(_ layer: OverlayLayer) -> Bool {
+        settings.showsAutomatically && layer.index != layer.base && !settings.isQuiet(layer.index, in: layer.layout.id)
+    }
+
     private func refresh() {
         let newContent = visibility.isVisible && !visibility.isLeaving ? currentContent : content
+        let newBase: Int? = if case .layer(let layer) = currentContent { layer.base } else { nil }
         guard newContent != content || visibility.isVisible != isVisible || visibility.isPinned != isPinned
+                || newBase != currentBase
         else { return }
         content = newContent
+        currentBase = newBase
         isPinned = visibility.isPinned
         isVisible = visibility.isVisible
         onChange?()
@@ -87,7 +123,7 @@ public final class OverlayModel {
         if let problem = StatusText.problem(status, layout: layoutState) { return .message(problem) }
         guard let layout = layoutState.layout, let first = layout.layers.first else { return .message("") }
         // Older firmware does not report the layer until it changes: it starts on the first one.
-        let base = baseLayer.base ?? first.index
+        let base = settings.baseLayer(of: layout) ?? baseLayer.base ?? first.index
         return .layer(OverlayLayer(layout: layout, index: status.layer ?? base, base: base))
     }
 }

@@ -5,13 +5,20 @@ final class OverlayVisibility {
     /// Called when `isVisible` or `isLeaving` change.
     var onChange: (@MainActor () -> Void)?
 
-    var isVisible: Bool { isPinned || showsLayer }
+    var isVisible: Bool { isPinned || isPreviewing || showsLayer }
     /// Back on the base layer and about to hide: the overlay keeps what it shows until then.
-    var isLeaving: Bool { hideTask != nil && !isPinned }
+    var isLeaving: Bool { hideTask != nil && !isPinned && !isPreviewing }
     private(set) var isPinned = false
 
-    private static let showDelay: Duration = .milliseconds(150)
-    private static let hideDelay: Duration = .milliseconds(300)
+    /// Shown while its look is being changed.
+    var isPreviewing = false {
+        didSet {
+            if isPreviewing != oldValue { onChange?() }
+        }
+    }
+
+    var showDelay: Duration = .milliseconds(150)
+    var hideDelay: Duration = .milliseconds(300)
 
     private let scheduler: any Scheduler
     private var showsLayer = false
@@ -39,7 +46,7 @@ final class OverlayVisibility {
             hideTask?.cancel()
             hideTask = nil
             guard !showsLayer, showTask == nil else { return }
-            showTask = scheduler.schedule(after: Self.showDelay) { [weak self] in
+            showTask = scheduler.schedule(after: showDelay) { [weak self] in
                 self?.showTask = nil
                 self?.showsLayer = true
                 self?.onChange?()
@@ -48,7 +55,7 @@ final class OverlayVisibility {
             showTask?.cancel()
             showTask = nil
             guard showsLayer, hideTask == nil else { return }
-            hideTask = scheduler.schedule(after: Self.hideDelay) { [weak self] in
+            hideTask = scheduler.schedule(after: hideDelay) { [weak self] in
                 self?.hideTask = nil
                 self?.showsLayer = false
                 self?.onChange?()

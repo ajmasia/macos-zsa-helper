@@ -1,0 +1,179 @@
+import ServiceManagement
+import SwiftUI
+import ZSAHelperCore
+
+struct GeneralSettings: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        Form {
+            Section("Startup") {
+                Toggle("Open at login", isOn: $model.opensAtLogin)
+                if model.loginItem == .requiresApproval {
+                    LabeledContent("macOS needs your approval") {
+                        Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }
+                    }
+                }
+                if let error = model.loginItemError {
+                    Text(error).foregroundStyle(.red)
+                }
+            }
+            Section("Overlay") {
+                LabeledContent("Pin shortcut") {
+                    ShortcutRecorder(shortcut: $model.settings.pinShortcut, isRecording: $model.isRecordingShortcut)
+                }
+                if model.shortcutFailed {
+                    Text("macOS does not accept this shortcut. Another app may be using it.").foregroundStyle(.red)
+                }
+                Toggle("Show it while a layer is active", isOn: $model.settings.showsAutomatically)
+                Group {
+                    DelayRow(title: "Show after", milliseconds: $model.settings.showDelay)
+                    DelayRow(title: "Hide after", milliseconds: $model.settings.hideDelay)
+                }
+                .disabled(!model.settings.showsAutomatically)
+            }
+        }
+        .formStyle(.grouped)
+        .onAppear(perform: model.refreshLoginItem)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.refreshLoginItem()
+        }
+    }
+}
+
+private struct DelayRow: View {
+    let title: String
+    @Binding var milliseconds: Int
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack {
+                TextField(title, value: $milliseconds, format: .number)
+                    .labelsHidden()
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 56)
+                Text("ms")
+                Stepper(title, value: $milliseconds, in: Settings.delays, step: 50).labelsHidden()
+            }
+        }
+    }
+}
+
+struct LayerSettings: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        if let layout = model.layout {
+            Form { LayerSections(settings: $model.settings, layout: layout) }.formStyle(.grouped)
+        } else {
+            ContentUnavailableView(
+                "No Layout", systemImage: "keyboard",
+                // Without a layout, the first line of the state says why.
+                description: Text(model.lines.first ?? "")
+            )
+        }
+    }
+}
+
+private struct LayerSections: View {
+    @Binding var settings: Settings
+    let layout: Layout
+
+    var body: some View {
+        Section {
+            Picker("Base layer", selection: Binding(
+                get: { settings.baseLayer(of: layout) }, set: { settings.setBaseLayer($0, in: layout.id) }
+            )) {
+                Text("Automatic").tag(Int?.none)
+                Divider()
+                ForEach(layout.layers, id: \.index) { Text($0.title).tag(Int?.some($0.index)) }
+            }
+        } header: {
+            Text("Layers of \(layout.title)")
+        } footer: {
+            Text("The overlay hides on the base layer. Automatic follows the layer your keyboard rests on.")
+                .foregroundStyle(.secondary)
+        }
+        Section {
+            ForEach(layout.layers, id: \.index) { layer in
+                Toggle(isOn: Binding(
+                    get: { !settings.isQuiet(layer.index, in: layout.id) },
+                    set: { settings.setQuiet(!$0, layer: layer.index, in: layout.id) }
+                )) {
+                    Text(layer.title)
+                    if layout.navigators.contains(where: { $0.autoMouseLayer == layer.index }) {
+                        Text("Turned on by the Navigator")
+                    }
+                }
+            }
+        } header: {
+            Text("Show these layers")
+        } footer: {
+            Text("The overlay does not show on its own for a layer that is off, and the menu bar names the base one.")
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+struct AppearanceSettings: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        Form {
+            Section {
+                PercentRow(title: "Opacity", value: $model.settings.opacity, range: Settings.opacities)
+                PercentRow(title: "Size", value: $model.settings.scale, range: Settings.scales)
+            } header: {
+                Text("Overlay")
+            } footer: {
+                Text("The overlay stays on screen while you change it, and never grows beyond the screen.")
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                Picker("Show", selection: $model.settings.menuBarStyle) {
+                    Text("Icon").tag(Settings.MenuBarStyle.icon)
+                    Text("Active layer").tag(Settings.MenuBarStyle.layer)
+                    Text("Icon and active layer").tag(Settings.MenuBarStyle.iconAndLayer)
+                }
+            } header: {
+                Text("Menu bar")
+            } footer: {
+                if model.settings.menuBarStyle != .icon {
+                    Text("Hold ⌘ and drag it to the left end of the menu bar so that it does not move other icons.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+private struct PercentRow: View {
+    let title: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack {
+                Slider(value: $value, in: range) { Text(title) }.labelsHidden().frame(width: 200)
+                Text(value, format: .percent.precision(.fractionLength(0)))
+                    .monospacedDigit()
+                    .frame(width: 44, alignment: .trailing)
+            }
+        }
+    }
+}
+
+struct StatusSettings: View {
+    let model: SettingsModel
+
+    var body: some View {
+        Form {
+            ForEach(model.details, id: \.title) { detail in
+                LabeledContent(detail.title) { Text(detail.value).textSelection(.enabled) }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}

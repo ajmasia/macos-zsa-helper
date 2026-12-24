@@ -9,6 +9,15 @@ final class OverlayView: NSView {
         }
     }
 
+    /// 1 is the original size.
+    var scale: CGFloat = 1 {
+        didSet {
+            guard scale != oldValue else { return }
+            setFrameSize(NSSize(width: Self.size.width * scale, height: Self.size.height * scale))
+            needsDisplay = true
+        }
+    }
+
     override var isFlipped: Bool { true }
 
     static let size = NSSize(
@@ -26,6 +35,8 @@ final class OverlayView: NSView {
     private static let titleHeight: CGFloat = 28
 
     override func draw(_ dirtyRect: NSRect) {
+        NSGraphicsContext.current?.cgContext.scaleBy(x: scale, y: scale)
+        let bounds = NSRect(origin: .zero, size: Self.size)
         switch content {
         case .message(let text):
             let font = NSFont.systemFont(ofSize: 16)
