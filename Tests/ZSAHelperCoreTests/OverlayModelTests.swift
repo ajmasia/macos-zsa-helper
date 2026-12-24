@@ -6,7 +6,7 @@ import Testing
 struct OverlayModelTests {
     private let scheduler = ManualScheduler()
     private let model: OverlayModel
-    private let layout: Layout
+    private var layout: Layout
     private let layerKey = MatrixPosition(row: 5, column: 0)
     private let comboKeys = [MatrixPosition(row: 3, column: 1), MatrixPosition(row: 9, column: 5)]
 
@@ -155,17 +155,6 @@ struct OverlayModelTests {
         #expect(!model.isVisible)
     }
 
-    @Test func aLayerForTheNextKeyIsNeverTheBase() {
-        func layer(_ index: Int, _ code: String, to target: Int) -> Layout.Layer {
-            .init(index: index, title: "", color: nil, keys: [.init(tap: .init(code: code, layer: target))])
-        }
-        let layout = Layout(
-            id: layout.id, title: "", layers: [layer(0, "OSL", to: 1), layer(1, "OSL", to: 2), layer(2, "TG", to: 2)],
-            navigators: []
-        )
-        #expect(layout.temporaryLayers == [1])
-    }
-
     @Test func forgetsTheBaseWhenTheKeyboardLeaves() {
         rest(on: 4)
         report(nil, link: .searching)
@@ -264,5 +253,45 @@ struct OverlayModelTests {
         model.togglePin()
         report(0)
         #expect(changes == 1)
+    }
+}
+
+// MARK: - Layers for the next key
+
+extension OverlayModelTests {
+    private mutating func useOneShotLayout() {
+        var keys = layout.layers[0].keys
+        keys[24].hold = nil
+        keys[24].tap = .init(code: "OSL", layer: 1)
+        let first = Layout.Layer(index: 0, title: "Main", color: nil, keys: keys)
+        layout = Layout(id: layout.id, title: "", layers: [first] + layout.layers.dropFirst(), navigators: [])
+    }
+
+    @Test mutating func aLayerForTheNextKeyIsNotTheBase() {
+        useOneShotLayout()
+        rest(on: 0)
+        hold(1)
+        release(layerKey)
+        scheduler.advance(by: .seconds(5))
+        #expect(shownLayer == OverlayLayer(layout: layout, index: 1, base: 0))
+        press(comboKeys[0])
+        scheduler.advance(by: .milliseconds(50))
+        release(comboKeys[0])
+        report(0)
+        scheduler.advance(by: .seconds(1))
+        #expect(!model.isVisible)
+    }
+
+    /// The same layer may also be turned on to stay by a combo, which the layout does not tell.
+    @Test mutating func aLayerThatOutlivesTheNextKeyIsTheBase() {
+        useOneShotLayout()
+        rest(on: 0)
+        toggle(to: 1)
+        press(comboKeys[0])
+        release(comboKeys[0])
+        scheduler.advance(by: .seconds(1))
+        #expect(!model.isVisible)
+        model.togglePin()
+        #expect(shownLayer == OverlayLayer(layout: layout, index: 1, base: 1))
     }
 }

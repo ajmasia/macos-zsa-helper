@@ -30,7 +30,8 @@ public final class OverlayModel {
     public func update(status: KeyboardStatus, layout: CurrentLayout.State) {
         self.status = status
         layoutState = layout
-        baseLayer.temporaryLayers = layout.layout?.temporaryLayers ?? []
+        baseLayer.autoMouseLayers = layout.layout?.autoMouseLayers ?? []
+        baseLayer.oneShotLayers = layout.layout?.oneShotLayers ?? []
         if case .connected = status.link {
             baseLayer.layerChanged(to: status.layer)
         } else {

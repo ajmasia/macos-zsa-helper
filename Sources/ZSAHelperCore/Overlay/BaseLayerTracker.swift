@@ -11,12 +11,19 @@ final class BaseLayerTracker {
     /// Nil until the keyboard rests on a layer.
     private(set) var base: Int?
 
-    /// Layers that stay without being held but are never the base, such as the auto-mouse one.
-    var temporaryLayers: Set<Int> = [] {
+    /// Layers that stay without being held but are never the base.
+    var autoMouseLayers: Set<Int> = [] {
         didSet {
-            guard temporaryLayers != oldValue else { return }
-            if let base, temporaryLayers.contains(base) { self.base = nil }
+            guard autoMouseLayers != oldValue else { return }
+            if let base, autoMouseLayers.contains(base) { self.base = nil }
             settle()
+        }
+    }
+
+    /// Layers that may be active just for the next key.
+    var oneShotLayers: Set<Int> = [] {
+        didSet {
+            if oneShotLayers != oldValue { settle() }
         }
     }
 
@@ -25,6 +32,8 @@ final class BaseLayerTracker {
 
     private let scheduler: any Scheduler
     private var layer: Int?
+    /// A key has been pressed since the layer was turned on.
+    private var isLayerUsed = false
     /// Only the ones held right now, to know when there are none.
     private var pressed: Set<MatrixPosition> = []
     private var task: ScheduledTask?
@@ -37,12 +46,14 @@ final class BaseLayerTracker {
     func layerChanged(to layer: Int?) {
         guard layer != self.layer else { return }
         self.layer = layer
+        isLayerUsed = false
         if layer == nil { pressed = [] }
         settle()
     }
 
     func keyDown(_ key: MatrixPosition) {
         pressed.insert(key)
+        isLayerUsed = true
         settle()
     }
 
@@ -66,7 +77,9 @@ final class BaseLayerTracker {
         }
         task?.cancel()
         task = nil
-        guard let layer, layer != base, pressed.isEmpty, !temporaryLayers.contains(layer) else { return }
+        guard let layer, layer != base, pressed.isEmpty, !autoMouseLayers.contains(layer),
+              isLayerUsed || !oneShotLayers.contains(layer)
+        else { return }
         task = scheduler.schedule(after: Self.settleDelay) { [weak self] in
             self?.task = nil
             self?.base = layer
@@ -76,13 +89,10 @@ final class BaseLayerTracker {
 }
 
 extension Layout {
-    /// The auto-mouse layers, and the ones only reached for the next key press.
-    var temporaryLayers: Set<Int> {
-        let actions = layers.flatMap(\.keys).flatMap { [$0.tap, $0.hold, $0.doubleTap, $0.tapHold] }.compactMap(\.self)
-        func targets(_ codes: Set<String>) -> [Int] {
-            actions.filter { codes.contains($0.code) }.compactMap(\.layer)
-        }
-        return Set(targets(["OSL"])).subtracting(targets(["TG", "TO", "TT", "DF"]))
-            .union(navigators.compactMap(\.autoMouseLayer))
+    var autoMouseLayers: Set<Int> { Set(navigators.compactMap(\.autoMouseLayer)) }
+
+    var oneShotLayers: Set<Int> {
+        let actions = layers.flatMap(\.keys).flatMap { [$0.tap, $0.hold, $0.doubleTap, $0.tapHold] }
+        return Set(actions.compactMap { $0?.code == "OSL" ? $0?.layer : nil })
     }
 }
