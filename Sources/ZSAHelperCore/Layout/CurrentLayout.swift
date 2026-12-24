@@ -31,14 +31,30 @@ public final class CurrentLayout {
         self.loader = loader
     }
 
-    /// The layout stays when the keyboard leaves, ready for its return.
+    /// The layout stays when the keyboard leaves, ready for its return, but not when the keyboard
+    /// runs a firmware without one.
     public func keyboardRuns(_ firmware: KeyboardFirmware?) {
-        guard case .oryx(let layout, let revision) = firmware,
-              let id = RevisionID(layout: layout, revision: revision), id != flashed
-        else { return }
-        flashed = id
-        state = .loading(id)
-        load(id)
+        switch firmware {
+        case nil:
+            return
+        case .other, .silent:
+            forget()
+        case .oryx(let layout, let revision):
+            guard let id = RevisionID(layout: layout, revision: revision) else { return forget() }
+            guard id != flashed else { return }
+            flashed = id
+            state = .loading(id)
+            load(id)
+        }
+    }
+
+    private func forget() {
+        guard flashed != nil else { return }
+        task?.cancel()
+        flashed = nil
+        state = .none
+        isLoading = false
+        onChange?()
     }
 
     /// Tries again to get the flashed revision, if it is still missing.

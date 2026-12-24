@@ -211,6 +211,35 @@ struct CurrentLayoutTests {
         #expect(current.state.layout?.id.revision == "m57ozV")
     }
 
+    @Test(arguments: [KeyboardFirmware.other("custom"), .silent])
+    func forgetsTheLayoutWhenTheFirmwareIsNotFromOryx(other: KeyboardFirmware) async throws {
+        let sources = FakeSources(.init(oryx: try Fixture.oryx.data))
+        let current = CurrentLayout(loader: sources.loader)
+        current.keyboardRuns(firmware)
+        await current.settle()
+        current.keyboardRuns(other)
+        #expect(current.state == .none)
+        current.refresh()
+        #expect(!current.isLoading)
+        // Flashing the layout again brings it back.
+        current.keyboardRuns(firmware)
+        await current.settle()
+        #expect(current.state.layout?.id == flashed)
+    }
+
+    @Test func dropsTheRequestWhenTheFirmwareIsNotFromOryx() async throws {
+        let gate = Gate()
+        let current = CurrentLayout(loader: FakeSources(.init(oryx: try Fixture.oryx.data), gate: gate).loader)
+        current.keyboardRuns(firmware)
+        let old = current.task
+        await gate.arrival()
+        current.keyboardRuns(.silent)
+        #expect(!current.isLoading)
+        gate.open()
+        await old?.value
+        #expect(current.state == .none)
+    }
+
     @Test func triesAgainWhenTheNetworkReturns() async throws {
         let sources = FakeSources()
         let current = CurrentLayout(loader: sources.loader)

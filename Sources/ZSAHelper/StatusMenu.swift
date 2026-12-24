@@ -47,7 +47,9 @@ final class StatusMenu: NSObject {
 
         var isConnected = false
         if case .connected = status.link { isConnected = true }
-        showLayers(isConnected ? layout.state.layout?.layers ?? [] : [], active: status.layer)
+        // Until the firmware is read, the layout may be the one of another keyboard.
+        let isKnown = isConnected && status.firmware != nil
+        showLayers(isKnown ? layout.state.layout?.layers ?? [] : [], active: status.layer)
         refreshItem.isEnabled = layout.state != .none && !layout.isLoading
         item.button?.appearsDisabled = !isConnected
         item.button?.toolTip = lines.first
