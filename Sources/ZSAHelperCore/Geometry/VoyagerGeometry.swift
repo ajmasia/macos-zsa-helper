@@ -24,6 +24,20 @@ public enum VoyagerGeometry {
         }
     }
 
+    /// Where a key is, for people, e.g. `Right half, row 3, column 2`. Counted from the left and the top.
+    public static func name(ofKey index: Int) -> String {
+        let isLeft = index < 26
+        let side = isLeft ? "Left" : "Right"
+        let position = isLeft ? index : index - 26
+        return position < 24
+            ? "\(side) half, row \(position / 6 + 1), column \(position % 6 + 1)"
+            : "\(side) thumb, key \(position - 23)"
+    }
+
+    public static func index(of matrix: MatrixPosition) -> Int? {
+        keys.firstIndex { $0.matrix == matrix }
+    }
+
     public static let width = 16.0
     public static let height = 5.75
 
