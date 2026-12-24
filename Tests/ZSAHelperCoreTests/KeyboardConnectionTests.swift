@@ -66,6 +66,20 @@ struct KeyboardConnectionTests {
         #expect(transport.sent == handshake + handshake)
     }
 
+    /// Unplugging may show up first as a failure to send, and its notice may come late or never.
+    @Test func connectsToTheReturningKeyboardWithoutANoticeOfItsRemoval() {
+        connection.start()
+        transport.attach(.voyager)
+        transport.sendError = .failed("gone")
+        transport.openError = .failed("gone")
+        scheduler.advance(by: .seconds(3))
+        transport.sendError = nil
+        transport.openError = nil
+        transport.attach(.secondVoyager)
+        #expect(transport.opened == [1, 2])
+        #expect(connection.status.link == .connected(name: "Voyager"))
+    }
+
     @Test func ignoresReportsFromOtherKeyboards() {
         connection.start()
         transport.attach(.voyager)
@@ -129,6 +143,32 @@ struct KeyboardConnectionTests {
         connection.start()
         transport.attach(.voyager)
         #expect(connection.status.link == .unavailable(name: "Voyager", reason: .notPermitted))
+    }
+
+    @Test func waitsForAnotherAppToReleaseTheKeyboard() {
+        transport.openError = .inUse
+        connection.start()
+        transport.attach(.voyager)
+        #expect(connection.status.link == .unavailable(name: "Voyager", reason: .inUse))
+        // However long it takes, it connects within two seconds of the release.
+        scheduler.advance(by: .seconds(60))
+        transport.openError = nil
+        scheduler.advance(by: .seconds(2))
+        #expect(connection.status.link == .connected(name: "Voyager"))
+    }
+
+    @Test func noticesWhenAnotherAppTakesTheKeyboard() {
+        connection.start()
+        transport.attach(.voyager)
+        transport.receive(firmwareReport("aOa9o/nlzDl9"), from: .voyager)
+        transport.receive(report(0x05, 0x02, 0xfe), from: .voyager)
+        scheduler.advance(by: .seconds(30))
+        #expect(connection.status.layer == 2)
+
+        transport.sendError = .inUse
+        transport.openError = .inUse
+        scheduler.advance(by: .seconds(3))
+        #expect(connection.status == KeyboardStatus(link: .unavailable(name: "Voyager", reason: .inUse)))
     }
 
     @Test func closesAndRetriesWhenSendingFails() {

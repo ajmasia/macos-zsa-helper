@@ -18,6 +18,8 @@ public struct HIDDeviceInfo: Equatable, Identifiable, Sendable {
 public enum HIDTransportError: Error, Equatable, Sendable {
     /// macOS refused access to the keyboard.
     case notPermitted
+    /// Another app holds the keyboard for itself. Keymapp does while it is open.
+    case inUse
     case failed(String)
 }
 

@@ -15,6 +15,10 @@ public final class KeyboardConnection {
 
     /// Delays between attempts to open a keyboard that fails; the last one repeats.
     private static let retryDelays: [Duration] = [.seconds(1), .seconds(2), .seconds(5), .seconds(10)]
+    /// Another app may keep the keyboard for hours: the delay stays short to notice its release.
+    private static let inUseRetryDelay: Duration = .seconds(2)
+    /// When another app takes the keyboard, reports just stop and only sending fails.
+    private static let checkInterval: Duration = .seconds(3)
     /// USB needs a moment after waking up before the keyboard accepts reports again.
     private static let wakeDelay: Duration = .milliseconds(1500)
     /// Firmware that has not answered by then does not speak the Oryx protocol.
@@ -28,6 +32,7 @@ public final class KeyboardConnection {
     private var retryTask: ScheduledTask?
     private var wakeTask: ScheduledTask?
     private var answerTask: ScheduledTask?
+    private var checkTask: ScheduledTask?
 
     public init(transport: any HIDTransport, scheduler: any Scheduler = TaskScheduler()) {
         self.transport = transport
@@ -90,7 +95,8 @@ public final class KeyboardConnection {
         guard active == nil else { return }
         cancel(&retryTask)
 
-        guard let device = attached.first(where: \.isVoyager) else {
+        // The newest one: an unplugged keyboard may linger here if its removal is never notified.
+        guard let device = attached.last(where: \.isVoyager) else {
             let link = attached.first.map { KeyboardStatus.Link.unsupported(name: $0.name) }
             status = KeyboardStatus(link: link ?? .searching)
             return
@@ -100,6 +106,7 @@ public final class KeyboardConnection {
             active = device
             status = KeyboardStatus(link: .connected(name: device.name))
             try startTalking(to: device)
+            scheduleCheck()
         } catch {
             retryLater(device, after: error)
         }
@@ -117,11 +124,30 @@ public final class KeyboardConnection {
         }
     }
 
+    private func scheduleCheck() {
+        checkTask = scheduler.schedule(after: Self.checkInterval) { [weak self] in self?.checkStillOurs() }
+    }
+
+    private func checkStillOurs() {
+        guard let active else { return }
+        do throws(HIDTransportError) {
+            try transport.send(OryxCommand.protocolVersion.report, to: active.id)
+            scheduleCheck()
+        } catch {
+            retryLater(active, after: error)
+        }
+    }
+
     private func retryLater(_ device: HIDDeviceInfo, after error: HIDTransportError) {
         disconnect()
         status = KeyboardStatus(link: .unavailable(name: device.name, reason: error))
-        let delay = Self.retryDelays[min(failedAttempts, Self.retryDelays.count - 1)]
-        failedAttempts += 1
+        let delay: Duration
+        if error == .inUse {
+            delay = Self.inUseRetryDelay
+        } else {
+            delay = Self.retryDelays[min(failedAttempts, Self.retryDelays.count - 1)]
+            failedAttempts += 1
+        }
         cancel(&retryTask)
         retryTask = scheduler.schedule(after: delay) { [weak self] in self?.connect() }
     }
@@ -140,6 +166,7 @@ public final class KeyboardConnection {
 
     private func disconnect() {
         cancel(&answerTask)
+        cancel(&checkTask)
         if let active { transport.close(active.id) }
         active = nil
     }

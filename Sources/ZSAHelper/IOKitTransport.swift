@@ -121,6 +121,7 @@ final class IOKitTransport: HIDTransport {
         switch result {
         case kIOReturnSuccess: return
         case kIOReturnNotPermitted: throw .notPermitted
+        case kIOReturnExclusiveAccess: throw .inUse
         default: throw .failed(String(format: "IOKit error 0x%08x", UInt32(bitPattern: result)))
         }
     }

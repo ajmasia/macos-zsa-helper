@@ -14,6 +14,8 @@ struct StatusTextTests {
             == ["Moonlander is not supported, only the Voyager is"])
         #expect(lines(KeyboardStatus(link: .unavailable(name: "Voyager", reason: .notPermitted)))
             == ["macOS does not allow reading the Voyager"])
+        #expect(lines(KeyboardStatus(link: .unavailable(name: "Voyager", reason: .inUse)))
+            == ["Keymapp is using the keyboard. Close it to continue"])
         #expect(lines(KeyboardStatus(link: .unavailable(name: "Voyager", reason: .failed("busy"))))
             == ["Cannot connect to the Voyager, trying again…"])
     }

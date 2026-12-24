@@ -10,6 +10,8 @@ public enum StatusText {
             ["\(name) is not supported, only the Voyager is"]
         case .unavailable(let name, .notPermitted):
             ["macOS does not allow reading the \(name)"]
+        case .unavailable(_, .inUse):
+            ["Keymapp is using the keyboard. Close it to continue"]
         case .unavailable(let name, .failed):
             ["Cannot connect to the \(name), trying again…"]
         case .connected(let name):
