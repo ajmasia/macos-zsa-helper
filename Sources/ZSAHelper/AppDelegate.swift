@@ -169,7 +169,6 @@ extension NSMenu {
             ]),
             submenu([
                 NSMenuItem(title: "Close", action: #selector(NSWindow.performClose), keyEquivalent: "w"),
-                NSMenuItem(title: "Minimize", action: #selector(NSWindow.performMiniaturize), keyEquivalent: "m"),
             ]),
         ]
         return menu

@@ -23,7 +23,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         add(AppearanceSettings(model: model), title: Self.appearance, symbol: "paintpalette")
         add(StatusSettings(model: model), title: "Status", symbol: "info.circle")
         tabs.onSelect = { [weak self] in self?.updatePreview() }
-        window.styleMask = [.titled, .closable, .miniaturizable]
+        // Minimized, it would keep the app active without a window to type in.
+        window.styleMask = [.titled, .closable]
         window.toolbarStyle = .preference
         window.isReleasedWhenClosed = false
         window.delegate = self
@@ -31,7 +32,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         window.center()
     }
 
-    var isOpen: Bool { window.isVisible || window.isMiniaturized }
+    var isOpen: Bool { window.isVisible }
 
     func open() {
         // The app has no Dock icon, so macOS does not bring it forward by itself.
@@ -44,14 +45,6 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         model.actions.preview(false, .settingsWindow)
         // The window is still open until this returns.
         Task { onClose() }
-    }
-
-    func windowDidMiniaturize(_ notification: Notification) {
-        model.actions.preview(false, .settingsWindow)
-    }
-
-    func windowDidDeminiaturize(_ notification: Notification) {
-        updatePreview()
     }
 
     private func updatePreview() {
