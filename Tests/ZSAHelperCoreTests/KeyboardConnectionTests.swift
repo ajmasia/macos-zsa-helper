@@ -52,6 +52,17 @@ struct KeyboardConnectionTests {
         #expect(layers == [2])
     }
 
+    @Test func passesKeyPressesOn() {
+        var events: [KeyEvent] = []
+        connection.onKey = { events.append($0) }
+        connection.start()
+        transport.attach(.voyager)
+        transport.receive(report(0x06, 0x02, 0x01, 0xfe), from: .voyager)
+        transport.receive(report(0x07, 0x02, 0x01, 0xfe), from: .voyager)
+        let key = MatrixPosition(row: 1, column: 2)
+        #expect(events == [KeyEvent(key: key, isDown: true), KeyEvent(key: key, isDown: false)])
+    }
+
     @Test func forgetsTheKeyboardWhenUnpluggedAndReconnects() {
         connection.start()
         transport.attach(.voyager)
