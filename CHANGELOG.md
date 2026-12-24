@@ -18,3 +18,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Oryx cannot be reached, Keymapp's copy or an older revision is used, and the menu says when it is
   out of date. The menu shows the names of the layout and its layers, and *Refresh Layout* downloads
   it again.
+- An icon of its own for the menu bar and the app: half a split keyboard.
