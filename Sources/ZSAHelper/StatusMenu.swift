@@ -14,7 +14,7 @@ final class StatusMenu: NSObject {
 
     override init() {
         super.init()
-        item.button?.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: "ZSA Helper")
+        item.button?.image = .menuBar
         menu.autoenablesItems = false
         layersItem.submenu = NSMenu()
         layersItem.submenu?.autoenablesItems = false
@@ -73,5 +73,21 @@ final class StatusMenu: NSObject {
 
     @objc private func refresh() {
         onRefresh?()
+    }
+}
+
+extension NSImage {
+    /// A template, so macOS gives it the colour of the menu bar.
+    fileprivate static var menuBar: NSImage {
+        let size = NSSize(width: KeyboardGlyph.side, height: KeyboardGlyph.side)
+        let image = NSImage(size: size, flipped: true) { _ in
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            KeyboardGlyph.keys.forEach(context.addPath)
+            context.fillPath()
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = "ZSA Helper"
+        return image
     }
 }
