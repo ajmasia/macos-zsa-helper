@@ -68,7 +68,8 @@ struct LayerSettings: View {
         } else {
             ContentUnavailableView(
                 "No Layout", systemImage: "keyboard",
-                description: Text("Connect your keyboard to choose what each layer does.")
+                // Without a layout, the first line of the state says why.
+                description: Text(model.lines.first ?? "")
             )
         }
     }
