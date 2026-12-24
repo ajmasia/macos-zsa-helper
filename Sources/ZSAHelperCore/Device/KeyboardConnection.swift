@@ -1,0 +1,151 @@
+/// Connection to a ZSA Voyager over the Oryx raw HID protocol. It pairs with the keyboard, keeps
+/// its status up to date and recovers after unplugging, flashing or sleeping.
+///
+/// Key presses arrive on the same channel. They are never stored or logged.
+@MainActor
+public final class KeyboardConnection {
+    /// Called after every real change of `status`.
+    public var onChange: (@MainActor (KeyboardStatus) -> Void)?
+
+    public private(set) var status = KeyboardStatus() {
+        didSet {
+            if status != oldValue { onChange?(status) }
+        }
+    }
+
+    /// Delays between attempts to open a keyboard that fails; the last one repeats.
+    private static let retryDelays: [Duration] = [.seconds(1), .seconds(2), .seconds(5), .seconds(10)]
+    /// USB needs a moment after waking up before the keyboard accepts reports again.
+    private static let wakeDelay: Duration = .milliseconds(1500)
+    /// Firmware that has not answered by then does not speak the Oryx protocol.
+    private static let answerTimeout: Duration = .seconds(3)
+
+    private let transport: any HIDTransport
+    private let scheduler: any Scheduler
+    private var attached: [HIDDeviceInfo] = []
+    private var active: HIDDeviceInfo?
+    private var failedAttempts = 0
+    private var retryTask: ScheduledTask?
+    private var wakeTask: ScheduledTask?
+    private var answerTask: ScheduledTask?
+
+    public init(transport: any HIDTransport, scheduler: any Scheduler = TaskScheduler()) {
+        self.transport = transport
+        self.scheduler = scheduler
+    }
+
+    public func start() {
+        guard status.link == .stopped else { return }
+        status = KeyboardStatus(link: .searching)
+        transport.onEvent = { [weak self] in self?.handle($0) }
+        transport.start()
+    }
+
+    public func stop() {
+        guard status.link != .stopped else { return }
+        disconnect()
+        cancel(&retryTask)
+        cancel(&wakeTask)
+        transport.onEvent = nil
+        transport.stop()
+        attached = []
+        status = KeyboardStatus()
+    }
+
+    private func handle(_ event: HIDTransportEvent) {
+        switch event {
+        case .attached(let device):
+            attached.removeAll { $0.id == device.id }
+            attached.append(device)
+            failedAttempts = 0
+            connect()
+        case .detached(let id):
+            attached.removeAll { $0.id == id }
+            if active?.id == id { disconnect() }
+            connect()
+        case .report(let bytes, let id):
+            if active?.id == id { handle(OryxEvent(report: bytes)) }
+        case .systemDidWake:
+            cancel(&wakeTask)
+            wakeTask = scheduler.schedule(after: Self.wakeDelay) { [weak self] in self?.recoverFromSleep() }
+        }
+    }
+
+    private func handle(_ event: OryxEvent) {
+        switch event {
+        case .firmware(let firmware):
+            cancel(&answerTask)
+            failedAttempts = 0
+            status.firmware = firmware
+        case .protocolVersion(let version):
+            status.protocolVersion = version
+        case .layer(let layer):
+            status.layer = layer
+        case .pairingSuccess, .keyDown, .keyUp, .error, .unknown:
+            break
+        }
+    }
+
+    private func connect() {
+        guard active == nil else { return }
+        cancel(&retryTask)
+
+        guard let device = attached.first(where: \.isVoyager) else {
+            let link = attached.first.map { KeyboardStatus.Link.unsupported(name: $0.name) }
+            status = KeyboardStatus(link: link ?? .searching)
+            return
+        }
+        do throws(HIDTransportError) {
+            try transport.open(device.id)
+            active = device
+            status = KeyboardStatus(link: .connected(name: device.name))
+            try startTalking(to: device)
+        } catch {
+            retryLater(device, after: error)
+        }
+    }
+
+    /// Asks for the versions and pairs, so the keyboard starts reporting its layers.
+    private func startTalking(to device: HIDDeviceInfo) throws(HIDTransportError) {
+        for command in [OryxCommand.protocolVersion, .firmwareVersion, .pair] {
+            try transport.send(command.report, to: device.id)
+        }
+        guard status.firmware == nil else { return }
+        cancel(&answerTask)
+        answerTask = scheduler.schedule(after: Self.answerTimeout) { [weak self] in
+            self?.status.firmware = .silent
+        }
+    }
+
+    private func retryLater(_ device: HIDDeviceInfo, after error: HIDTransportError) {
+        disconnect()
+        status = KeyboardStatus(link: .unavailable(name: device.name, reason: error))
+        let delay = Self.retryDelays[min(failedAttempts, Self.retryDelays.count - 1)]
+        failedAttempts += 1
+        cancel(&retryTask)
+        retryTask = scheduler.schedule(after: delay) { [weak self] in self?.connect() }
+    }
+
+    /// The firmware drops the pairing when it cannot send a report, for example while the USB bus
+    /// sleeps, and the keyboard may stay attached all along. So pair again.
+    private func recoverFromSleep() {
+        wakeTask = nil
+        guard let active else { return connect() }
+        do throws(HIDTransportError) {
+            try startTalking(to: active)
+        } catch {
+            retryLater(active, after: error)
+        }
+    }
+
+    private func disconnect() {
+        cancel(&answerTask)
+        if let active { transport.close(active.id) }
+        active = nil
+    }
+
+    private func cancel(_ task: inout ScheduledTask?) {
+        task?.cancel()
+        task = nil
+    }
+}
