@@ -6,13 +6,13 @@ import ZSAHelperCore
 @MainActor
 final class OverlayPanel {
     private static let fade: TimeInterval = 0.12
-    /// Distance to the bottom edge of the screen, above the Dock.
-    private static let margin: CGFloat = 48
 
     private let view = OverlayView(frame: NSRect(origin: .zero, size: OverlayView.size))
     private let panel: NSPanel
     private var isShown = false
     private var opacity: CGFloat = 1
+    /// The chosen one; on a small screen the overlay may be smaller.
+    private var scale: CGFloat = 1
 
     init() {
         panel = NSPanel(
@@ -47,11 +47,7 @@ final class OverlayPanel {
     func apply(_ settings: Settings) {
         opacity = settings.opacity
         if isShown { panel.alphaValue = opacity }
-        guard view.scale != settings.scale else { return }
-        view.scale = settings.scale
-        panel.setContentSize(view.frame.size)
-        view.displayIfNeeded()
-        panel.invalidateShadow()
+        scale = settings.scale
         if isShown { place() }
     }
 
@@ -80,8 +76,13 @@ final class OverlayPanel {
     /// On the screen with the focus, which is what macOS calls the main one.
     private func place() {
         guard let area = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame else { return }
-        panel.setFrameOrigin(NSPoint(
-            x: (area.midX - panel.frame.width / 2).rounded(), y: (area.minY + Self.margin).rounded()
-        ))
+        let placement = OverlayPlacement(size: OverlayView.size, scale: scale, in: area)
+        if view.scale != placement.scale {
+            view.scale = placement.scale
+            panel.setContentSize(view.frame.size)
+            view.displayIfNeeded()
+            panel.invalidateShadow()
+        }
+        panel.setFrameOrigin(placement.origin)
     }
 }

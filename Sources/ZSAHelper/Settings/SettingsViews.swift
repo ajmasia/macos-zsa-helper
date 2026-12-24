@@ -123,7 +123,8 @@ struct AppearanceSettings: View {
             } header: {
                 Text("Overlay")
             } footer: {
-                Text("The overlay stays on screen while you change it.").foregroundStyle(.secondary)
+                Text("The overlay stays on screen while you change it, and never grows beyond the screen.")
+                    .foregroundStyle(.secondary)
             }
             Section("Menu bar") {
                 Picker("Show", selection: $model.settings.menuBarStyle) {
