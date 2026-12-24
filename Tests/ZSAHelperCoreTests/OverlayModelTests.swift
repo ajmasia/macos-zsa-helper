@@ -199,6 +199,18 @@ struct OverlayModelTests {
         #expect(!model.isVisible)
     }
 
+    /// The menu shows it with a check mark.
+    @Test func tellsWhenItIsPinnedWhileALayerIsShown() {
+        rest(on: 0)
+        hold(1)
+        scheduler.advance(by: .seconds(1))
+        var pins: [Bool] = []
+        model.onChange = { [model] in pins.append(model.isPinned) }
+        model.togglePin()
+        model.togglePin()
+        #expect(pins == [true, false])
+    }
+
     @Test func pinningWhileALayerIsShownKeepsItOpen() {
         rest(on: 0)
         hold(1)

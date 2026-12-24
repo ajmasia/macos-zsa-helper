@@ -7,13 +7,13 @@ public final class OverlayModel {
         case layer(OverlayLayer)
     }
 
-    /// Called when `content` or `isVisible` change.
+    /// Called when `content`, `isVisible` or `isPinned` change.
     public var onChange: (@MainActor () -> Void)?
 
     /// It does not change while the overlay hides, so the base layer never flashes before it goes.
     public private(set) var content = Content.message("")
     public private(set) var isVisible = false
-    public var isPinned: Bool { visibility.isPinned }
+    public private(set) var isPinned = false
 
     private let visibility: OverlayVisibility
     private let baseLayer: BaseLayerTracker
@@ -63,8 +63,10 @@ public final class OverlayModel {
 
     private func refresh() {
         let newContent = visibility.isVisible && !visibility.isLeaving ? currentContent : content
-        guard newContent != content || visibility.isVisible != isVisible else { return }
+        guard newContent != content || visibility.isVisible != isVisible || visibility.isPinned != isPinned
+        else { return }
         content = newContent
+        isPinned = visibility.isPinned
         isVisible = visibility.isVisible
         onChange?()
     }
