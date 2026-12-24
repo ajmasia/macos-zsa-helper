@@ -14,3 +14,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Mac wakes up, and reports unsupported keyboards and firmware not built by Oryx.
   While Keymapp is open it keeps the keyboard for itself: the menu says so, and the app reconnects
   when Keymapp is closed.
+- The layout flashed on the keyboard is loaded from Oryx and saved, so it works offline afterwards. If
+  Oryx cannot be reached, Keymapp's copy or an older revision is used, and the menu says when it is
+  out of date. The menu shows the names of the layout and its layers, and *Refresh Layout* downloads
+  it again.
