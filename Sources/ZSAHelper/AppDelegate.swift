@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let overlayPanel = OverlayPanel()
     private let activeLayer = ActiveLayerName()
     private let settings = SettingsModel()
-    private lazy var settingsWindow = SettingsWindow(model: settings)
+    private lazy var settingsWindow = SettingsWindow(model: settings) { [weak self] in self?.returnFocus() }
     private lazy var pinShortcut = GlobalShortcut { [overlay] in overlay.togglePin() }
     private var statusItem: StatusItem?
     private var lastLink: KeyboardStatus.Link?
@@ -100,9 +100,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsWindow.open()
     }
 
-    /// Gives the focus back to the app that had it before opening the panel.
     private func panelClosed() {
         overlay.preview(false, from: .menuBarPanel)
+        returnFocus()
+    }
+
+    /// Gives the focus back to the app that had it before opening the panel or the settings.
+    private func returnFocus() {
         if NSApp.isActive, !settingsWindow.isOpen { NSApp.hide(nil) }
     }
 

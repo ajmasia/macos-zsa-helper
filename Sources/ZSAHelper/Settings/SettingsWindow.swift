@@ -8,11 +8,13 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     private static let size = NSSize(width: 480, height: 440)
 
     private let model: SettingsModel
+    private let onClose: () -> Void
     private let tabs = SettingsTabs()
     private let window: NSWindow
 
-    init(model: SettingsModel) {
+    init(model: SettingsModel, onClose: @escaping () -> Void) {
         self.model = model
+        self.onClose = onClose
         tabs.tabStyle = .toolbar
         window = NSWindow(contentViewController: tabs)
         super.init()
@@ -40,6 +42,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         model.actions.preview(false, .settingsWindow)
+        // The window is still open until this returns.
+        Task { onClose() }
     }
 
     func windowDidMiniaturize(_ notification: Notification) {
