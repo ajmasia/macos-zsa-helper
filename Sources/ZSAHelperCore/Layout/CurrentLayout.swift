@@ -24,7 +24,8 @@ public final class CurrentLayout {
 
     private let loader: LayoutLoader
     private var flashed: RevisionID?
-    private var task: Task<Void, Never>?
+    /// Readable for tests.
+    private(set) var task: Task<Void, Never>?
 
     public init(loader: LayoutLoader) {
         self.loader = loader

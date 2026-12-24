@@ -3,6 +3,51 @@ import Synchronization
 import Testing
 @testable import ZSAHelperCore
 
+/// Holds a download until the test lets it go on, even if its task is cancelled.
+final class Gate: Sendable {
+    private struct State {
+        var isOpen = false
+        var arrived = false
+        var held: [CheckedContinuation<Void, Never>] = []
+        var watchers: [CheckedContinuation<Void, Never>] = []
+    }
+
+    private let state = Mutex(State())
+
+    func pass() async {
+        await withCheckedContinuation { continuation in
+            let resumed = state.withLock { state in
+                let watchers = state.watchers
+                state.arrived = true
+                state.watchers = []
+                if state.isOpen { return watchers + [continuation] }
+                state.held.append(continuation)
+                return watchers
+            }
+            resumed.forEach { $0.resume() }
+        }
+    }
+
+    func arrival() async {
+        await withCheckedContinuation { continuation in
+            let arrived = state.withLock { state in
+                if !state.arrived { state.watchers.append(continuation) }
+                return state.arrived
+            }
+            if arrived { continuation.resume() }
+        }
+    }
+
+    func open() {
+        let held = state.withLock { state in
+            defer { state.held = [] }
+            state.isOpen = true
+            return state.held
+        }
+        held.forEach { $0.resume() }
+    }
+}
+
 /// Layout sources held in memory; `nil` in `oryx` means that Oryx cannot be reached.
 final class FakeSources: Sendable {
     struct Contents {
@@ -17,9 +62,11 @@ final class FakeSources: Sendable {
     struct Offline: Error {}
 
     let contents: Mutex<Contents>
+    private let gate: Gate?
 
-    init(_ contents: Contents = Contents()) {
+    init(_ contents: Contents = Contents(), gate: Gate? = nil) {
         self.contents = Mutex(contents)
+        self.gate = gate
     }
 
     var loader: LayoutLoader {
@@ -33,11 +80,14 @@ final class FakeSources: Sendable {
             },
             olderCached: { _ in self.contents.withLock { $0.older } },
             download: { _ in
-                try self.contents.withLock {
+                // The answer is the one of the moment of the request, however long it takes.
+                let answer = self.contents.withLock {
                     $0.downloads += 1
-                    guard let data = $0.oryx else { throw Offline() }
-                    return data
+                    return $0.oryx
                 }
+                await self.gate?.pass()
+                guard let answer else { throw Offline() }
+                return answer
             },
             keymapp: { _ in self.contents.withLock { $0.keymapp } }
         ))
@@ -146,13 +196,18 @@ struct CurrentLayoutTests {
     }
 
     @Test func aSlowOldRequestDoesNotReplaceANewerOne() async throws {
-        let sources = FakeSources(.init(cache: [
-            flashed: try Fixture.oryx.data, try revision("m57ozV"): try Fixture.trackpad.data,
-        ]))
+        let gate = Gate()
+        let sources = FakeSources(.init(
+            cache: [try revision("m57ozV"): try Fixture.trackpad.data], oryx: try Fixture.oryx.data
+        ), gate: gate)
         let current = CurrentLayout(loader: sources.loader)
         current.keyboardRuns(firmware)
+        let old = current.task
+        await gate.arrival()
         current.keyboardRuns(.oryx(layoutID: "aOa9o", revisionID: "m57ozV"))
         await current.settle()
+        gate.open()
+        await old?.value
         #expect(current.state.layout?.id.revision == "m57ozV")
     }
 
