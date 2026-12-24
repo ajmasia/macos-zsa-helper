@@ -7,10 +7,18 @@ public final class CurrentLayout {
         case none
         case loading(RevisionID)
         case loaded(LoadedLayout)
-        case unavailable(RevisionID)
+        case unavailable(RevisionID, OryxProblem)
 
         public var layout: Layout? {
             if case .loaded(let loaded) = self { loaded.layout } else { nil }
+        }
+
+        var problem: OryxProblem? {
+            switch self {
+            case .none, .loading: nil
+            case .loaded(let loaded): loaded.refreshProblem
+            case .unavailable(_, let problem): problem
+            }
         }
     }
 
@@ -88,8 +96,9 @@ public final class CurrentLayout {
                 result = .loaded(loaded)
                 failures = loaded.failures
             } catch {
-                result = .unavailable(id)
-                failures = (error as? LayoutUnavailable)?.reasons ?? []
+                let error = error as? LayoutUnavailable
+                result = .unavailable(id, error?.problem ?? .unreachable)
+                failures = error?.reasons ?? []
             }
             // A newer request has taken over.
             guard !Task.isCancelled else { return }
@@ -104,7 +113,7 @@ public final class CurrentLayout {
     private func show(_ result: State, for id: RevisionID) {
         // The layout on screen is right even if there is no saved copy of it.
         if result.layout?.id != id, case .loaded(var current) = state, current.layout.id == id {
-            current.refreshFailed = true
+            current.refreshProblem = result.problem
             state = .loaded(current)
         } else {
             state = result

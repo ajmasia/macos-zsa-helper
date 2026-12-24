@@ -15,11 +15,11 @@ struct StatusTextTests {
     }
 
     private func loaded(
-        _ fixture: Fixture, from source: LoadedLayout.Source, refreshFailed: Bool = false
+        _ fixture: Fixture, from source: LoadedLayout.Source, problem: OryxProblem? = nil
     ) throws -> CurrentLayout.State {
         .loaded(LoadedLayout(
             layout: try Layout(json: fixture.data), source: source,
-            requested: try revision("nlzDl9"), refreshFailed: refreshFailed
+            requested: try revision("nlzDl9"), refreshProblem: problem
         ))
     }
 
@@ -35,15 +35,19 @@ struct StatusTextTests {
     @Test func saysWhenTheLayoutIsNotTheFlashedOne() throws {
         #expect(try lines(connected, layout: loaded(.trackpad, from: .olderRevision))[1...2]
             == ["Personal Settings, revision m57ozV", "Out of date: revision nlzDl9 could not be loaded"])
-        #expect(try lines(connected, layout: loaded(.oryx, from: .cache, refreshFailed: true))[2]
+        #expect(try lines(connected, layout: loaded(.oryx, from: .cache, problem: .unreachable))[2]
             == "Could not reach Oryx, showing the saved layout")
+        #expect(try lines(connected, layout: loaded(.oryx, from: .cache, problem: .noLayout))[2]
+            == "Oryx did not return the layout, showing the saved one")
     }
 
     @Test func saysWhenThereIsNoLayout() throws {
         #expect(try lines(connected, layout: .loading(revision("nlzDl9")))
             == ["Voyager connected", "Loading layout aOa9o…", "Active layer: 1"])
-        #expect(try lines(connected, layout: .unavailable(revision("nlzDl9")))
+        #expect(try lines(connected, layout: .unavailable(revision("nlzDl9"), .unreachable))
             == ["Voyager connected", "Layout aOa9o is not available, check the network", "Active layer: 1"])
+        #expect(try lines(connected, layout: .unavailable(revision("nlzDl9"), .noLayout))[1]
+            == "Oryx did not return layout aOa9o")
     }
 
     @Test func describesTheConnection() {

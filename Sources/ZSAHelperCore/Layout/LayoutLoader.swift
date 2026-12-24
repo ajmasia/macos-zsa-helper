@@ -21,6 +21,16 @@ extension LayoutSources {
     }
 }
 
+public enum OryxProblem: Sendable {
+    case unreachable
+    /// Oryx answered, but not with the layout asked for.
+    case noLayout
+
+    init(_ error: any Error) {
+        self = error is OryxAPI.Failure || error is LayoutError ? .noLayout : .unreachable
+    }
+}
+
 public struct LoadedLayout: Equatable, Sendable {
     public enum Source: String, Sendable {
         case cache, oryx, keymapp
@@ -32,14 +42,15 @@ public struct LoadedLayout: Equatable, Sendable {
     public let source: Source
     /// The revision flashed on the keyboard.
     public let requested: RevisionID
-    /// A new download was asked for and failed.
-    public internal(set) var refreshFailed: Bool
+    /// Why the new download that was asked for failed.
+    public internal(set) var refreshProblem: OryxProblem?
     /// What failed on the way to this layout, for the log.
     var failures: [String] = []
 }
 
 public struct LayoutUnavailable: Error {
     public let id: RevisionID
+    public let problem: OryxProblem
     /// Why each source failed.
     public let reasons: [String]
 }
@@ -56,6 +67,7 @@ public struct LayoutLoader: Sendable {
     /// With `refresh`, Oryx goes before the cache.
     public func load(_ id: RevisionID, refresh: Bool = false) async throws -> LoadedLayout {
         var reasons: [String] = []
+        var problem = OryxProblem.noLayout
 
         func attempt(
             _ source: LoadedLayout.Source,
@@ -71,10 +83,12 @@ public struct LayoutLoader: Sendable {
                     throw LayoutError("got \(layout.id.layout)/\(layout.id.revision)")
                 }
                 return (LoadedLayout(
-                    layout: layout, source: source, requested: id, refreshFailed: refresh && source != .oryx
+                    layout: layout, source: source, requested: id,
+                    refreshProblem: refresh && source != .oryx ? problem : nil
                 ), data)
             } catch {
                 try Task.checkCancellation()
+                if source == .oryx { problem = OryxProblem(error) }
                 reasons.append("\(source.rawValue): \(error.localizedDescription)")
                 return nil
             }
@@ -104,6 +118,6 @@ public struct LayoutLoader: Sendable {
             found.failures = reasons
             return found
         }
-        throw LayoutUnavailable(id: id, reasons: reasons)
+        throw LayoutUnavailable(id: id, problem: problem, reasons: reasons)
     }
 }

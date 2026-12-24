@@ -41,14 +41,20 @@ public enum StatusText {
             return nil
         case .loading(let id):
             return ["Loading layout \(id.layout)…"]
-        case .unavailable(let id):
+        case .unavailable(let id, .noLayout):
+            return ["Oryx did not return layout \(id.layout)"]
+        case .unavailable(let id, .unreachable):
             return ["Layout \(id.layout) is not available, check the network"]
         case .loaded(let loaded):
             let title = "\(loaded.layout.title), revision \(loaded.layout.id.revision)"
             if loaded.source == .olderRevision {
                 return [title, "Out of date: revision \(loaded.requested.revision) could not be loaded"]
             }
-            return loaded.refreshFailed ? [title, "Could not reach Oryx, showing the saved layout"] : [title]
+            return switch loaded.refreshProblem {
+            case nil: [title]
+            case .unreachable: [title, "Could not reach Oryx, showing the saved layout"]
+            case .noLayout: [title, "Oryx did not return the layout, showing the saved one"]
+            }
         }
     }
 

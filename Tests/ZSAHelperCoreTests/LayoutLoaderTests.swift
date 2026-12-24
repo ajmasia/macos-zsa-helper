@@ -55,6 +55,8 @@ final class FakeSources: Sendable {
         var older: Data?
         var oryx: Data?
         var keymapp: Data?
+        /// Oryx answers, but without the layout.
+        var refuses = false
         var canWrite = true
         var downloads = 0
     }
@@ -85,6 +87,7 @@ final class FakeSources: Sendable {
                     $0.downloads += 1
                     return $0.oryx
                 }
+                if self.contents.withLock({ $0.refuses }) { throw OryxAPI.Failure(message: "HTTP 503") }
                 await self.gate?.pass()
                 guard let answer else { throw Offline() }
                 return answer
@@ -119,7 +122,7 @@ struct LayoutLoaderTests {
         let sources = FakeSources(.init(cache: [flashed: try Fixture.oryx.data]))
         let loaded = try await sources.loader.load(flashed, refresh: true)
         #expect(loaded.source == .cache)
-        #expect(loaded.refreshFailed)
+        #expect(loaded.refreshProblem == .unreachable)
         #expect(sources.contents.withLock { $0.cache.count } == 1)
     }
 
@@ -146,12 +149,27 @@ struct LayoutLoaderTests {
         let sources = FakeSources(.init(oryx: try Fixture.trackpad.data))
         let error = await #expect(throws: LayoutUnavailable.self) { try await sources.loader.load(flashed) }
         #expect(error?.reasons.contains("oryx: got aOa9o/m57ozV") == true)
+        #expect(error?.problem == .noLayout)
         #expect(sources.contents.withLock { $0.cache.isEmpty })
     }
 
     @Test func worksWhenTheCopyCannotBeSaved() async throws {
         let sources = FakeSources(.init(oryx: try Fixture.oryx.data, canWrite: false))
         #expect(try await sources.loader.load(flashed).source == .oryx)
+    }
+
+    @Test func tellsAnswersWithoutTheLayoutFromNetworkProblems() async throws {
+        let refused = try await #require(throws: LayoutUnavailable.self) {
+            try await FakeSources(.init(refuses: true)).loader.load(flashed)
+        }
+        #expect(refused.problem == .noLayout)
+        let offline = try await #require(throws: LayoutUnavailable.self) {
+            try await FakeSources().loader.load(flashed)
+        }
+        #expect(offline.problem == .unreachable)
+        let saved = FakeSources(.init(cache: [flashed: try Fixture.oryx.data], refuses: true))
+        #expect(try await saved.loader.load(flashed, refresh: true).refreshProblem == .noLayout)
+        #expect(try await saved.loader.load(flashed).refreshProblem == nil)
     }
 
     @Test func failsWithEveryReason() async throws {
@@ -245,7 +263,7 @@ struct CurrentLayoutTests {
         let current = CurrentLayout(loader: sources.loader)
         current.keyboardRuns(firmware)
         await current.settle()
-        #expect(current.state == .unavailable(flashed))
+        #expect(current.state == .unavailable(flashed, .unreachable))
         let data = try Fixture.oryx.data
         sources.contents.withLock { $0.oryx = data }
         current.networkReturned()
@@ -315,7 +333,7 @@ struct CurrentLayoutTests {
             return
         }
         #expect(loaded.layout.id == flashed)
-        #expect(loaded.refreshFailed)
+        #expect(loaded.refreshProblem == .unreachable)
     }
 
     @Test func reportsWhyTheFlashedLayoutIsMissing() async throws {
