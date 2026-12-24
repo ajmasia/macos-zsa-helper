@@ -1,6 +1,6 @@
 /// The status lines shown in the menu.
 public enum StatusText {
-    public static func lines(for status: KeyboardStatus) -> [String] {
+    public static func lines(for status: KeyboardStatus, layout: CurrentLayout.State = .none) -> [String] {
         switch status.link {
         case .stopped:
             ["Not running"]
@@ -15,23 +15,45 @@ public enum StatusText {
         case .unavailable(let name, .failed):
             ["Cannot connect to the \(name), trying again…"]
         case .connected(let name):
-            ["\(name) connected"] + firmwareLines(for: status)
+            ["\(name) connected"] + firmwareLines(for: status, layout: layout)
         }
     }
 
-    private static func firmwareLines(for status: KeyboardStatus) -> [String] {
+    private static func firmwareLines(for status: KeyboardStatus, layout: CurrentLayout.State) -> [String] {
         switch status.firmware {
         case nil:
             return ["Reading the firmware…"]
         case .other, .silent:
             return ["This firmware is not an Oryx layout"]
         case .oryx(let layoutID, let revisionID):
-            let layer = status.layer.map(String.init) ?? "unknown until it changes"
-            var lines = ["Layout \(layoutID), revision \(revisionID)", "Active layer: \(layer)"]
+            var lines = layoutLines(layout) ?? ["Layout \(layoutID), revision \(revisionID)"]
+            lines.append("Active layer: \(layerName(status.layer, in: layout.layout))")
             if let version = status.protocolVersion, !OryxCommand.supportedProtocolVersions.contains(version) {
                 lines.append("Protocol version \(version) has not been tested")
             }
             return lines
         }
+    }
+
+    private static func layoutLines(_ state: CurrentLayout.State) -> [String]? {
+        switch state {
+        case .none:
+            return nil
+        case .loading(let id):
+            return ["Loading layout \(id.layout)…"]
+        case .unavailable(let id):
+            return ["Layout \(id.layout) is not available, check the network"]
+        case .loaded(let loaded):
+            let title = "\(loaded.layout.title), revision \(loaded.layout.id.revision)"
+            if loaded.source == .olderRevision {
+                return [title, "Out of date: revision \(loaded.requested.revision) could not be loaded"]
+            }
+            return loaded.refreshFailed ? [title, "Could not reach Oryx, showing the saved layout"] : [title]
+        }
+    }
+
+    private static func layerName(_ index: Int?, in layout: Layout?) -> String {
+        guard let index else { return "unknown until it changes" }
+        return layout?.layer(index)?.title ?? String(index)
     }
 }
