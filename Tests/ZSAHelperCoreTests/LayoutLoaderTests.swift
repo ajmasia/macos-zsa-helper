@@ -382,4 +382,16 @@ struct CurrentLayoutTests {
         #expect(failures.last?.map { $0.prefix { $0 != ":" } } == ["oryx"])
         #expect(failures.count == 2)
     }
+
+    @Test func reportsADamagedCopy() async throws {
+        let sources = FakeSources(.init(cache: [flashed: Data("{".utf8)], oryx: try Fixture.oryx.data))
+        let current = CurrentLayout(loader: sources.loader)
+        var failures: [[String]] = []
+        current.onFailure = { failures.append($0) }
+        current.keyboardRuns(firmware)
+        await current.settle()
+        #expect(current.state.layout?.id == flashed)
+        #expect(failures.count == 1)
+        #expect(failures.first?.map { $0.prefix { $0 != ":" } } == ["cache"])
+    }
 }

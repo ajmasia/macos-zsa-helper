@@ -67,6 +67,8 @@ public struct LayoutLoader: Sendable {
     /// With `refresh`, Oryx goes before the cache.
     public func load(_ id: RevisionID, refresh: Bool = false) async throws -> LoadedLayout {
         var reasons: [String] = []
+        /// The reasons other than not having the layout.
+        var errors: [String] = []
         var problem = OryxProblem.noLayout
 
         func attempt(
@@ -89,7 +91,9 @@ public struct LayoutLoader: Sendable {
             } catch {
                 try Task.checkCancellation()
                 if source == .oryx { problem = OryxProblem(error) }
-                reasons.append("\(source.rawValue): \(error.localizedDescription)")
+                let reason = "\(source.rawValue): \(error.localizedDescription)"
+                errors.append(reason)
+                reasons.append(reason)
                 return nil
             }
         }
@@ -98,12 +102,7 @@ public struct LayoutLoader: Sendable {
             return found
         }
         if case (var found, let data)? = try await attempt(.oryx, { try await sources.download(id) }) {
-            do {
-                try sources.store(data, id)
-            } catch {
-                // Without a copy it still works; it is downloaded again next time.
-                found.failures = ["saving: \(error.localizedDescription)"]
-            }
+            found.failures = errors + save(data, for: id)
             return found
         }
         if refresh, var (found, _) = try await attempt(.cache, { try sources.cached(id) }) {
@@ -119,5 +118,15 @@ public struct LayoutLoader: Sendable {
             return found
         }
         throw LayoutUnavailable(id: id, problem: problem, reasons: reasons)
+    }
+
+    /// Without a copy the layout still works; it is downloaded again next time.
+    private func save(_ data: Data, for id: RevisionID) -> [String] {
+        do {
+            try sources.store(data, id)
+            return []
+        } catch {
+            return ["saving: \(error.localizedDescription)"]
+        }
     }
 }
