@@ -1,0 +1,6653 @@
+{
+ "data": {
+  "layout": {
+   "hashId": "aOa9o",
+   "title": "Personal Settings",
+   "geometry": "voyager",
+   "revision": {
+    "hashId": "m57ozV",
+    "title": "Keyboard layout edited.",
+    "layers": [
+     {
+      "title": "Base",
+      "position": 0,
+      "color": "#ffffff",
+      "keys": [
+       {
+        "tap": {
+         "code": "KC_ESCAPE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": {
+         "code": "TO",
+         "color": null,
+         "layer": 7,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "glowColor": "#AC27FF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_1",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_2",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_3",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_4",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_5",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_DELETE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "MO",
+         "color": null,
+         "layer": 5,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#AC27FF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_Q",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_W",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_E",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_R",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_T",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TAB",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "MO",
+         "color": null,
+         "layer": 4,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#AC27FF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_A",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "KC_LEFT_GUI",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": 240,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_S",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "KC_LEFT_ALT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": 240,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_D",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "KC_LEFT_CTRL",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "KC_LEFT_SHIFT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_G",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "CW_TOGG",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_Z",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_X",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_C",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_V",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "MO",
+         "color": null,
+         "layer": 3,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#AC27FF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_B",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_SPACE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "MO",
+         "color": null,
+         "layer": 1,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#AC27FF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "OSM",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": "MOD_RALT",
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_6",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_7",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_8",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_9",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_0",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_MINUS",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_Y",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_U",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_I",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_O",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_P",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_BSLS",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_H",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "about": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_J",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "KC_RIGHT_SHIFT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_K",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "KC_RIGHT_CTRL",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_L",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "KC_LEFT_ALT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": 240,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_SCLN",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "KC_RIGHT_GUI",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": 240,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_QUOTE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_N",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_M",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "MO",
+         "color": null,
+         "layer": 2,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#AC27FF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_COMMA",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_DOT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_SLASH",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_GRAVE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_BSPC",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_ENTER",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       }
+      ]
+     },
+     {
+      "title": "Nav",
+      "position": 1,
+      "color": null,
+      "keys": [
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": {
+         "code": "KC_RIGHT_GUI",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": {
+         "code": "KC_LEFT_ALT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": {
+          "leftAlt": false,
+          "leftGui": true,
+          "leftCtrl": false,
+          "rightAlt": false,
+          "rightGui": false,
+          "leftShift": false,
+          "rightCtrl": false,
+          "rightShift": false
+         },
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_LEFT_CTRL",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_LEFT_SHIFT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_MINUS",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": {
+          "leftAlt": false,
+          "leftGui": false,
+          "leftCtrl": true,
+          "rightAlt": false,
+          "rightGui": false,
+          "leftShift": false,
+          "rightCtrl": false,
+          "rightShift": false
+         },
+         "description": null
+        },
+        "hold": null,
+        "icon": "generic-zoom-minus",
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_EQUAL",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": {
+          "leftAlt": false,
+          "leftGui": false,
+          "leftCtrl": true,
+          "rightAlt": false,
+          "rightGui": false,
+          "leftShift": false,
+          "rightCtrl": false,
+          "rightShift": false
+         },
+         "description": null
+        },
+        "hold": null,
+        "icon": "generic-zoom-plus",
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_0",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": {
+          "leftAlt": false,
+          "leftGui": false,
+          "leftCtrl": true,
+          "rightAlt": false,
+          "rightGui": false,
+          "leftShift": false,
+          "rightCtrl": false,
+          "rightShift": false
+         },
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": "Reset Zoom",
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_TAB",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": {
+          "leftAlt": false,
+          "leftGui": false,
+          "leftCtrl": true,
+          "rightAlt": false,
+          "rightGui": false,
+          "leftShift": true,
+          "rightCtrl": false,
+          "rightShift": false
+         },
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": "Prev Tab",
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_TAB",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": {
+          "leftAlt": false,
+          "leftGui": false,
+          "leftCtrl": true,
+          "rightAlt": false,
+          "rightGui": false,
+          "leftShift": false,
+          "rightCtrl": false,
+          "rightShift": false
+         },
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": "Next Tab",
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_PAGE_UP",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_HOME",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_LEFT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_DOWN",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_UP",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_RIGHT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_PGDN",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_END",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_LBRC",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": {
+          "leftAlt": false,
+          "leftGui": true,
+          "leftCtrl": false,
+          "rightAlt": false,
+          "rightGui": false,
+          "leftShift": false,
+          "rightCtrl": false,
+          "rightShift": false
+         },
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_MS_BTN4",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_MS_BTN5",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_RBRC",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": {
+          "leftAlt": false,
+          "leftGui": true,
+          "leftCtrl": false,
+          "rightAlt": false,
+          "rightGui": false,
+          "leftShift": false,
+          "rightCtrl": false,
+          "rightShift": false
+         },
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_CAPS",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": "#F50909"
+       },
+       {
+        "tap": {
+         "code": "KC_PSCR",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": "Print",
+        "tappingTerm": null,
+        "lockGlowColor": null
+       }
+      ]
+     },
+     {
+      "title": "SymL",
+      "position": 2,
+      "color": null,
+      "keys": [
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_F1",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F2",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F3",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F4",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F5",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_5",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": {
+          "leftAlt": false,
+          "leftGui": false,
+          "leftCtrl": false,
+          "rightAlt": true,
+          "rightGui": false,
+          "leftShift": false,
+          "rightCtrl": false,
+          "rightShift": false
+         },
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": "€",
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_PLUS",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_EQUAL",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_EXLM",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_AT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_HASH",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_DLR",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_PERC",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       }
+      ]
+     },
+     {
+      "title": "SymR",
+      "position": 3,
+      "color": null,
+      "keys": [
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_LEFT_GUI",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_F6",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F7",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F8",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F9",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F10",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F11",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_LBRC",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_RBRC",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_LCBR",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_RCBR",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F12",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_CIRC",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_ASTR",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_AMPR",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_LPRN",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_RPRN",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_UNDS",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       }
+      ]
+     },
+     {
+      "title": "Num",
+      "position": 4,
+      "color": null,
+      "keys": [
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_7",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_8",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_9",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_MINUS",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_4",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_5",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_6",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_SLASH",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_PLUS",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_1",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_2",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_3",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_EQUAL",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_ASTR",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_0",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_COMMA",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_DOT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_PERC",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       }
+      ]
+     },
+     {
+      "title": "MediaSys",
+      "position": 5,
+      "color": null,
+      "keys": [
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "RGB",
+         "color": "#ff0000",
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFF326",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "RGB_TOG",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFF326",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_BRIGHTNESS_DOWN",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_BRIGHTNESS_UP",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "RGB",
+         "color": "#42FF00",
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFF326",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "TOGGLE_LAYER_COLOR",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFF326",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_AUDIO_VOL_DOWN",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_AUDIO_VOL_UP",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_AUDIO_MUTE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "RGB",
+         "color": "#000eff",
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFF326",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "RGB_MODE_FORWARD",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFF326",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_MEDIA_PREV_TRACK",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_MEDIA_PLAY_PAUSE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_MEDIA_STOP",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_MEDIA_NEXT_TRACK",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "QK_BOOT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#F50909",
+        "customLabel": "Flash",
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       },
+       {
+        "tap": {
+         "code": "KC_TRANSPARENT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifiers": null,
+         "description": null
+        },
+        "about": null,
+        "glowColor": null,
+        "customLabel": null,
+        "aboutPosition": null
+       }
+      ]
+     },
+     {
+      "title": "Mouse",
+      "position": 6,
+      "color": null,
+      "keys": [
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_LEFT_GUI",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_LEFT_ALT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_LEFT_CTRL",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_LEFT_SHIFT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_MS_BTN3",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_MS_BTN1",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_MS_BTN2",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": null,
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       }
+      ]
+     },
+     {
+      "title": "Practice",
+      "position": 7,
+      "color": null,
+      "keys": [
+       {
+        "tap": {
+         "code": "KC_ESCAPE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": {
+         "code": "TO",
+         "color": null,
+         "layer": 0,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "glowColor": "#AC27FF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_1",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_2",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_3",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_4",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_5",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_DELETE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "TO",
+         "color": null,
+         "layer": 5,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#AC27FF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_Q",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_W",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_E",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_R",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_T",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_TAB",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "TO",
+         "color": null,
+         "layer": 4,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#AC27FF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_A",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_S",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_D",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_F",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_G",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "CW_TOGG",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_Z",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_X",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_C",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_V",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_B",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_SPACE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": {
+         "code": "TO",
+         "color": null,
+         "layer": 1,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#AC27FF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "OSM",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": "MOD_RALT",
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_6",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_7",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_8",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_9",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_0",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_MINUS",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_Y",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_U",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_I",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_O",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_P",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_BSLS",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_H",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_J",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_K",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_L",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_SCLN",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#42FF00",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_QUOTE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_N",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_M",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_COMMA",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_DOT",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null
+       },
+       {
+        "tap": {
+         "code": "KC_SLASH",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_GRAVE",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_BSPC",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": null,
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       },
+       {
+        "tap": {
+         "code": "KC_ENTER",
+         "color": null,
+         "layer": null,
+         "macro": null,
+         "modifier": null,
+         "modifiers": null,
+         "description": null
+        },
+        "hold": null,
+        "icon": null,
+        "emoji": null,
+        "tapHold": null,
+        "doubleTap": null,
+        "glowColor": "#FFFFFF",
+        "customLabel": null,
+        "tappingTerm": null,
+        "lockGlowColor": null
+       }
+      ]
+     }
+    ],
+    "navigators": {
+     "right": {
+      "tap": true,
+      "kind": "trackpad",
+      "aimSpeed": null,
+      "rotation": null,
+      "tapRight": true,
+      "aimLayers": [],
+      "scrollOnly": null,
+      "turboSpeed": null,
+      "orientation": null,
+      "sensitivity": null,
+      "turboLayers": [],
+      "invertScroll": null,
+      "automouseTime": 500,
+      "invertScrollX": null,
+      "invertScrollY": null,
+      "scrollInertia": true,
+      "automouseLayer": 6,
+      "dragScrollLayers": [],
+      "oneShotAutoMouse": null,
+      "scrollSensitivity": null,
+      "automouseThreshold": null,
+      "scrollWithTwoFingers": true,
+      "oneShotAutoMouseTimeout": null
+     }
+    }
+   }
+  }
+ }
+}
