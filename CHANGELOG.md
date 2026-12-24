@@ -12,12 +12,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Menu bar app that finds the ZSA Voyager, connects to it and shows its state, the flashed layout
   and revision, and the active layer live. It reconnects after unplugging the keyboard and after the
   Mac wakes up, and reports unsupported keyboards and firmware not built by Oryx.
-  While Keymapp is open it keeps the keyboard for itself: the menu says so, and the app reconnects
+  While Keymapp is open it keeps the keyboard for itself: the menu bar says so, and the app reconnects
   when Keymapp is closed.
 - The layout flashed on the keyboard is loaded from Oryx and saved, so it works offline afterwards. If
-  Oryx cannot be reached, Keymapp's copy or an older revision is used, and the menu says when it is
-  out of date. The menu bar shows the names of the layout and its layers, and *Refresh Layout* downloads
-  it again.
+  Oryx cannot be reached, Keymapp's copy or an older revision is used, and the menu bar says when it
+  is out of date. It also shows the names of the layout and its active layer, and *Refresh Layout*
+  downloads it again.
 - Overlay with the active layer: it appears while a layer key is held, on the screen in use, with the
   labels and the shape of the keyboard, and hides when returning to the base layer. The base layer is
   the one the keyboard rests on, also when it is turned on with a combo. Control + Option + Command +
