@@ -259,12 +259,14 @@ struct OverlayModelTests {
 // MARK: - Layers for the next key
 
 extension OverlayModelTests {
-    private mutating func useOneShotLayout() {
-        var keys = layout.layers[0].keys
-        keys[24].hold = nil
-        keys[24].tap = .init(code: "OSL", layer: 1)
-        let first = Layout.Layer(index: 0, title: "Main", color: nil, keys: keys)
-        layout = Layout(id: layout.id, title: "", layers: [first] + layout.layers.dropFirst(), navigators: [])
+    /// `layerKey` turns on layer 1 for the next key, and `second` is the first key of the combo there.
+    private mutating func useOneShotLayout(second: Layout.Key = .init()) {
+        var keys = [[Layout.Key]](repeating: .init(repeating: .init(), count: Layout.keyCount), count: 2)
+        keys[0][24].tap = .init(code: "OSL", layer: 1)
+        keys[1][18] = second
+        layout = Layout(id: layout.id, title: "", layers: keys.enumerated().map { index, keys in
+            .init(index: index, title: "", color: nil, keys: keys)
+        }, navigators: [])
     }
 
     @Test mutating func aLayerForTheNextKeyIsNotTheBase() {
@@ -283,14 +285,25 @@ extension OverlayModelTests {
     }
 
     /// The firmware keeps the layer on after a modifier, waiting for the key it goes with.
-    @Test mutating func aModifierDoesNotUseUpTheLayerForTheNextKey() throws {
-        useOneShotLayout()
-        let index = try #require(layout.layers[1].keys.firstIndex { $0.tap?.code.contains("SHIFT") == true })
+    @Test(arguments: [nil, "Shift"])
+    mutating func aModifierDoesNotUseUpTheLayerForTheNextKey(customLabel: String?) {
+        useOneShotLayout(second: .init(tap: .init(code: "KC_LEFT_SHIFT"), customLabel: customLabel))
         rest(on: 0)
         hold(1)
         release(layerKey)
-        press(VoyagerGeometry.keys[index].matrix)
-        release(VoyagerGeometry.keys[index].matrix)
+        press(comboKeys[0])
+        release(comboKeys[0])
+        scheduler.advance(by: .seconds(5))
+        #expect(shownLayer == OverlayLayer(layout: layout, index: 1, base: 0))
+    }
+
+    @Test mutating func aSecondTapOfItsKeyDoesNotUseUpTheLayerForTheNextKey() {
+        useOneShotLayout()
+        rest(on: 0)
+        hold(1)
+        release(layerKey)
+        press(layerKey)
+        release(layerKey)
         scheduler.advance(by: .seconds(5))
         #expect(shownLayer == OverlayLayer(layout: layout, index: 1, base: 0))
     }

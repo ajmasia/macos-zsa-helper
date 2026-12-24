@@ -16,19 +16,33 @@ public struct KeyLabel: Equatable, Sendable {
 }
 
 extension Layout {
-    /// What a key does on a layer. Transparent keys, and keys without any action, which Oryx compiles
-    /// as transparent, show the base layer and then the first one. The keyboard only reports the
-    /// highest layer, so other layers in between are unknown.
+    /// What a key shows on a layer.
     public func label(ofKey key: Int, onLayer layer: Int, base: Int) -> KeyLabel {
+        guard let found = effectiveKey(key, onLayer: layer, base: base) else { return KeyLabel() }
+        var label = label(of: found.key)
+        label.isInherited = found.layer != layer && layer != base && label != KeyLabel()
+        return label
+    }
+
+    /// Whether a layer for the next key stays on after this one: a modifier goes with another key, and
+    /// the layer's own key turns it on again.
+    func waitsForNextKey(_ key: Int, onLayer layer: Int, base: Int) -> Bool {
+        guard let code = effectiveKey(key, onLayer: layer, base: base)?.key.tap?.code else { return false }
+        return ["OSL", "OSM"].contains(code) || KeycodeLabels.modifiers[code] != nil
+            || KeycodeLabels.modifierGroups[code] != nil
+    }
+
+    /// Transparent keys, and keys without any action, which Oryx compiles as transparent, do what the
+    /// base layer does, and then the first one. The keyboard only reports the highest layer, so other
+    /// layers in between are unknown.
+    private func effectiveKey(_ index: Int, onLayer layer: Int, base: Int) -> (key: Key, layer: Int)? {
         for candidate in [layer, base, layers.first?.index ?? 0] {
-            guard let keys = self.layer(candidate)?.keys, keys.indices.contains(key),
-                  !keys[key].isTransparent
+            guard let keys = self.layer(candidate)?.keys, keys.indices.contains(index),
+                  !keys[index].isTransparent
             else { continue }
-            var label = label(of: keys[key])
-            label.isInherited = candidate != layer && layer != base && label != KeyLabel()
-            return label
+            return (keys[index], candidate)
         }
-        return KeyLabel()
+        return nil
     }
 
     private func label(of key: Key) -> KeyLabel {
