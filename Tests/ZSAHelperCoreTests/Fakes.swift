@@ -68,5 +68,7 @@ final class FakeTransport: HIDTransport {
 extension HIDDeviceInfo {
     static let voyager = HIDDeviceInfo(id: 1, name: "Voyager", productID: 0x1977)
     static let secondVoyager = HIDDeviceInfo(id: 2, name: "Voyager", productID: 0x1977)
+    /// The interface that types; it is never opened.
+    static let voyagerTyping = HIDDeviceInfo(id: 4, name: "Voyager", productID: 0x1977, speaksOryx: false)
     static let moonlander = HIDDeviceInfo(id: 3, name: "Moonlander", productID: 0x1969)
 }

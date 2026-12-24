@@ -21,6 +21,8 @@ public final class KeyboardConnection {
     private static let checkInterval: Duration = .seconds(3)
     /// USB needs a moment after waking up before the keyboard accepts reports again.
     private static let wakeDelay: Duration = .milliseconds(1500)
+    /// The interfaces of a keyboard appear one by one, and the Oryx one may not be the first.
+    private static let interfaceDelay: Duration = .seconds(1)
     /// Firmware that has not answered by then does not speak the Oryx protocol.
     private static let answerTimeout: Duration = .seconds(3)
 
@@ -33,6 +35,7 @@ public final class KeyboardConnection {
     private var wakeTask: ScheduledTask?
     private var answerTask: ScheduledTask?
     private var checkTask: ScheduledTask?
+    private var interfaceTask: ScheduledTask?
 
     public init(transport: any HIDTransport, scheduler: any Scheduler = TaskScheduler()) {
         self.transport = transport
@@ -51,6 +54,7 @@ public final class KeyboardConnection {
         disconnect()
         cancel(&retryTask)
         cancel(&wakeTask)
+        cancel(&interfaceTask)
         transport.onEvent = nil
         transport.stop()
         attached = []
@@ -94,12 +98,11 @@ public final class KeyboardConnection {
     private func connect() {
         guard active == nil else { return }
         cancel(&retryTask)
+        cancel(&interfaceTask)
 
         // The newest one: an unplugged keyboard may linger here if its removal is never notified.
-        guard let device = attached.last(where: \.isVoyager) else {
-            let link = attached.first.map { KeyboardStatus.Link.unsupported(name: $0.name) }
-            status = KeyboardStatus(link: link ?? .searching)
-            return
+        guard let device = attached.last(where: { $0.isVoyager && $0.speaksOryx }) else {
+            return explainMissingInterface()
         }
         do throws(HIDTransportError) {
             try transport.open(device.id)
@@ -109,6 +112,20 @@ public final class KeyboardConnection {
             scheduleCheck()
         } catch {
             retryLater(device, after: error)
+        }
+    }
+
+    /// There is no Voyager to talk to: says why.
+    private func explainMissingInterface() {
+        if let voyager = attached.last(where: \.isVoyager) {
+            status = KeyboardStatus(link: .searching)
+            interfaceTask = scheduler.schedule(after: Self.interfaceDelay) { [weak self] in
+                self?.status = KeyboardStatus(link: .connected(name: voyager.name), firmware: .silent)
+            }
+        } else if let other = attached.first {
+            status = KeyboardStatus(link: .unsupported(name: other.name))
+        } else {
+            status = KeyboardStatus(link: .searching)
         }
     }
 

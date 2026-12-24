@@ -115,6 +115,30 @@ struct KeyboardConnectionTests {
         #expect(connection.status.firmware == .other("custom"))
     }
 
+    @Test func reportsAVoyagerWhoseFirmwareHasNoOryxInterface() {
+        connection.start()
+        transport.attach(.voyagerTyping)
+        #expect(connection.status.link == .searching)
+        scheduler.advance(by: .seconds(1))
+        #expect(connection.status == KeyboardStatus(link: .connected(name: "Voyager"), firmware: .silent))
+        #expect(transport.opened.isEmpty)
+        transport.detach(.voyagerTyping)
+        #expect(connection.status == KeyboardStatus(link: .searching))
+    }
+
+    /// The interfaces of one keyboard come and go one by one.
+    @Test func waitsForTheOryxInterfaceOfAKeyboardThatIsAppearingOrLeaving() {
+        var links: [KeyboardStatus.Link] = []
+        connection.start()
+        connection.onChange = { if links.last != $0.link { links.append($0.link) } }
+        transport.attach(.voyagerTyping)
+        transport.attach(.voyager)
+        transport.detach(.voyager)
+        transport.detach(.voyagerTyping)
+        scheduler.advance(by: .seconds(1))
+        #expect(links == [.connected(name: "Voyager"), .searching])
+    }
+
     @Test func treatsSilentFirmwareAsNotFromOryxUntilItAnswers() {
         connection.start()
         transport.attach(.voyager)

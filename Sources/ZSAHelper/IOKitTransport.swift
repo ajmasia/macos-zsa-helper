@@ -2,8 +2,8 @@ import AppKit
 import IOKit.hid
 import ZSAHelperCore
 
-/// Talks to ZSA keyboards through IOKit. Only the raw HID interface is matched, never the one that
-/// types, so macOS does not ask for the Input Monitoring permission.
+/// Talks to ZSA keyboards through IOKit. Only the raw HID interface is matched here, never the
+/// one that types, so macOS does not ask for the Input Monitoring permission.
 @MainActor
 final class IOKitTransport: HIDTransport {
     private static let zsaVendorID = 0x3297
@@ -24,6 +24,8 @@ final class IOKitTransport: HIDTransport {
     private var manager: IOHIDManager?
     private var devices: [HIDDeviceInfo.ID: Device] = [:]
     private var lastID: HIDDeviceInfo.ID = 0
+    private let typingInterfaces = TypingInterfaceWatcher(vendorID: IOKitTransport.zsaVendorID)
+    private var typingIDs: [UInt64: HIDDeviceInfo.ID] = [:]
     private var wakeObserver: (any NSObjectProtocol)?
 
     /// The transport must stay alive between `start()` and `stop()`: IOKit keeps a plain pointer to it.
@@ -48,6 +50,10 @@ final class IOKitTransport: HIDTransport {
         // Common modes keep events coming while the menu is open.
         IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
 
+        typingInterfaces.onAttach = { [weak self] in self?.typingAttached($0) }
+        typingInterfaces.onDetach = { [weak self] in self?.typingDetached($0) }
+        typingInterfaces.start()
+
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -62,6 +68,8 @@ final class IOKitTransport: HIDTransport {
         IOHIDManagerUnscheduleFromRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
         self.manager = nil
         devices = [:]
+        typingInterfaces.stop()
+        typingIDs = [:]
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
         wakeObserver = nil
     }
@@ -105,6 +113,19 @@ final class IOKitTransport: HIDTransport {
         guard let id = id(of: hid) else { return }
         onEvent?(.detached(id))
         devices[id] = nil
+    }
+
+    private func typingAttached(_ keyboard: TypingInterfaceWatcher.Keyboard) {
+        lastID += 1
+        typingIDs[keyboard.registryID] = lastID
+        onEvent?(.attached(HIDDeviceInfo(
+            id: lastID, name: keyboard.name, productID: keyboard.productID, speaksOryx: false
+        )))
+    }
+
+    private func typingDetached(_ registryID: UInt64) {
+        guard let id = typingIDs.removeValue(forKey: registryID) else { return }
+        onEvent?(.detached(id))
     }
 
     private func received(_ report: [UInt8], from hid: IOHIDDevice) {
