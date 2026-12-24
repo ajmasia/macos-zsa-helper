@@ -50,6 +50,29 @@ struct StatusTextTests {
             == "Oryx did not return layout aOa9o")
     }
 
+    @Test func detailsEverythingItKnows() throws {
+        var status = connected
+        status.firmware = .oryx(layoutID: "aOa9o", revisionID: "m57ozV")
+        func details(_ layout: CurrentLayout.State, base: Int?) -> [String] {
+            StatusText.details(for: status, layout: layout, base: base).map { "\($0.title): \($0.value)" }
+        }
+        #expect(try details(loaded(.trackpad, from: .cache), base: 0) == [
+            "Keyboard: Voyager connected", "Firmware: aOa9o, revision m57ozV (protocol 5)",
+            "Layout: Personal Settings", "Loaded from: Saved copy", "Active layer: Nav", "Base layer: Base",
+            "Navigator: Right trackpad, turns on Mouse",
+        ])
+        #expect(try details(loaded(.oryx, from: .olderRevision), base: nil).suffix(3) == [
+            "Loaded from: Saved copy of an older revision, nlzDl9", "Active layer: Nav", "Navigator: None",
+        ])
+        #expect(try details(.unavailable(revision("m57ozV"), .unreachable), base: nil).suffix(2) == [
+            "Layout: Layout aOa9o is not available, check the network", "Active layer: 1",
+        ])
+        status.firmware = .silent
+        #expect(details(.none, base: nil).last == "Firmware: Not an Oryx layout (protocol 5)")
+        status.link = .searching
+        #expect(details(.none, base: nil) == ["Keyboard: Looking for your ZSA keyboard…"])
+    }
+
     @Test func describesTheConnection() {
         #expect(lines(KeyboardStatus()) == ["Not running"])
         #expect(lines(KeyboardStatus(link: .searching)) == ["Looking for your ZSA keyboard…"])
