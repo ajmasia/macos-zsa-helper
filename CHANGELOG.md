@@ -6,3 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- Menu bar app that finds the ZSA Voyager, connects to it and shows its state, the flashed layout
+  and revision, and the active layer live. It reconnects after unplugging the keyboard and after the
+  Mac wakes up, and reports unsupported keyboards and firmware not built by Oryx.
+  While Keymapp is open it keeps the keyboard for itself: the menu says so, and the app reconnects
+  when Keymapp is closed.
