@@ -149,6 +149,16 @@ struct KeyboardConnectionTests {
         #expect(connection.status.firmware == .oryx(layoutID: "aOa9o", revisionID: "nlzDl9"))
     }
 
+    @Test func asksForTheFirmwareAgainWhenTheAnswerIsLost() {
+        connection.start()
+        transport.attach(.voyager)
+        scheduler.advance(by: .seconds(6))
+        #expect(transport.sent.filter { $0 == OryxCommand.firmwareVersion.report }.count == 3)
+        transport.receive(firmwareReport("aOa9o/nlzDl9"), from: .voyager)
+        scheduler.advance(by: .seconds(6))
+        #expect(transport.sent.filter { $0 == OryxCommand.firmwareVersion.report }.count == 3)
+    }
+
     @Test func retriesWithGrowingDelaysWhenItCannotOpenTheKeyboard() {
         transport.openError = .failed("busy")
         connection.start()
@@ -199,6 +209,7 @@ struct KeyboardConnectionTests {
     @Test func keepsPairingWhileConnected() {
         connection.start()
         transport.attach(.voyager)
+        transport.receive(firmwareReport("aOa9o/nlzDl9"), from: .voyager)
         scheduler.advance(by: .seconds(6))
         #expect(transport.sent == handshake + [OryxCommand.pair.report, OryxCommand.pair.report])
     }

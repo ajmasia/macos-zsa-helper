@@ -151,6 +151,9 @@ public final class KeyboardConnection {
             // Pairing is harmless when it is still in place. The firmware drops it in silence when one of
             // its reports cannot be sent, and layer changes would stop arriving.
             try transport.send(OryxCommand.pair.report, to: active.id)
+            if status.firmware == nil || status.firmware == .silent {
+                try transport.send(OryxCommand.firmwareVersion.report, to: active.id)
+            }
             scheduleCheck()
         } catch {
             retryLater(active, after: error)
