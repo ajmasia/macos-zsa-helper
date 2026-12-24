@@ -30,6 +30,9 @@ final class SettingsModel {
         }
     }
 
+    /// The next key pressed on the keyboard is the one that shows a layer for a moment.
+    var isRecordingPeekKey = false
+
     /// macOS rejected the shortcut.
     var shortcutFailed = false
 
@@ -60,6 +63,15 @@ final class SettingsModel {
         canRefresh = state != .none && !current.isLoading
         details = StatusText.details(for: status, layout: state, base: base)
         if state.layout != layout { layout = state.layout }
+        if !isConnected { isRecordingPeekKey = false }
+    }
+
+    /// Only used while a key is being chosen.
+    func handle(_ event: KeyEvent) {
+        guard isRecordingPeekKey, event.isDown, let layout, let key = VoyagerGeometry.index(of: event.key)
+        else { return }
+        settings.setPeekKey(key, in: layout.id)
+        isRecordingPeekKey = false
     }
 
     /// The user can also change it in System Settings.

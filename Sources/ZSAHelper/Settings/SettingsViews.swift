@@ -64,7 +64,11 @@ struct LayerSettings: View {
 
     var body: some View {
         if let layout = model.layout {
-            Form { LayerSections(settings: $model.settings, layout: layout) }.formStyle(.grouped)
+            Form {
+                LayerSections(settings: $model.settings, layout: layout)
+                PeekSection(model: model, layout: layout)
+            }
+            .formStyle(.grouped)
         } else {
             ContentUnavailableView(
                 "No Layout", systemImage: "keyboard",
@@ -110,6 +114,33 @@ private struct LayerSections: View {
             Text("Show these layers")
         } footer: {
             Text("The overlay does not show on its own for a layer that is off, and the menu bar names the base one.")
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// The key that shows, for a moment, a layer that does not show on its own.
+private struct PeekSection: View {
+    @Bindable var model: SettingsModel
+    let layout: Layout
+
+    var body: some View {
+        Section {
+            LabeledContent("Key") { PeekKeyRecorder(model: model, layout: layout) }
+            LabeledContent("Hide after") {
+                HStack {
+                    Text("\(model.settings.peekTime) s").monospacedDigit()
+                    Stepper("Hide after", value: $model.settings.peekTime, in: Settings.peekTimes).labelsHidden()
+                }
+            }
+            .disabled(model.settings.peekKey(in: layout.id) == nil)
+        } header: {
+            Text("Show a hidden layer for a moment")
+        } footer: {
+            Text("""
+                Press the key while the layer is active. The key still does its own action: one set to None in Oryx \
+                does nothing else, and does not end the layer of the Navigator.
+                """)
                 .foregroundStyle(.secondary)
         }
     }
