@@ -14,14 +14,15 @@ public struct KeyboardStatus: Equatable, Sendable {
     public var protocolVersion: Int?
     /// Nil until the keyboard answers.
     public var firmware: KeyboardFirmware?
-    /// Highest active layer.
-    public var layer: Int
+    /// Highest active layer. Nil until the keyboard reports one, which older firmware only does when
+    /// the layer changes.
+    public var layer: Int?
 
     public init(
         link: Link = .stopped,
         protocolVersion: Int? = nil,
         firmware: KeyboardFirmware? = nil,
-        layer: Int = 0
+        layer: Int? = nil
     ) {
         self.link = link
         self.protocolVersion = protocolVersion

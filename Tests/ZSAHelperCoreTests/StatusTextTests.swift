@@ -30,6 +30,14 @@ struct StatusTextTests {
         #expect(lines(status) == ["Voyager connected", "Layout aOa9o, revision nlzDl9", "Active layer: 2"])
     }
 
+    @Test func doesNotGuessTheLayer() {
+        let status = KeyboardStatus(
+            link: .connected(name: "Voyager"),
+            firmware: .oryx(layoutID: "aOa9o", revisionID: "nlzDl9")
+        )
+        #expect(lines(status).last == "Active layer: unknown until it changes")
+    }
+
     @Test func waitsForTheFirmware() {
         #expect(lines(KeyboardStatus(link: .connected(name: "Voyager")))
             == ["Voyager connected", "Reading the firmware…"])

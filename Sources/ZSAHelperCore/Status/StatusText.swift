@@ -26,7 +26,8 @@ public enum StatusText {
         case .other, .silent:
             return ["This firmware is not an Oryx layout"]
         case .oryx(let layoutID, let revisionID):
-            var lines = ["Layout \(layoutID), revision \(revisionID)", "Active layer: \(status.layer)"]
+            let layer = status.layer.map(String.init) ?? "unknown until it changes"
+            var lines = ["Layout \(layoutID), revision \(revisionID)", "Active layer: \(layer)"]
             if let version = status.protocolVersion, !OryxCommand.supportedProtocolVersions.contains(version) {
                 lines.append("Protocol version \(version) has not been tested")
             }

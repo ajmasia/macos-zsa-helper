@@ -41,7 +41,7 @@ struct KeyboardConnectionTests {
     }
 
     @Test func notifiesOnlyRealChanges() {
-        var layers: [Int] = []
+        var layers: [Int?] = []
         connection.onChange = { layers.append($0.layer) }
         connection.start()
         transport.attach(.voyager)
@@ -84,7 +84,7 @@ struct KeyboardConnectionTests {
         connection.start()
         transport.attach(.voyager)
         transport.receive(report(0x05, 0x02, 0xfe), from: .secondVoyager)
-        #expect(connection.status.layer == 0)
+        #expect(connection.status.layer == nil)
     }
 
     @Test func reportsUnsupportedKeyboardsWithoutTouchingThem() {
