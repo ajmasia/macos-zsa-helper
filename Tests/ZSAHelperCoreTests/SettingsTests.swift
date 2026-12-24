@@ -44,6 +44,8 @@ struct SettingsTests {
         settings.menuBarStyle = .iconAndLayer
         settings.setQuiet(true, layer: 7, in: layout)
         settings.setBaseLayer(1, in: layout)
+        settings.setPeekKey(38, in: layout)
+        settings.peekTime = 5
         store.save(settings)
         #expect(store.load() == settings)
 
@@ -72,8 +74,24 @@ struct SettingsTests {
         #expect(settings == Settings())
     }
 
+    @Test func keepsThePeekKeyPerLayout() throws {
+        var settings = Settings()
+        #expect(settings.peekKey(in: layout) == nil)
+        #expect(settings.peekTime == 3)
+        settings.setPeekKey(38, in: layout)
+        #expect(settings.peekKey(in: layout) == 38)
+        #expect(settings.peekKey(in: other) == nil)
+        settings.setPeekKey(nil, in: layout)
+        #expect(settings == Settings())
+        settings.setPeekKey(52, in: layout)
+        #expect(settings.peekKey(in: layout) == nil)
+    }
+
     @Test func staysInRange() throws {
         var settings = Settings()
+        settings.peekTime = 0
+        #expect(settings.peekTime == 1)
+        #expect(try decode(#"{"peekTime": 99}"#).peekTime == 10)
         settings.showDelay = -5
         settings.hideDelay = 5000
         settings.opacity = 0

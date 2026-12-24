@@ -38,6 +38,7 @@ public final class OverlayModel {
 
     private let visibility: OverlayVisibility
     private let baseLayer: BaseLayerTracker
+    private var peekedLayer: Int?
     private var status = KeyboardStatus()
     private var layoutState = CurrentLayout.State.none
 
@@ -64,14 +65,24 @@ public final class OverlayModel {
     public func handle(_ event: KeyEvent) {
         if event.isDown {
             baseLayer.keyDown(event.key, endsOneShot: endsOneShot(event.key))
+            peek(with: event.key)
         } else {
             baseLayer.keyUp(event.key)
         }
     }
 
+    /// Shows the active layer for a moment if it does not show on its own.
+    private func peek(with key: MatrixPosition) {
+        guard case .layer(let layer) = currentContent, layer.index != layer.base, !showsOnItsOwn(layer),
+              let chosen = settings.peekKey(in: layer.layout.id), VoyagerGeometry.keys[chosen].matrix == key
+        else { return }
+        peekedLayer = layer.index
+        visibility.peek(for: .seconds(settings.peekTime))
+    }
+
     private func endsOneShot(_ key: MatrixPosition) -> Bool {
         guard case .layer(let layer) = currentContent,
-              let index = VoyagerGeometry.keys.firstIndex(where: { $0.matrix == key })
+              let index = VoyagerGeometry.index(of: key)
         else { return true }
         return !layer.layout.waitsForNextKey(index, onLayer: layer.index, base: layer.base)
     }
@@ -90,6 +101,10 @@ public final class OverlayModel {
     }
 
     private func update() {
+        if let peekedLayer, !isActive(peekedLayer) {
+            self.peekedLayer = nil
+            visibility.stopPeeking()
+        }
         if case .layer(let current) = currentContent, showsOnItsOwn(current) {
             if baseLayer.isSettling {
                 visibility.layerIsSettling()
@@ -100,6 +115,12 @@ public final class OverlayModel {
             visibility.layerIsActive(false)
         }
         refresh()
+    }
+
+    /// Whether the keyboard is on a layer that is not the one it rests on.
+    private func isActive(_ index: Int) -> Bool {
+        guard case .layer(let layer) = currentContent else { return false }
+        return layer.index == index && layer.index != layer.base
     }
 
     private func showsOnItsOwn(_ layer: OverlayLayer) -> Bool {
