@@ -19,7 +19,9 @@ public struct Settings: Equatable, Sendable {
     /// In seconds, how long the peek key shows a layer.
     public var peekTime = 3 { didSet { peekTime = peekTime.clamped(to: Self.peekTimes) } }
     /// Keeps the overlay open; nil for none.
-    public var pinShortcut: KeyShortcut? = .standard
+    public var pinShortcut: KeyShortcut? = .pin
+    /// Opens the list of shortcuts; nil for none.
+    public var listShortcut: KeyShortcut? = .list
     public var opacity = 0.92 { didSet { opacity = opacity.clamped(to: Self.opacities) } }
     public var scale = 1.0 { didSet { scale = scale.clamped(to: Self.scales) } }
     public var position = OverlayPosition.preset(.bottomCenter)
@@ -118,7 +120,9 @@ public struct KeyShortcut: Equatable, Codable, Sendable {
     }
 
     /// Control + Option + Command + K.
-    public static let standard = KeyShortcut(keyCode: 40, key: "K", modifiers: [.control, .option, .command])!
+    public static let pin = KeyShortcut(keyCode: 40, key: "K", modifiers: [.control, .option, .command])!
+    /// Option + /.
+    public static let list = KeyShortcut(keyCode: 44, key: "/", modifiers: .option)!
 
     /// As macOS shows it in menus, e.g. `⌃⌥⌘K`.
     public var title: String { modifiers.symbols + key }
@@ -130,7 +134,7 @@ extension Layout.Modifiers: Codable {}
 
 extension Settings {
     private enum Field: String, CodingKey {
-        case showsAutomatically, showDelay, hideDelay, pinShortcut, opacity, scale, menuBarStyle
+        case showsAutomatically, showDelay, hideDelay, pinShortcut, listShortcut, opacity, scale, menuBarStyle
         case lightsUpPressedKeys, bringsBackBaseLayer, hidesForScreenshots
         case position, screen, movesByDragging, showsKeysOnly
         case quietLayers, baseLayers, peekKeys, peekTime
@@ -162,11 +166,11 @@ extension Settings: Codable {
         read(.baseLayers) { baseLayers = $0 }
         read(.peekKeys) { peekKeys = $0 }
         read(.peekTime) { peekTime = $0 }
-        if (try? fields.decodeNil(forKey: .pinShortcut)) == true {
-            pinShortcut = nil
-        } else {
-            read(.pinShortcut) { pinShortcut = $0 }
+        func readShortcut(_ field: Field, _ use: (KeyShortcut?) -> Void) {
+            if (try? fields.decodeNil(forKey: field)) == true { use(nil) } else { read(field) { use($0) } }
         }
+        readShortcut(.pinShortcut) { pinShortcut = $0 }
+        readShortcut(.listShortcut) { listShortcut = $0 }
         clampAll()
     }
 
@@ -177,6 +181,7 @@ extension Settings: Codable {
         try fields.encode(hideDelay, forKey: .hideDelay)
         // Written also when there is none, to tell it from never having chosen one.
         try fields.encode(pinShortcut, forKey: .pinShortcut)
+        try fields.encode(listShortcut, forKey: .listShortcut)
         try fields.encode(opacity, forKey: .opacity)
         try fields.encode(scale, forKey: .scale)
         try fields.encode(menuBarStyle, forKey: .menuBarStyle)

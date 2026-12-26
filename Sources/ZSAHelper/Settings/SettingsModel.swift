@@ -16,6 +16,11 @@ final class SettingsModel {
         var preview: (Bool, OverlayModel.Preview) -> Void = { _, _ in }
     }
 
+    /// The ones that work in every app.
+    enum GlobalAction: CaseIterable {
+        case pin, list
+    }
+
     var settings: Settings {
         didSet {
             guard settings != oldValue else { return }
@@ -24,18 +29,18 @@ final class SettingsModel {
         }
     }
 
-    /// While a new shortcut is being typed, the current one must not act.
-    var isRecordingShortcut = false {
+    /// While a new shortcut is being typed, the current ones must not act.
+    var recordingShortcut: GlobalAction? {
         didSet {
-            if isRecordingShortcut != oldValue { onRecording?() }
+            if recordingShortcut != oldValue { onRecording?() }
         }
     }
 
     /// The next key pressed on the keyboard is the one that shows a layer for a moment.
     var isRecordingPeekKey = false
 
-    /// macOS rejected the shortcut.
-    var shortcutFailed = false
+    /// The ones macOS rejected.
+    var failedShortcuts: Set<GlobalAction> = []
 
     var isPinned = false
     private(set) var isConnected = false

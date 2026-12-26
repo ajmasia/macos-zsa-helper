@@ -22,6 +22,7 @@ struct SettingsTests {
         #expect(settings.showDelay == 150)
         #expect(settings.hideDelay == 300)
         #expect(settings.pinShortcut?.title == "⌃⌥⌘K")
+        #expect(settings.listShortcut?.title == "⌥/")
         #expect(settings.menuBarStyle == .icon)
         #expect(settings.lightsUpPressedKeys)
         #expect(settings.bringsBackBaseLayer)
@@ -61,8 +62,10 @@ struct SettingsTests {
         #expect(store.load() == settings)
 
         settings.pinShortcut = nil
+        settings.listShortcut = nil
         store.save(settings)
         #expect(store.load().pinShortcut == nil)
+        #expect(store.load().listShortcut == nil)
     }
 
     @Test func keepsQuietLayersPerLayout() throws {

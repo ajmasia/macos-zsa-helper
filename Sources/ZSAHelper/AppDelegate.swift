@@ -18,7 +18,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let baseLayerMemory = BaseLayerMemory()
     private let settings = SettingsModel()
     private lazy var settingsWindow = SettingsWindow(model: settings) { [weak self] in self?.returnFocus() }
-    private lazy var pinShortcut = GlobalShortcut { [overlay] in overlay.togglePin() }
+    private lazy var pinShortcut = GlobalShortcut(id: 1) { [overlay] in overlay.togglePin() }
+    private lazy var listShortcut = GlobalShortcut(id: 2) { [weak self] in self?.toggleShortcuts() }
     private var statusItem: StatusItem?
     private var lastLink: KeyboardStatus.Link?
 
@@ -32,7 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = StatusItem(model: settings) { [weak self] in self?.panelClosed() }
         NSApp.mainMenu = .settings(target: self, open: #selector(openSettings))
         settings.onChange = { [weak self] in self?.applySettings() }
-        settings.onRecording = { [weak self] in self?.registerShortcut() }
+        settings.onRecording = { [weak self] in self?.registerShortcuts() }
         overlay.isTakingScreenshot = { Screenshot.isBeingTaken }
         baseLayerMemory.onReturn = { [connection] in connection.moveToLayer($0) }
         activeLayer.onChange = { [weak self] in self?.updateMenuBar() }
@@ -80,6 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         network.cancel()
         connection.stop()
         pinShortcut.unregister()
+        listShortcut.unregister()
     }
 
     private func update() {
@@ -106,16 +108,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         overlayPanel.apply(settings)
         overlay.settings = settings
         baseLayerMemory.isOn = settings.bringsBackBaseLayer
-        registerShortcut()
+        registerShortcuts()
         updateMenuBar()
         updateDetails()
     }
 
-    private func registerShortcut() {
-        let shortcut = settings.isRecordingShortcut ? nil : settings.settings.pinShortcut
-        let error = pinShortcut.register(shortcut)
-        settings.shortcutFailed = error != noErr
-        if error != noErr { shortcutLog.error("Shortcut not registered: \(error)") }
+    private func registerShortcuts() {
+        // One may take the keys the other has just left.
+        pinShortcut.unregister()
+        listShortcut.unregister()
+        register(pinShortcut, as: settings.settings.pinShortcut, for: .pin)
+        register(listShortcut, as: settings.settings.listShortcut, for: .list)
+    }
+
+    private func register(_ global: GlobalShortcut, as shortcut: KeyShortcut?, for action: SettingsModel.GlobalAction) {
+        let error = global.register(settings.recordingShortcut == nil ? shortcut : nil)
+        if error == noErr {
+            settings.failedShortcuts.remove(action)
+        } else {
+            settings.failedShortcuts.insert(action)
+            shortcutLog.error("Shortcut not registered: \(error)")
+        }
+    }
+
+    private func toggleShortcuts() {
+        statusItem?.close()
+        settingsWindow.toggleShortcuts()
     }
 
     @objc private func openSettings() {
