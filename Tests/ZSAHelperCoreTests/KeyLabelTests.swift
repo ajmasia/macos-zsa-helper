@@ -111,6 +111,8 @@ struct KeyLabelTests {
             #expect(only(.init(tap: .init(code: code))).isCapsLock)
         }
         #expect(only(.init(tap: .init(code: "KC_CAPS"), customLabel: "Lock")).isCapsLock)
+        // Drawn as Caps too when it is all the key does.
+        #expect(only(.init(hold: .init(code: "KC_CAPS"))).isCapsLock)
         #expect(!only(.init(tap: .init(code: "CW_TOGG"))).isCapsLock)
         #expect(!only(.init(tap: .init(code: "KC_A"), hold: .init(code: "KC_CAPS"))).isCapsLock)
     }
