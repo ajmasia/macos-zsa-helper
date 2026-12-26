@@ -166,6 +166,7 @@ struct AppearanceSettings: View {
             Section {
                 PercentRow(title: "Opacity", value: $model.settings.opacity, range: Settings.opacities)
                 PercentRow(title: "Size", value: $model.settings.scale, range: Settings.scales)
+                Toggle("Show keys only", isOn: $model.settings.showsKeysOnly)
                 Toggle("Light up pressed keys", isOn: $model.settings.lightsUpPressedKeys)
             } header: {
                 Text("Overlay")

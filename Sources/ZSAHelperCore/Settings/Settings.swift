@@ -27,6 +27,8 @@ public struct Settings: Equatable, Sendable {
     public var screen: OverlayScreen?
     /// The overlay takes clicks while this is on.
     public var movesByDragging = false
+    /// Without the panel behind them.
+    public var showsKeysOnly = false
     public var lightsUpPressedKeys = true
     /// Hide the overlay when a key of the keyboard takes a screenshot.
     public var hidesForScreenshots = true
@@ -129,7 +131,7 @@ extension Settings {
     private enum Field: String, CodingKey {
         case showsAutomatically, showDelay, hideDelay, pinShortcut, opacity, scale, menuBarStyle
         case lightsUpPressedKeys, bringsBackBaseLayer, hidesForScreenshots
-        case position, screen, movesByDragging
+        case position, screen, movesByDragging, showsKeysOnly
         case quietLayers, baseLayers, peekKeys, peekTime
     }
 }
@@ -154,6 +156,7 @@ extension Settings: Codable {
         read(.position) { position = $0 }
         read(.screen) { screen = $0 }
         read(.movesByDragging) { movesByDragging = $0 }
+        read(.showsKeysOnly) { showsKeysOnly = $0 }
         read(.quietLayers) { quietLayers = $0 }
         read(.baseLayers) { baseLayers = $0 }
         read(.peekKeys) { peekKeys = $0 }
@@ -182,6 +185,7 @@ extension Settings: Codable {
         try fields.encode(position, forKey: .position)
         try fields.encodeIfPresent(screen, forKey: .screen)
         try fields.encode(movesByDragging, forKey: .movesByDragging)
+        try fields.encode(showsKeysOnly, forKey: .showsKeysOnly)
         try fields.encode(quietLayers, forKey: .quietLayers)
         try fields.encode(baseLayers, forKey: .baseLayers)
         try fields.encode(peekKeys, forKey: .peekKeys)

@@ -64,6 +64,10 @@ final class OverlayPanel {
         screen = settings.screen
         panel.ignoresMouseEvents = !settings.movesByDragging
         if !settings.movesByDragging { grip = nil }
+        if view.showsKeysOnly != settings.showsKeysOnly {
+            view.showsKeysOnly = settings.showsKeysOnly
+            updateShadow()
+        }
         if isShown { place() }
     }
 

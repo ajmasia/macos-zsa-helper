@@ -29,6 +29,7 @@ struct SettingsTests {
         #expect(settings.position == .preset(.bottomCenter))
         #expect(settings.screen == nil)
         #expect(!settings.movesByDragging)
+        #expect(!settings.showsKeysOnly)
         #expect(!settings.isQuiet(1, in: layout))
         #expect(settings.baseLayer(in: layout) == nil)
     }
@@ -51,6 +52,7 @@ struct SettingsTests {
         settings.position = .dragged(.init(x: 0.25, y: 0.75))
         settings.screen = OverlayScreen(id: "B", name: "Desk")
         settings.movesByDragging = true
+        settings.showsKeysOnly = true
         settings.setQuiet(true, layer: 7, in: layout)
         settings.setBaseLayer(1, in: layout)
         settings.setPeekKey(38, in: layout)

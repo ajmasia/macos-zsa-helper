@@ -39,4 +39,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   switched off.
 - The overlay can be placed at six positions and on a chosen screen, or dragged anywhere, also to another screen.
   Its place is remembered, and *Reset* undoes it. While the chosen screen is not connected, it shows on the main one.
+- *Show keys only* hides the panel behind the keys and keeps the name of the layer between the halves.
 - An icon of its own for the menu bar and the app: half a split keyboard.
