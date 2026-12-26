@@ -22,7 +22,7 @@ struct SettingsTests {
         #expect(settings.showDelay == 150)
         #expect(settings.hideDelay == 300)
         #expect(settings.pinShortcut?.title == "⌃⌥⌘K")
-        #expect(settings.listShortcut?.title == "⌃⌥⌘/")
+        #expect(settings.listShortcut?.title == "⌥/")
         #expect(settings.menuBarStyle == .icon)
         #expect(settings.lightsUpPressedKeys)
         #expect(settings.bringsBackBaseLayer)

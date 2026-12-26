@@ -121,8 +121,8 @@ public struct KeyShortcut: Equatable, Codable, Sendable {
 
     /// Control + Option + Command + K.
     public static let pin = KeyShortcut(keyCode: 40, key: "K", modifiers: [.control, .option, .command])!
-    /// Control + Option + Command + /.
-    public static let list = KeyShortcut(keyCode: 44, key: "/", modifiers: [.control, .option, .command])!
+    /// Option + /.
+    public static let list = KeyShortcut(keyCode: 44, key: "/", modifiers: .option)!
 
     /// As macOS shows it in menus, e.g. `⌃⌥⌘K`.
     public var title: String { modifiers.symbols + key }

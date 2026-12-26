@@ -153,7 +153,7 @@ rm -r ~/Library/Application\ Support/dev.ajmasia.zsa-helper
 - **`⌃⌥⌘K`:** pins or unpins the overlay.
 - **Menu bar:** a click on the icon opens a panel with the state of the keyboard, pinning, opacity and
   size. *Preferences…* (`⌘,`) has the rest.
-- **`⌃⌥⌘/`:** opens the list of shortcuts, ready to search by name or by keys (`half`, `cmd 1`). It has the ones of
+- **`⌥/`:** opens the list of shortcuts, ready to search by name or by keys (`half`, `cmd 1`). It has the ones of
   your active Karabiner-Elements profile and the most useful ones of macOS. Press it again, or Escape, to close it.
 - **Open the app again** from Applications or Spotlight: it shows the preferences, also when the icon is hidden
   behind the notch.
@@ -163,7 +163,7 @@ rm -r ~/Library/Application\ Support/dev.ajmasia.zsa-helper
 | **General** | |
 | Open at login | Off |
 | Pin shortcut | `⌃⌥⌘K` |
-| Shortcut of the list of shortcuts | `⌃⌥⌘/` |
+| Shortcut of the list of shortcuts | `⌥/` |
 | Show it while a layer is active | On |
 | Show after / hide after | 150 ms / 300 ms |
 | Hide when taking a screenshot | On, for keys with `⌘⇧3`, `⌘⇧4` or `⌘⇧5` in Oryx |
