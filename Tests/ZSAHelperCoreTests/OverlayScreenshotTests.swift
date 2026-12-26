@@ -282,6 +282,27 @@ extension OverlayScreenshotTests {
         #expect(test.model.isVisible)
     }
 
+    /// The thumb may let go of the layer before the finger lets go of the key.
+    @Test func lettingGoOfTheLayerFirstStillHides() throws {
+        let test = try Self(captureKey: Layout.Key(tap: .screenshot, hold: .init(code: "KC_LSFT")))
+        test.rest()
+        test.holdLayer()
+        test.press(captureKey)
+        test.letGo()
+        #expect(test.model.isVisible)
+        test.release(captureKey)
+        #expect(!test.model.isVisible)
+    }
+
+    /// Holding it is not another action.
+    @Test func aKeyWithADoubleTapHidesOnPressing() throws {
+        let test = try Self(captureKey: Layout.Key(tap: .screenshot, doubleTap: .init(code: "KC_A")))
+        test.rest()
+        test.holdLayer()
+        test.press(captureKey)
+        #expect(!test.model.isVisible)
+    }
+
     @Test func hidesWhenHoldingAKeyThatTakesItWhenHeld() throws {
         let test = try Self(captureKey: Layout.Key(tap: .init(code: "KC_A"), hold: .screenshot))
         test.rest()

@@ -12,8 +12,8 @@ extension Layout {
     func screenshot(with key: Int, onLayer layer: Int, base: Int) -> ScreenshotKey? {
         guard let key = effectiveKey(key, onLayer: layer, base: base)?.key else { return nil }
         if key.tap?.takesScreenshot == true {
-            let isPlain = key.hold == nil && key.doubleTap == nil && key.tapHold == nil
-            return isPlain || key.hold?.takesScreenshot == true ? .press : .tap
+            let isTapOnly = key.hold == nil && key.tapHold == nil
+            return isTapOnly || key.hold?.takesScreenshot == true ? .press : .tap
         }
         return key.hold?.takesScreenshot == true ? .hold : nil
     }

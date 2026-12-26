@@ -166,7 +166,8 @@ public final class OverlayModel {
             self.peekedLayer = nil
             visibility.stopPeeking()
         }
-        if let undecidedKey, undecidedKey.layer != activeLayer { self.undecidedKey = nil }
+        // Back on the base layer, the one before was let go first, and the key goes on.
+        if let undecidedKey, !isOnBaseLayer, undecidedKey.layer != activeLayer { self.undecidedKey = nil }
         if let capturedLayer, capturedLayer != activeLayer {
             self.capturedLayer = nil
             visibility.layerChanged()
@@ -185,6 +186,10 @@ public final class OverlayModel {
 
     private var activeLayer: Int? {
         if case .layer(let layer) = currentContent { layer.index } else { nil }
+    }
+
+    private var isOnBaseLayer: Bool {
+        if case .layer(let layer) = currentContent { layer.index == layer.base } else { false }
     }
 
     /// Whether the keyboard is on a layer that is not the one it rests on.
