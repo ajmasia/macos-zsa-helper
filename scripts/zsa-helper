@@ -41,8 +41,8 @@ fi
 case "${1:-}" in
 "")
     [ -d "$built" ] || fail "there is no app in $built"
-    [ -w "$folder" ] || fail "you cannot write in $folder. Copy the app there by hand from $built"
     if ! diff -rq "$built" "$app" >/dev/null 2>&1; then
+        [ -w "$folder" ] || fail "you cannot write in $folder. Copy the app there by hand from $built"
         # Complete before the one that was there goes.
         new="$folder/.ZSA Helper.$$.app"
         trap 'rm -rf "$new"' EXIT
