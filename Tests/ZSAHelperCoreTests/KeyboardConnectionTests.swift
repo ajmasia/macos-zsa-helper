@@ -63,6 +63,17 @@ struct KeyboardConnectionTests {
         #expect(events == [KeyEvent(key: key, isDown: true), KeyEvent(key: key, isDown: false)])
     }
 
+    /// Otherwise what was known about the first one, such as its pressed keys, would pass to the second.
+    @Test func tellsThatOneKeyboardLeftWhenAnotherTakesOver() {
+        var links: [KeyboardStatus.Link] = []
+        connection.start()
+        transport.attach(.voyager)
+        transport.attach(.secondVoyager)
+        connection.onChange = { links.append($0.link) }
+        transport.detach(.voyager)
+        #expect(links == [.searching, .connected(name: "Voyager")])
+    }
+
     @Test func forgetsTheKeyboardWhenUnpluggedAndReconnects() {
         connection.start()
         transport.attach(.voyager)
