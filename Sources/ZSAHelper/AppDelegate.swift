@@ -60,8 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MainActor.assumeIsolated { self?.layout.networkReturned() }
         }
         overlayPanel.onDrop = { [settings] place, screen in
-            let isSameScreen = screen == NSScreen.forOverlay(settings.settings.screen)
-            settings.settings.overlayDropped(at: place, on: isSameScreen ? nil : screen.overlayScreen)
+            settings.settings.overlayDropped(at: place, on: screen?.overlayScreen)
         }
         applySettings()
         update()

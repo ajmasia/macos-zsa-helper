@@ -7,8 +7,8 @@ import ZSAHelperCore
 final class OverlayPanel {
     private static let fade: TimeInterval = 0.12
 
-    /// Called when it has been dragged to another place.
-    var onDrop: ((OverlayPosition.Place, NSScreen) -> Void)?
+    /// Called when it has been dragged to another place, with the screen only if it is another one.
+    var onDrop: ((OverlayPosition.Place, NSScreen?) -> Void)?
 
     private let view = OverlayView(frame: NSRect(origin: .zero, size: OverlayView.size))
     private let panel: NSPanel
@@ -21,6 +21,8 @@ final class OverlayPanel {
     private var screen: OverlayScreen?
     /// From the corner of the overlay to the pointer, while it is being dragged.
     private var grip: CGVector?
+    /// Not the one it would show on now: the focus may have moved since.
+    private var screenBeforeDragging: NSScreen?
     /// A click alone does not change its place.
     private var hasMoved = false
 
@@ -103,6 +105,7 @@ final class OverlayPanel {
             // While fading out it is no longer there to be moved.
             guard isShown else { return }
             hasMoved = false
+            screenBeforeDragging = .under(panel.frame)
             grip = CGVector(dx: pointer.x - panel.frame.minX, dy: pointer.y - panel.frame.minY)
         case .dragged:
             guard let grip else { return }
@@ -118,7 +121,8 @@ final class OverlayPanel {
         guard grip != nil else { return }
         grip = nil
         if hasMoved, let screen = NSScreen.under(panel.frame) {
-            onDrop?(OverlayPosition.Place(of: panel.frame, in: screen.visibleFrame), screen)
+            let place = OverlayPosition.Place(of: panel.frame, in: screen.visibleFrame)
+            onDrop?(place, screen == screenBeforeDragging ? nil : screen)
         }
         // It may be partly off the screen, also when its place is the one it had.
         place()
