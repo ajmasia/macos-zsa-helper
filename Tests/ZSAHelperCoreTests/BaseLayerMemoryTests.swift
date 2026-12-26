@@ -10,7 +10,7 @@ final class BaseLayerMemoryTests {
     private let defaults = MemoryDefaults()
     private var memory: BaseLayerMemory
     /// The fixture has layers 0 to 6 and the last one is the auto-mouse layer.
-    private let layout: Layout
+    private var layout: Layout
     private var isLayoutLoaded = true
     private var status = KeyboardStatus()
     private var asked: [Int] = []
@@ -55,6 +55,14 @@ final class BaseLayerMemoryTests {
         status.firmware = .oryx(layoutID: id ?? layout.id.layout, revisionID: "any")
         update()
         report(layer)
+    }
+
+    private func flash(titles: [String], autoMouse: Int? = nil) {
+        layout = Layout(
+            id: layout.id, title: layout.title,
+            layers: titles.enumerated().map { .init(index: $0, title: $1, color: nil, keys: []) },
+            navigators: [.init(side: .right, kind: .trackpad, autoMouseLayer: autoMouse)]
+        )
     }
 
     private func unplug() {
@@ -208,12 +216,31 @@ final class BaseLayerMemoryTests {
         #expect(asked == [4])
     }
 
-    @Test func ignoresALayerThatIsGone() {
-        defaults.set([layout.id.layout: 30], forKey: "restingLayers")
+    /// Flashing a new revision may move, rename or take layers away.
+    @Test func followsALayerThatMoves() {
+        connect()
+        rest(on: 4)
+        unplug()
+        flash(titles: ["Base", "Num", "Nav"])
+        connect()
+        #expect(asked == [1])
+    }
+
+    @Test(arguments: [["Base", "Nav"], ["Base", "Nav", "SymL", "SymR", "Numbers"], ["Base", "Num", "Num"]])
+    func leavesTheKeyboardAloneWithoutThatLayer(titles: [String]) {
+        connect()
+        rest(on: 4)
+        unplug()
+        flash(titles: titles)
         connect()
         #expect(asked.isEmpty)
+    }
+
+    @Test func neverTurnsOnALayerThatIsNowOfTheNavigator() {
+        connect()
+        rest(on: 4)
         unplug()
-        defaults.set([layout.id.layout: 6], forKey: "restingLayers")
+        flash(titles: ["Base", "Num"], autoMouse: 1)
         connect()
         #expect(asked.isEmpty)
     }

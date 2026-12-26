@@ -45,7 +45,7 @@ public final class BaseLayerMemory {
         if wasUsed || (active != first && active == resting) { hasReturned = true }
         if !hasReturned, active == first {
             hasReturned = true
-            if isOn, let layer = remembered[id], layer != first, canRest(on: layer, in: layout) {
+            if isOn, let layer = remembered[id]?.index(in: layout), layer != first, canRest(on: layer, in: layout) {
                 asked = layer
                 // It may fail at once and call this again: nothing here is up to date after it.
                 onReturn?(layer)
@@ -53,16 +53,36 @@ public final class BaseLayerMemory {
             }
         }
         // Until the keyboard answers it rests on its first layer, which is not what the user chose.
-        guard asked == nil, let resting, resting == active, remembered[id] != resting else { return }
-        remembered[id] = resting
+        guard asked == nil, let resting, resting == active, let title = layout.layer(resting)?.title else { return }
+        let seen = RememberedLayer(index: resting, title: title)
+        if remembered[id] != seen { remembered[id] = seen }
     }
 
     private func canRest(on layer: Int, in layout: Layout) -> Bool {
         layout.layer(layer) != nil && !layout.autoMouseLayers.contains(layer)
     }
 
-    private var remembered: [String: Int] {
-        get { defaults.dictionary(forKey: Self.key) as? [String: Int] ?? [:] }
-        set { defaults.set(newValue, forKey: Self.key) }
+    private var remembered: [String: RememberedLayer] {
+        get {
+            guard let data = defaults.data(forKey: Self.key) else { return [:] }
+            return (try? JSONDecoder().decode([String: RememberedLayer].self, from: data)) ?? [:]
+        }
+        set {
+            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            defaults.set(data, forKey: Self.key)
+        }
+    }
+}
+
+/// With its name, because another revision of the layout may have it in another place.
+private struct RememberedLayer: Codable, Equatable {
+    let index: Int
+    let title: String
+
+    /// Nil if there is no telling which one it is now: it is better not to turn on a wrong layer.
+    func index(in layout: Layout) -> Int? {
+        if layout.layer(index)?.title == title { return index }
+        let named = layout.layers.filter { $0.title == title }
+        return named.count == 1 ? named[0].index : nil
     }
 }
