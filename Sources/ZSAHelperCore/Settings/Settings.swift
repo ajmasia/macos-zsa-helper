@@ -23,6 +23,8 @@ public struct Settings: Equatable, Sendable {
     public var opacity = 0.92 { didSet { opacity = opacity.clamped(to: Self.opacities) } }
     public var scale = 1.0 { didSet { scale = scale.clamped(to: Self.scales) } }
     public var lightsUpPressedKeys = true
+    /// Hide the overlay when a key of the keyboard takes a screenshot.
+    public var hidesForScreenshots = true
     /// Turn on again the layer the keyboard rested on when it returns.
     public var bringsBackBaseLayer = true
     public var menuBarStyle = MenuBarStyle.icon
@@ -107,7 +109,7 @@ extension Layout.Modifiers: Codable {}
 extension Settings {
     private enum Field: String, CodingKey {
         case showsAutomatically, showDelay, hideDelay, pinShortcut, opacity, scale, menuBarStyle
-        case lightsUpPressedKeys, bringsBackBaseLayer
+        case lightsUpPressedKeys, bringsBackBaseLayer, hidesForScreenshots
         case quietLayers, baseLayers, peekKeys, peekTime
     }
 }
@@ -128,6 +130,7 @@ extension Settings: Codable {
         read(.menuBarStyle) { menuBarStyle = $0 }
         read(.lightsUpPressedKeys) { lightsUpPressedKeys = $0 }
         read(.bringsBackBaseLayer) { bringsBackBaseLayer = $0 }
+        read(.hidesForScreenshots) { hidesForScreenshots = $0 }
         read(.quietLayers) { quietLayers = $0 }
         read(.baseLayers) { baseLayers = $0 }
         read(.peekKeys) { peekKeys = $0 }
@@ -152,6 +155,7 @@ extension Settings: Codable {
         try fields.encode(menuBarStyle, forKey: .menuBarStyle)
         try fields.encode(lightsUpPressedKeys, forKey: .lightsUpPressedKeys)
         try fields.encode(bringsBackBaseLayer, forKey: .bringsBackBaseLayer)
+        try fields.encode(hidesForScreenshots, forKey: .hidesForScreenshots)
         try fields.encode(quietLayers, forKey: .quietLayers)
         try fields.encode(baseLayers, forKey: .baseLayers)
         try fields.encode(peekKeys, forKey: .peekKeys)

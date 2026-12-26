@@ -39,6 +39,14 @@ extension Layout {
         effectiveKey(key, onLayer: layer, base: base)?.key.tap?.code.contains("BTN") == true
     }
 
+    /// Whether a key presses the shortcut of macOS for a screenshot: Command + Shift + 3, 4 or 5, also with
+    /// Control to copy it.
+    func takesScreenshot(_ key: Int, onLayer layer: Int, base: Int) -> Bool {
+        guard let action = effectiveKey(key, onLayer: layer, base: base)?.key.tap else { return false }
+        return ["KC_3", "KC_4", "KC_5"].contains(action.code)
+            && action.modifiers.subtracting(.control) == [.command, .shift]
+    }
+
     /// Transparent keys, and keys without any action, which Oryx compiles as transparent, do what the
     /// base layer does, and then the first one. The keyboard only reports the highest layer, so other
     /// layers in between are unknown.

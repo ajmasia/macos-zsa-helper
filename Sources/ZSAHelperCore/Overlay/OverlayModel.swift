@@ -17,12 +17,17 @@ public final class OverlayModel {
     /// Asked for on each key press: what is typed in a password field does not light up.
     public var isTypingPassword: @MainActor () -> Bool = { false }
 
+    /// Whether macOS is taking a screenshot. Only asked for after pressing a key that takes one.
+    public var isTakingScreenshot: @MainActor () -> Bool = { false }
+
     /// It does not change while the overlay hides, so the base layer never flashes before it goes.
     public private(set) var content = Content.message("")
     /// The keys to light up, as indexes of `VoyagerGeometry.keys`. Only while the overlay is visible.
     public private(set) var pressedKeys: Set<Int> = []
     public private(set) var isVisible = false
     public private(set) var isPinned = false
+    /// Hidden for a screenshot: fading out would still be in it.
+    public var hidesAtOnce: Bool { visibility.isTakingScreenshot }
 
     /// Where the look of the overlay is being changed. It shows until there is none left.
     private var previews: Set<Preview> = [] {
@@ -46,6 +51,8 @@ public final class OverlayModel {
     private let visibility: OverlayVisibility
     private let baseLayer: BaseLayerTracker
     private var peekedLayer: Int?
+    /// The active layer when a screenshot was taken, until it changes.
+    private var capturedLayer: Int?
     private var status = KeyboardStatus()
     private var layoutState = CurrentLayout.State.none
 
@@ -73,6 +80,7 @@ public final class OverlayModel {
         if event.isDown {
             baseLayer.keyDown(event.key, endsOneShot: endsOneShot(event.key))
             peek(with: event.key)
+            hideForScreenshot(with: event.key)
         } else {
             baseLayer.keyUp(event.key)
         }
@@ -86,6 +94,15 @@ public final class OverlayModel {
         else { return }
         peekedLayer = layer.index
         visibility.peek(for: .seconds(settings.peekTime))
+    }
+
+    private func hideForScreenshot(with key: MatrixPosition) {
+        guard settings.hidesForScreenshots, case .layer(let layer) = currentContent,
+              let index = VoyagerGeometry.index(of: key),
+              layer.layout.takesScreenshot(index, onLayer: layer.index, base: layer.base)
+        else { return }
+        capturedLayer = layer.index
+        visibility.hideForScreenshot { [weak self] in self?.isTakingScreenshot() ?? false }
     }
 
     private func endsOneShot(_ key: MatrixPosition) -> Bool {
@@ -113,6 +130,10 @@ public final class OverlayModel {
             self.peekedLayer = nil
             visibility.stopPeeking()
         }
+        if let capturedLayer, capturedLayer != activeLayer {
+            self.capturedLayer = nil
+            visibility.layerChanged()
+        }
         if case .layer(let current) = currentContent, showsOnItsOwn(current) {
             if baseLayer.isSettling {
                 visibility.layerIsSettling()
@@ -123,6 +144,10 @@ public final class OverlayModel {
             visibility.layerIsActive(false)
         }
         refresh()
+    }
+
+    private var activeLayer: Int? {
+        if case .layer(let layer) = currentContent { layer.index } else { nil }
     }
 
     /// Whether the keyboard is on a layer that is not the one it rests on.
