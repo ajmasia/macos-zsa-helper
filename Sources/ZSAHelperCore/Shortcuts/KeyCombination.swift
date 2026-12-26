@@ -1,0 +1,74 @@
+/// Keys pressed together, as they are shown: `⌃⌥←`.
+public struct KeyCombination: Hashable, Sendable {
+    public struct Modifiers: OptionSet, Hashable, Sendable {
+        public let rawValue: Int
+        public init(rawValue: Int) { self.rawValue = rawValue }
+
+        public static let function = Modifiers(rawValue: 1 << 0)
+        public static let control = Modifiers(rawValue: 1 << 1)
+        public static let option = Modifiers(rawValue: 1 << 2)
+        public static let shift = Modifiers(rawValue: 1 << 3)
+        public static let command = Modifiers(rawValue: 1 << 4)
+        /// Only for shortcuts that tell one side from the other.
+        public static let rightControl = Modifiers(rawValue: 1 << 5)
+        public static let rightOption = Modifiers(rawValue: 1 << 6)
+        public static let rightShift = Modifiers(rawValue: 1 << 7)
+        public static let rightCommand = Modifiers(rawValue: 1 << 8)
+
+        private struct Kind {
+            let either: Modifiers
+            let right: Modifiers
+            let symbol: String
+            let words: [String]
+        }
+
+        /// In the order of macOS menus.
+        private static let all = [
+            Kind(either: .function, right: [], symbol: "fn", words: ["fn", "function", "globe"]),
+            Kind(either: .control, right: .rightControl, symbol: "⌃", words: ["control", "ctrl"]),
+            Kind(either: .option, right: .rightOption, symbol: "⌥", words: ["option", "alt"]),
+            Kind(either: .shift, right: .rightShift, symbol: "⇧", words: ["shift"]),
+            Kind(either: .command, right: .rightCommand, symbol: "⌘", words: ["command", "cmd"]),
+        ]
+
+        /// macOS shortcuts work with both sides.
+        var anySide: Modifiers {
+            Self.all.reduce(into: []) { result, one in
+                if !isDisjoint(with: [one.either, one.right]) { result.insert(one.either) }
+            }
+        }
+
+        var symbols: [String] {
+            Self.all.flatMap { one in
+                (contains(one.either) ? [one.symbol] : [])
+                    + (!one.right.isEmpty && contains(one.right) ? ["right \(one.symbol)"] : [])
+            }
+        }
+
+        var words: [String] {
+            Self.all.filter { anySide.contains($0.either) }.flatMap(\.words)
+        }
+    }
+
+    public var modifiers: Modifiers
+    /// As it is shown: `K`, `←`, `F5`, `Space`.
+    public var key: String
+
+    public init(_ modifiers: Modifiers, _ key: String) {
+        self.modifiers = modifiers
+        self.key = key
+    }
+
+    public var title: String {
+        let parts = modifiers.symbols + [key]
+        // Together only when each part is a single symbol, or they could not be told apart.
+        return parts.joined(separator: parts.dropLast().allSatisfy { $0.count == 1 } ? "" : " ")
+    }
+
+    var anySide: KeyCombination { KeyCombination(modifiers.anySide, key) }
+
+    /// Everything it can be searched by.
+    var words: [String] {
+        modifiers.words + [key.lowercased()] + (KeyNames.words[key] ?? [])
+    }
+}
