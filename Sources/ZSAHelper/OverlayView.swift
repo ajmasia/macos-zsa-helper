@@ -5,9 +5,28 @@ import ZSAHelperCore
 final class OverlayView: NSView {
     var content = OverlayModel.Content.message("") {
         didSet {
-            if content != oldValue { needsDisplay = true }
+            guard content != oldValue else { return }
+            labels = if case .layer(let layer) = content { layer.labels } else { [] }
+            needsDisplay = true
         }
     }
+
+    /// Indexes of `VoyagerGeometry.keys`.
+    var pressedKeys: Set<Int> = [] {
+        didSet {
+            if pressedKeys != oldValue { needsDisplay = true }
+        }
+    }
+
+    var isCapsLockOn = false {
+        didSet {
+            if isCapsLockOn != oldValue { needsDisplay = true }
+        }
+    }
+
+    var hasCapsLockKey: Bool { labels.contains(where: \.isCapsLock) }
+
+    private var labels: [KeyLabel] = []
 
     /// 1 is the original size.
     var scale: CGFloat = 1 {
@@ -47,14 +66,42 @@ final class OverlayView: NSView {
         case .layer(let layer):
             drawPanel(in: bounds)
             drawTitle(of: layer)
-            for (key, label) in zip(VoyagerGeometry.keys, layer.labels) {
-                draw(label, in: NSRect(
-                    x: Self.padding.left + key.x * Self.unit,
-                    y: Self.padding.top + Self.titleHeight + key.y * Self.unit,
-                    width: Self.keySize, height: Self.keySize
-                ))
+            for (index, label) in labels.enumerated() {
+                let key = VoyagerGeometry.keys[index]
+                draw(label, isPressed: pressedKeys.contains(index), in: Self.frame(x: key.x, y: key.y))
+            }
+            for navigator in layer.navigators {
+                let place = VoyagerGeometry.navigatorOrigin(navigator.side)
+                drawNavigator(isActive: layer.isActive(navigator), in: Self.frame(x: place.x, y: place.y))
             }
         }
+    }
+
+    /// Of a key, or something as big, at a place in key units.
+    private static func frame(x: Double, y: Double) -> NSRect {
+        NSRect(x: padding.left + x * unit, y: padding.top + titleHeight + y * unit, width: keySize, height: keySize)
+    }
+
+    private func drawNavigator(isActive: Bool, in area: NSRect) {
+        let circle = NSBezierPath(ovalIn: area.insetBy(dx: 1, dy: 1))
+        circle.lineWidth = 2
+        NSColor(hex: isActive ? 0x3584e4 : 0x34353c).setFill()
+        circle.fill()
+        NSColor(hex: isActive ? 0x62a0ea : 0x4a4b53).setStroke()
+        circle.stroke()
+    }
+
+    /// In the corner of the Caps Lock key while it is on.
+    private func drawLight(in key: NSRect) {
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        let color = NSColor(hex: 0x57e389)
+        let glow = NSShadow()
+        glow.shadowColor = color.withAlphaComponent(0.6)
+        glow.shadowBlurRadius = 4
+        glow.set()
+        color.setFill()
+        NSBezierPath(ovalIn: NSRect(x: key.maxX - 11, y: key.minY + 5, width: 6, height: 6)).fill()
     }
 
     private func drawPanel(in area: NSRect) {
@@ -77,8 +124,8 @@ final class OverlayView: NSView {
         ]).draw(at: NSPoint(x: left, y: Self.padding.top))
     }
 
-    private func draw(_ label: KeyLabel, in key: NSRect) {
-        let style = KeyStyle(label)
+    private func draw(_ label: KeyLabel, isPressed: Bool, in key: NSRect) {
+        let style = KeyStyle(label, isPressed: isPressed)
         style.background.setFill()
         NSBezierPath(roundedRect: key, xRadius: 8, yRadius: 8).fill()
 
@@ -101,6 +148,7 @@ final class OverlayView: NSView {
         default: 10
         }
         draw(label.main, font: .systemFont(ofSize: size, weight: .semibold), color: style.main, centredIn: main)
+        if label.isCapsLock, isCapsLockOn { drawLight(in: key) }
     }
 
     private func draw(_ text: String, font: NSFont, color: NSColor, centredIn area: NSRect, wraps: Bool = true) {
@@ -125,7 +173,13 @@ private struct KeyStyle {
     var main = NSColor(hex: 0xf4f4f6)
     var sub = NSColor(white: 1, alpha: 0.5)
 
-    init(_ label: KeyLabel) {
+    init(_ label: KeyLabel, isPressed: Bool) {
+        if isPressed {
+            background = NSColor(hex: 0x3584e4)
+            main = .white
+            sub = NSColor(white: 1, alpha: 0.8)
+            return
+        }
         switch label.kind {
         case .character: break
         case .action: main = NSColor(hex: 0xd7d7de)

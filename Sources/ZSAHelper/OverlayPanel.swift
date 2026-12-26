@@ -9,6 +9,7 @@ final class OverlayPanel {
 
     private let view = OverlayView(frame: NSRect(origin: .zero, size: OverlayView.size))
     private let panel: NSPanel
+    private let capsLock = CapsLock()
     private var isShown = false
     private var opacity: CGFloat = 1
     /// The chosen one; on a small screen the overlay may be smaller.
@@ -30,6 +31,7 @@ final class OverlayPanel {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.alphaValue = 0
         panel.setAccessibilityElement(false)
+        capsLock.onChange = { [view] in view.isCapsLockOn = $0 }
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(screenChanged), name: NSWorkspace.didActivateApplicationNotification, object: nil
         )
@@ -51,13 +53,15 @@ final class OverlayPanel {
         if isShown { place() }
     }
 
-    func show(_ content: OverlayModel.Content, isVisible: Bool) {
+    func show(_ content: OverlayModel.Content, pressedKeys: Set<Int>, isVisible: Bool) {
+        view.pressedKeys = pressedKeys
         if content != view.content {
             view.content = content
             // Its shape changes between a layer and a message, and the shadow follows it.
             view.displayIfNeeded()
             panel.invalidateShadow()
         }
+        capsLock.isFollowed = isVisible && view.hasCapsLockKey
         if isVisible { place() }
         guard isVisible != isShown else { return }
         isShown = isVisible

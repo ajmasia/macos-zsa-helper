@@ -115,7 +115,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func updateOverlay() {
-        overlayPanel.show(overlay.content, isVisible: overlay.isVisible)
+        overlayPanel.show(overlay.content, pressedKeys: overlay.pressedKeys, isVisible: overlay.isVisible)
         settings.isPinned = overlay.isPinned
         updateDetails()
     }
