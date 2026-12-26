@@ -61,6 +61,20 @@ struct OryxCommandTests {
         #expect(OryxCommand.moveToLayer(3).report == report(0x04, 0x01, 0x03))
     }
 
+    /// The app must not change anything on the keyboard but the active layer. A new command breaks this
+    /// `switch` on purpose: think twice before adding it.
+    @Test func onlyMoveToALayerBesidesAsking() {
+        func changesTheKeyboard(_ command: OryxCommand) -> Bool {
+            switch command {
+            case .firmwareVersion, .pair, .protocolVersion: false
+            case .moveToLayer: true
+            }
+        }
+        let commands = [OryxCommand.firmwareVersion, .pair, .protocolVersion, .moveToLayer(1)]
+        #expect(commands.map(\.report[0]) == [0x00, 0x01, 0xfe, 0x04])
+        #expect(commands.filter(changesTheKeyboard) == [.moveToLayer(1)])
+    }
+
     @Test func supportTheProtocolsWithTheSameLayerAndKeyEvents() {
         #expect(OryxCommand.supportedProtocolVersions == [4, 5, 6])
     }
