@@ -47,7 +47,10 @@ struct LayoutTests {
     }
 
     @Test func readsTheOryxResponseAsTheSameLayout() throws {
-        #expect(try Layout(json: Fixture.oryx.data) == Layout(json: Fixture.keymapp.data))
+        var oryx = try Layout(json: Fixture.oryx.data)
+        // Keymapp's copy does not have them.
+        oryx.combos = nil
+        #expect(try oryx == Layout(json: Fixture.keymapp.data))
     }
 
     @Test func normalisesActionsModifiersAndLabels() throws {

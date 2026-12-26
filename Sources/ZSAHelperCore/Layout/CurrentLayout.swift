@@ -107,7 +107,18 @@ public final class CurrentLayout {
             isLoading = false
             onChange?()
             if triesAgain { networkReturned() }
+            await addCombos(to: id)
         }
+    }
+
+    /// Versions before 0.2.0 saved the layout without its combos. The copy is good for everything else, so it is
+    /// already on screen, and nobody is told if this fails: it is tried again the next time.
+    private func addCombos(to id: RevisionID) async {
+        guard case .loaded(let saved) = state, saved.source == .cache, saved.layout.combos == nil, !isLoading,
+              let complete = try? await loader.load(id, refresh: true), complete.source == .oryx, !Task.isCancelled
+        else { return }
+        state = .loaded(complete)
+        onChange?()
     }
 
     private func show(_ result: State, for id: RevisionID) {

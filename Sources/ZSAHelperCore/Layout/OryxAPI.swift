@@ -12,7 +12,12 @@ public enum OryxAPI {
           layout(hashId: $hashId, geometry: $geometry, revisionId: $revisionId) {
             hashId
             title
-            revision { hashId layers { title position color keys } navigators }
+            revision {
+              hashId
+              layers { title position color keys }
+              navigators
+              combos { keyIndices layerIdx trigger }
+            }
           }
         }
         """

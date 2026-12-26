@@ -26,6 +26,8 @@ public struct Layout: Equatable, Sendable {
     public let layers: [Layer]
     /// Navigator modules, left before right.
     public let navigators: [Navigator]
+    /// Nil when the source does not say, as copies saved before the app asked for them.
+    public var combos: [Combo]?
 
     public func layer(_ index: Int) -> Layer? {
         layers.first { $0.index == index }
@@ -48,6 +50,14 @@ public struct Layout: Equatable, Sendable {
         public var customLabel: String?
     }
 
+    /// Keys that do something else when they are pressed at once.
+    public struct Combo: Equatable, Sendable {
+        /// In Oryx order, as in `Layer.keys`.
+        public let keys: [Int]
+        public let layer: Int
+        public let action: Action
+    }
+
     /// One behaviour of a key.
     public struct Action: Equatable, Sendable {
         /// QMK keycode as Oryx names it: `KC_A`, `MO`, `OSM`, `QK_BOOT`…
@@ -56,6 +66,8 @@ public struct Layout: Equatable, Sendable {
         public var layer: Int?
         /// Modifiers wrapped around the keycode.
         public var modifiers: Modifiers = []
+        /// The ones of `modifiers` that are of the right side.
+        public var rightModifiers: Modifiers = []
         /// Modifier of a one-shot modifier (`OSM`), e.g. `MOD_RALT`.
         public var modifier: String?
         /// Colour set by an `RGB` action.

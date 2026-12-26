@@ -37,6 +37,7 @@ extension Layout {
         }
         self.layers = parsed.sorted { $0.index < $1.index }
         navigators = Self.navigators(revision["navigators"])
+        combos = revision.keys.contains("combos") ? Self.combos(revision["combos"]) : nil
     }
 
     private static func layer(_ json: JSON, position: Int) throws(LayoutError) -> Layer {
@@ -68,12 +69,22 @@ extension Layout {
             code: code,
             layer: json["layer"] as? Int,
             modifiers: modifiers(json["modifiers"]),
+            rightModifiers: modifiers(json["modifiers"], of: ["right"]),
             modifier: text(json["modifier"]),
             color: text(json["color"])
         )
     }
 
-    private static func modifiers(_ value: Any?) -> Modifiers {
+    private static func combos(_ value: Any?) -> [Combo] {
+        (value as? [JSON] ?? []).compactMap { json in
+            guard let keys = json["keyIndices"] as? [Int], keys.count > 1, keys.allSatisfy((0..<keyCount).contains),
+                  let layer = json["layerIdx"] as? Int, let action = action((json["trigger"] as? JSON)?["tap"])
+            else { return nil }
+            return Combo(keys: keys, layer: layer, action: action)
+        }
+    }
+
+    private static func modifiers(_ value: Any?, of sides: [String] = ["left", "right"]) -> Modifiers {
         guard let json = value as? JSON else { return [] }
         let names: [(String, Modifiers)] = [
             ("leftCtrl", .control), ("rightCtrl", .control),
@@ -82,7 +93,7 @@ extension Layout {
             ("leftGui", .command), ("rightGui", .command),
         ]
         return names.reduce(into: []) { result, item in
-            if json[item.0] as? Bool == true { result.insert(item.1) }
+            if json[item.0] as? Bool == true, sides.contains(where: item.0.hasPrefix) { result.insert(item.1) }
         }
     }
 
