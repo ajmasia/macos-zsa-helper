@@ -6,7 +6,7 @@ import ZSAHelperCore
 struct ShortcutRecorder: View {
     @Binding var shortcut: KeyShortcut?
     @Binding var isRecording: Bool
-    @State private var monitor: Any?
+    @ViewState private var monitor: Any?
 
     var body: some View {
         HStack {

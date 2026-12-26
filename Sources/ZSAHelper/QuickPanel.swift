@@ -80,7 +80,7 @@ private struct ActionRow: View {
     /// Pressed with Command.
     let key: Character
     let action: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
