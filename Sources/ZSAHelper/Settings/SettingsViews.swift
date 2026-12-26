@@ -31,6 +31,7 @@ struct GeneralSettings: View {
                     DelayRow(title: "Hide after", milliseconds: $model.settings.hideDelay)
                 }
                 .disabled(!model.settings.showsAutomatically)
+                Toggle("Hide when taking a screenshot", isOn: $model.settings.hidesForScreenshots)
             }
             Section {
                 Toggle("Bring back the base layer", isOn: $model.settings.bringsBackBaseLayer)

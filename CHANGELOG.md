@@ -35,4 +35,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is on.
 - The base layer comes back when the keyboard returns after losing power, instead of starting on its first
   layer. This can be switched off, and nothing is saved on the keyboard.
+- The overlay hides at once when a key of the keyboard takes a screenshot, also when it is pinned. This can be
+  switched off.
 - An icon of its own for the menu bar and the app: half a split keyboard.
