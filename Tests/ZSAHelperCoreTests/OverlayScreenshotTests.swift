@@ -18,7 +18,11 @@ struct OverlayScreenshotTests {
     private let captureKey = VoyagerGeometry.keys[51].matrix
 
     init() throws {
-        layout = try .withScreenshot("KC_4", [.command, .shift])
+        try self.init(captureKey: Layout.Key(tap: .screenshot))
+    }
+
+    private init(captureKey: Layout.Key) throws {
+        layout = try .withCaptureKey(captureKey)
         model = OverlayModel(scheduler: scheduler)
         model.isTakingScreenshot = { [screen] in screen.isTakingScreenshot }
     }
@@ -213,37 +217,93 @@ struct OverlayScreenshotTests {
         capture()
         #expect(model.isVisible)
     }
+}
+
+/// Keys that also do something else, and which ones take a screenshot.
+extension OverlayScreenshotTests {
+    @Test func holdingAKeyThatTakesItWhenTappedDoesNotHide() throws {
+        let test = try Self(captureKey: Layout.Key(tap: .screenshot, hold: .init(code: "KC_LSFT")))
+        test.rest()
+        test.holdLayer()
+        test.press(captureKey)
+        test.scheduler.advance(by: .milliseconds(500))
+        test.release(captureKey)
+        #expect(test.model.isVisible)
+        test.capture()
+        #expect(!test.model.isVisible)
+    }
+
+    @Test func usingItAsAModifierDoesNotHide() throws {
+        let test = try Self(captureKey: Layout.Key(tap: .screenshot, hold: .init(code: "KC_LSFT")))
+        test.rest()
+        test.holdLayer()
+        test.press(captureKey)
+        test.press(VoyagerGeometry.keys[7].matrix)
+        test.release(captureKey)
+        #expect(test.model.isVisible)
+    }
+
+    @Test func aLayerTurnedOnByTheKeyDoesNotHide() throws {
+        let test = try Self(captureKey: Layout.Key(tap: .screenshot, hold: .init(code: "MO", layer: 2)))
+        test.rest()
+        test.holdLayer()
+        test.press(captureKey)
+        test.report(2)
+        test.release(captureKey)
+        #expect(test.model.isVisible)
+    }
+
+    @Test func hidesWhenHoldingAKeyThatTakesItWhenHeld() throws {
+        let test = try Self(captureKey: Layout.Key(tap: .init(code: "KC_A"), hold: .screenshot))
+        test.rest()
+        test.holdLayer()
+        test.capture()
+        test.scheduler.advance(by: .seconds(1))
+        #expect(test.model.isVisible)
+        test.press(captureKey)
+        test.scheduler.advance(by: .milliseconds(200))
+        #expect(!test.model.isVisible)
+    }
+
+    // MARK: Which keys
 
     @Test(arguments: [
+        ("KC_DLR", [.command]), ("KC_HASH", [.command, .control]), ("KC_PERC", [.command]),
         ("KC_3", [.command, .shift]), ("KC_4", [.command, .shift, .control]), ("KC_5", [.shift, .command]),
     ] as [(String, Layout.Modifiers)])
     func knowsTheKeysThatTakeAScreenshot(code: String, modifiers: Layout.Modifiers) throws {
-        let layout = try Layout.withScreenshot(code, modifiers)
-        #expect(layout.takesScreenshot(51, onLayer: 1, base: 0))
-        #expect(!layout.takesScreenshot(51, onLayer: 0, base: 0))
+        let layout = try Layout.withCaptureKey(.init(tap: .init(code: code, modifiers: modifiers)))
+        #expect(layout.screenshot(with: 51, onLayer: 1, base: 0) == .press)
+        #expect(layout.screenshot(with: 51, onLayer: 0, base: 0) == nil)
     }
 
     @Test(arguments: [
         ("KC_6", [.command, .shift]), ("KC_4", [.command]), ("KC_4", []), ("KC_4", [.command, .shift, .option]),
-        ("KC_PSCR", []),
+        ("KC_PSCR", []), ("KC_DLR", []),
     ] as [(String, Layout.Modifiers)])
     func otherKeysDoNotTakeAScreenshot(code: String, modifiers: Layout.Modifiers) throws {
-        #expect(try !Layout.withScreenshot(code, modifiers).takesScreenshot(51, onLayer: 1, base: 0))
+        let layout = try Layout.withCaptureKey(.init(tap: .init(code: code, modifiers: modifiers)))
+        #expect(layout.screenshot(with: 51, onLayer: 1, base: 0) == nil)
     }
 }
 
+extension Layout.Action {
+    fileprivate static let screenshot = Self(code: "KC_4", modifiers: [.command, .shift])
+}
+
 extension Layout {
-    fileprivate static func withScreenshot(_ code: String, _ modifiers: Modifiers) throws -> Layout {
+    fileprivate static func withCaptureKey(_ key: Key) throws -> Layout {
         let id = try #require(RevisionID(layout: "aOa9o", revision: "m57ozV"))
         var base = [Key](repeating: Key(tap: Action(code: "KC_A")), count: keyCount)
         base[51] = Key(tap: Action(code: "KC_ENTER"))
         var nav = [Key](repeating: Key(), count: keyCount)
-        nav[51] = Key(tap: Action(code: code, modifiers: modifiers))
+        nav[51] = key
         return Layout(
             id: id, title: "Test",
             layers: [
                 Layer(index: 0, title: "Base", color: nil, keys: base),
                 Layer(index: 1, title: "Nav", color: nil, keys: nav),
+                Layer(index: 2, title: "Other", color: nil, keys: base),
             ],
             navigators: []
         )

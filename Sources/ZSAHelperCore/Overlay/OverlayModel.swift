@@ -53,10 +53,29 @@ public final class OverlayModel {
     private var peekedLayer: Int?
     /// The active layer when a screenshot was taken, until it changes.
     private var capturedLayer: Int?
+
+    /// A key that takes a screenshot either when tapped or when held, still not known which.
+    private struct UndecidedKey {
+        let key: MatrixPosition
+        let layer: Int
+        let takesItWhenTapped: Bool
+        let task: ScheduledTask
+    }
+
+    /// Another key, or the layer it turns on, means that it is being held for something else.
+    private var undecidedKey: UndecidedKey? {
+        didSet { oldValue?.task.cancel() }
+    }
+
+    /// How long the firmware waits to take a key as held, unless changed in Oryx.
+    private static let tappingTerm: Duration = .milliseconds(200)
+
+    private let scheduler: any Scheduler
     private var status = KeyboardStatus()
     private var layoutState = CurrentLayout.State.none
 
     public init(scheduler: any Scheduler = TaskScheduler()) {
+        self.scheduler = scheduler
         visibility = OverlayVisibility(scheduler: scheduler)
         baseLayer = BaseLayerTracker(scheduler: scheduler)
         visibility.onChange = { [weak self] in self?.refresh() }
@@ -80,9 +99,10 @@ public final class OverlayModel {
         if event.isDown {
             baseLayer.keyDown(event.key, endsOneShot: endsOneShot(event.key))
             peek(with: event.key)
-            hideForScreenshot(with: event.key)
+            screenshotKeyDown(event.key)
         } else {
             baseLayer.keyUp(event.key)
+            screenshotKeyUp(event.key)
         }
         refresh()
     }
@@ -96,12 +116,28 @@ public final class OverlayModel {
         visibility.peek(for: .seconds(settings.peekTime))
     }
 
-    private func hideForScreenshot(with key: MatrixPosition) {
+    private func screenshotKeyDown(_ key: MatrixPosition) {
+        undecidedKey = nil
         guard settings.hidesForScreenshots, case .layer(let layer) = currentContent,
               let index = VoyagerGeometry.index(of: key),
-              layer.layout.takesScreenshot(index, onLayer: layer.index, base: layer.base)
+              let use = layer.layout.screenshot(with: index, onLayer: layer.index, base: layer.base)
         else { return }
-        capturedLayer = layer.index
+        if use == .press { return hideForScreenshot() }
+        let task = scheduler.schedule(after: Self.tappingTerm) { [weak self] in
+            self?.undecidedKey = nil
+            if use == .hold { self?.hideForScreenshot() }
+        }
+        undecidedKey = UndecidedKey(key: key, layer: layer.index, takesItWhenTapped: use == .tap, task: task)
+    }
+
+    private func screenshotKeyUp(_ key: MatrixPosition) {
+        guard let undecidedKey, undecidedKey.key == key else { return }
+        self.undecidedKey = nil
+        if undecidedKey.takesItWhenTapped { hideForScreenshot() }
+    }
+
+    private func hideForScreenshot() {
+        capturedLayer = activeLayer
         visibility.hideForScreenshot { [weak self] in self?.isTakingScreenshot() ?? false }
     }
 
@@ -130,6 +166,7 @@ public final class OverlayModel {
             self.peekedLayer = nil
             visibility.stopPeeking()
         }
+        if let undecidedKey, undecidedKey.layer != activeLayer { self.undecidedKey = nil }
         if let capturedLayer, capturedLayer != activeLayer {
             self.capturedLayer = nil
             visibility.layerChanged()
