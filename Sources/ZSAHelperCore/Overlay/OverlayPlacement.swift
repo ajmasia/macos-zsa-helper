@@ -20,11 +20,13 @@ public struct OverlayPlacement: Equatable, Sendable {
         let offset: CGPoint
         switch position {
         case .preset(let preset):
-            let side = min(Self.margin, free.width / 2)
-            let x = switch preset.horizontal {
-            case .left: side
-            case .center: free.width / 2
-            case .right: free.width - side
+            let side: CGFloat = min(Self.margin, free.width / 2)
+            // Written with its type: the compiler of Swift 6.1 crashes without it.
+            let x: CGFloat
+            switch preset.horizontal {
+            case .left: x = side
+            case .center: x = free.width / 2
+            case .right: x = free.width - side
             }
             offset = CGPoint(x: x, y: preset.isTop ? free.height - Self.margin : Self.margin)
         case .dragged(let place):
