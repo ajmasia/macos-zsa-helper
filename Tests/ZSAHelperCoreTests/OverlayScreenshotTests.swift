@@ -230,6 +230,22 @@ struct OverlayScreenshotTests {
         press(captureKey)
         #expect(hidesAtOnce)
     }
+
+    @Test func doesNotFlashALayerLeftJustBeforeTheEnd() {
+        rest()
+        holdLayer()
+        capture()
+        letGo()
+        press(layerKey)
+        report(1)
+        scheduler.advance(by: .milliseconds(1000))
+        letGo()
+        var shown = 0
+        model.onChange = { [model] in if model.isVisible { shown += 1 } }
+        scheduler.advance(by: .seconds(5))
+        #expect(shown == 0)
+        #expect(!model.isVisible)
+    }
 }
 
 /// Keys that also do something else, and which ones take a screenshot.

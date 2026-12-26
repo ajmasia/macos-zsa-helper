@@ -94,6 +94,12 @@ final class OverlayVisibility {
                 waitForScreenshot(checks: left, maximum: maximum - 1, while: isTaking)
             } else {
                 screenshotTask = nil
+                // A layer about to hide is not worth showing again.
+                if hideTask != nil {
+                    hideTask?.cancel()
+                    hideTask = nil
+                    showsLayer = false
+                }
                 isTakingScreenshot = false
                 onChange?()
             }
