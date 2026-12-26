@@ -8,7 +8,7 @@
 [![CI](https://github.com/ajmasia/macos-zsa-helper/actions/workflows/ci.yml/badge.svg)](https://github.com/ajmasia/macos-zsa-helper/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/github/license/ajmasia/macos-zsa-helper)](LICENSE)
 [![macOS 15 or later](https://img.shields.io/badge/macOS-15_or_later-000000?logo=apple&logoColor=white)](#requirements)
-[![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](Package.swift)
+[![Swift 6.1](https://img.shields.io/badge/Swift-6.1-F05138?logo=swift&logoColor=white)](Package.swift)
 [![ZSA Voyager](https://img.shields.io/badge/keyboard-ZSA_Voyager-1a1a1a)](https://www.zsa.io/voyager)
 
 </div>
@@ -88,16 +88,20 @@ It is the macOS counterpart of
 
 ## Requirements
 
+To use it:
+
 - macOS 15 or later.
-- A ZSA Voyager flashed with an [Oryx](https://configure.zsa.io) layout.
-- Network access the first time each layout revision is used.
-- To build it, also with Homebrew: the Command Line Tools with Swift 6 (`xcode-select --install`), or
-  Xcode.
+- A ZSA Voyager connected by USB and flashed with an [Oryx](https://configure.zsa.io) layout. Other
+  keyboards, and firmware not built by Oryx, do not work.
+- [Keymapp](https://www.zsa.io/flash) closed: while it is open it keeps the keyboard for itself. ZSA
+  Helper says so, and goes on when you close it. You do not need to have it installed.
+- Network access the first time each layout revision is used. Afterwards it works offline.
+- No macOS permission: neither Accessibility nor Input Monitoring.
 
-The app is built on your Mac because it is not signed with an Apple developer account.
+To build it, also with Homebrew, as the app is not signed with an Apple developer account and is built on
+your Mac:
 
-**Keymapp:** while it is open it keeps the keyboard for itself. ZSA Helper says so, and goes on when
-you close it.
+- The Command Line Tools with Swift 6.1 or later (`xcode-select --install`), or Xcode 16.3 or later.
 
 ## Install
 
