@@ -23,7 +23,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         add(GeneralSettings(model: model), title: "General", symbol: "gearshape")
         add(LayerSettings(model: model), title: "Layers", symbol: "square.3.layers.3d")
         add(AppearanceSettings(model: model), title: Self.appearance, symbol: "paintpalette")
-        add(ShortcutsSettings(model: shortcuts), title: Self.shortcuts, symbol: "command")
+        add(ShortcutsSettings(model: shortcuts, keyboard: model), title: Self.shortcuts, symbol: "command")
         add(StatusSettings(model: model), title: "Status", symbol: "info.circle")
         shortcuts.onRecording = { model.isRecordingEntry = $0 }
         tabs.onSelect = { [weak self] in self?.tabChanged() }

@@ -78,6 +78,18 @@ public struct KeyCombination: Hashable, Sendable {
         return parts.joined(separator: parts.dropLast().allSatisfy { $0.count == 1 } ? "" : " ")
     }
 
+    /// With the key as it is without Shift: `⌘?` is `⇧⌘/`.
+    var withoutShiftedSymbol: KeyCombination {
+        guard let plain = Self.shifted[key] else { return self }
+        // A right Shift is as good.
+        return KeyCombination(modifiers.contains(.rightShift) ? modifiers : modifiers.union(.shift), plain)
+    }
+
+    private static let shifted = [
+        "~": "`", "!": "1", "@": "2", "#": "3", "$": "4", "%": "5", "^": "6", "&": "7", "*": "8", "(": "9", ")": "0",
+        "_": "-", "+": "=", "{": "[", "}": "]", "|": "\\", ":": ";", "\"": "'", "<": ",", ">": ".", "?": "/",
+    ]
+
     var anySide: KeyCombination { KeyCombination(modifiers.anySide, key) }
 
     /// Whether these are its symbols, in any order, or some of them: `⌘⇧4`, `⌃⌥`, `fn⌃←`.
@@ -97,6 +109,8 @@ public struct KeyCombination: Hashable, Sendable {
     /// Some keys have several, such as `Keypad 1` or `J + K`.
     private var keyWords: [String] {
         // Split as a search is.
-        key.split { $0.isWhitespace || $0 == "+" }.flatMap { [String($0).plain] + (KeyNames.words[String($0)] ?? []) }
+        let parts = key.split { $0.isWhitespace || $0 == "+" }.map(String.init)
+        let whole = parts == [key] ? [] : KeyNames.words[key] ?? []
+        return parts.flatMap { [$0.plain] + (KeyNames.words[$0] ?? []) } + whole
     }
 }

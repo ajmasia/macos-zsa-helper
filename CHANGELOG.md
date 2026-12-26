@@ -16,6 +16,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   changed. The app only reads them.
 - The shortcuts of the list can be renamed or hidden, and others added by hand with their keys, name and group. The app
   only shows them.
+- Each shortcut of the list says which keys to press on the Voyager, such as *Space + A + H*, from the layout flashed on
+  it, with its layers, held keys and combos.
+- The *Status* tab shows the version of the app.
 
 ### Changed
 

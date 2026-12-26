@@ -288,11 +288,15 @@ private struct PercentRow: View {
 
 struct StatusSettings: View {
     let model: SettingsModel
+    private let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
 
     var body: some View {
         Form {
             ForEach(model.details, id: \.title) { detail in
                 LabeledContent(detail.title) { Text(detail.value).textSelection(.enabled) }
+            }
+            if let version {
+                Section { LabeledContent("ZSA Helper version") { Text(version).textSelection(.enabled) } }
             }
         }
         .formStyle(.grouped)

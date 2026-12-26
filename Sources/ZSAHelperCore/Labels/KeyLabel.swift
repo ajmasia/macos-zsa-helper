@@ -52,6 +52,17 @@ extension Layout {
         return nil
     }
 
+    /// What a key does when several layers are on: the highest one where it is not transparent decides.
+    func key(_ index: Int, onLayers active: Set<Int>) -> Key? {
+        for candidate in active.sorted(by: >) {
+            guard let keys = self.layer(candidate)?.keys, keys.indices.contains(index),
+                  !keys[index].isTransparent
+            else { continue }
+            return keys[index]
+        }
+        return nil
+    }
+
     private func label(of key: Key) -> KeyLabel {
         let main = key.tap ?? key.hold ?? key.tapHold ?? key.doubleTap
         let primary = main.map(label(of:)) ?? KeyLabel()

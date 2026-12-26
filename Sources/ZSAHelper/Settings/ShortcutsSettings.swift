@@ -18,6 +18,7 @@ struct ShortcutsSettings: View {
     }
 
     @Bindable var model: ShortcutsModel
+    let keyboard: SettingsModel
     @FocusState private var isSearching: Bool
     @ViewState private var editing: Editing?
 
@@ -103,10 +104,16 @@ struct ShortcutsSettings: View {
                 }
             } label: {
                 Text(row.item.name)
+                if let route = route(of: row) { Text(route) }
             }
             .opacity(row.isHidden ? 0.5 : 1)
             .contextMenu { actions(for: row) }
         }
+    }
+
+    private func route(of row: ShortcutRow) -> String? {
+        // Karabiner tells one side from the other.
+        keyboard.routes.flatMap { row.item.route(with: $0, anySide: !row.isFromKarabiner) }
     }
 
     @ViewBuilder private func actions(for row: ShortcutRow) -> some View {

@@ -15,6 +15,7 @@ struct OryxAPITests {
         let query = try #require(body["query"] as? String)
         #expect(query.contains("layers { title position color keys }"))
         #expect(query.contains("navigators"))
+        #expect(query.contains("combos { keyIndices layerIdx trigger }"))
     }
 
     @Test func acceptsALayout() throws {

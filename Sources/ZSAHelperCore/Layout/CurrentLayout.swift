@@ -67,11 +67,14 @@ public final class CurrentLayout {
         onChange?()
     }
 
-    /// Tries again to get the flashed revision, if it is still missing.
+    /// Tries again to get the flashed revision, if it is still missing or has no combos.
     public func networkReturned() {
-        guard let flashed, state.layout?.id != flashed else { return }
+        guard let flashed, state.layout?.id != flashed || state.layout?.combos == nil else { return }
         if isLoading {
             triesAgain = true
+        } else if state.layout?.id == flashed {
+            task?.cancel()
+            task = Task { await addCombos(to: flashed) }
         } else {
             load(flashed)
         }
@@ -106,8 +109,22 @@ public final class CurrentLayout {
             show(result, for: id)
             isLoading = false
             onChange?()
-            if triesAgain { networkReturned() }
+            if triesAgain {
+                networkReturned()
+            } else if case .loaded(let loaded) = state, loaded.source == .cache {
+                await addCombos(to: id)
+            }
         }
+    }
+
+    /// Versions before 0.2.0 saved the layout without its combos. The copy is good for everything else, so it is
+    /// already on screen, and nobody is told if this fails: it is tried again the next time.
+    private func addCombos(to id: RevisionID) async {
+        guard state.layout?.id == id, state.layout?.combos == nil, !isLoading,
+              let complete = try? await loader.load(id, refresh: true), complete.source == .oryx, !Task.isCancelled
+        else { return }
+        state = .loaded(complete)
+        onChange?()
     }
 
     private func show(_ result: State, for id: RevisionID) {
