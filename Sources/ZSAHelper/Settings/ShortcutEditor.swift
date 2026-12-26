@@ -6,6 +6,8 @@ import ZSAHelperCore
 struct OwnShortcutEditor: View {
     @ViewState var shortcut: OwnShortcut
     let isNew: Bool
+    /// The global shortcuts must not act meanwhile.
+    let onRecording: (Bool) -> Void
     let onSave: (OwnShortcut) -> Void
 
     var body: some View {
@@ -16,7 +18,7 @@ struct OwnShortcutEditor: View {
                     LabeledContent("Keys") {
                         HStack {
                             TextField("Keys", text: $shortcut.keys, prompt: Text("cmd shift k")).labelsHidden()
-                            RecordButton(keys: $shortcut.keys)
+                            RecordButton(keys: $shortcut.keys, onRecording: onRecording)
                         }
                     }
                     TextField("Group", text: $shortcut.group, prompt: Text("Optional"))
@@ -90,6 +92,7 @@ private struct EditorButtons: View {
 /// Writes the next keys pressed. Escape cancels.
 private struct RecordButton: View {
     @Binding var keys: String
+    let onRecording: (Bool) -> Void
     @ViewState private var monitor: Any?
 
     var body: some View {
@@ -99,6 +102,7 @@ private struct RecordButton: View {
     }
 
     private func start() {
+        onRecording(true)
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             let pressed = event.combination
             if pressed != KeyCombination([], "⎋") { keys = pressed.title }
@@ -108,6 +112,8 @@ private struct RecordButton: View {
     }
 
     private func stop() {
+        guard monitor != nil else { return }
+        onRecording(false)
         monitor.map(NSEvent.removeMonitor)
         monitor = nil
     }

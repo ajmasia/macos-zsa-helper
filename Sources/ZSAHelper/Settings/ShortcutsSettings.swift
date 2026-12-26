@@ -30,11 +30,17 @@ struct ShortcutsSettings: View {
         .onChange(of: model.searchRequests) { isSearching = true }
         .sheet(item: $editing) { editing in
             switch editing {
-            case .new: OwnShortcutEditor(shortcut: OwnShortcut(), isNew: true) { model.edits.save($0) }
-            case .own(let shortcut): OwnShortcutEditor(shortcut: shortcut, isNew: false) { model.edits.save($0) }
+            case .new: editor(of: OwnShortcut(), isNew: true)
+            case .own(let shortcut): editor(of: shortcut, isNew: false)
             case .name(let row): ShortcutRenamer(row: row) { model.edits.rename(row, to: $0) }
             }
         }
+    }
+
+    private func editor(of shortcut: OwnShortcut, isNew: Bool) -> some View {
+        OwnShortcutEditor(shortcut: shortcut, isNew: isNew, onRecording: { model.onRecording?($0) }, onSave: {
+            model.edits.save($0)
+        })
     }
 
     private var bar: some View {

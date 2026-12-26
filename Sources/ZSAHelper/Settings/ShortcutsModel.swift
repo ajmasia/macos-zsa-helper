@@ -21,6 +21,7 @@ final class ShortcutsModel {
     private var karabiner: [ShortcutItem] = []
     private var mac: [ShortcutItem] = []
 
+    @ObservationIgnored var onRecording: ((Bool) -> Void)?
     @ObservationIgnored private let store: ShortcutEditsStore
     @ObservationIgnored private var watching: Task<Void, Never>?
     @ObservationIgnored private var last: Sources?

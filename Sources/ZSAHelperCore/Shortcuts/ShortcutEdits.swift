@@ -51,13 +51,13 @@ public struct ShortcutEdits: Equatable, Sendable {
 
     // MARK: Detected
 
-    /// The id comes from the keys, and not from the name, which changes with the description of its rule.
+    /// The id comes from the keys, and not from the name, which changes with the description of its rule. Only lines
+    /// with the same keys need both: by their place, what was changed in one could end up in another.
     public func rows(for items: [ShortcutItem], from source: Source) -> [ShortcutRow] {
-        var times: [String: Int] = [:]
+        let times = Dictionary(items.map { ($0.identity, 1) }, uniquingKeysWith: +)
         return items.map { item in
             var id = "\(source.rawValue) \(item.identity)"
-            times[id, default: 0] += 1
-            if let time = times[id], time > 1 { id += " #\(time)" }
+            if times[item.identity] != 1 { id += " \(item.name)" }
             return ShortcutRow(id: id, item: names[id].map(item.renamed) ?? item, foundName: item.name,
                                isHidden: hidden.contains(id), own: nil)
         }

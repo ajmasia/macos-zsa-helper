@@ -36,6 +36,13 @@ final class SettingsModel {
         }
     }
 
+    /// The same, for the keys of an entry in the list of shortcuts.
+    var isRecordingEntry = false {
+        didSet {
+            if isRecordingEntry != oldValue { onRecording?() }
+        }
+    }
+
     /// The next key pressed on the keyboard is the one that shows a layer for a moment.
     var isRecordingPeekKey = false
 

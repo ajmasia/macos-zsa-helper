@@ -48,11 +48,20 @@ struct ShortcutEditsTests {
         #expect(!row(tabs).isHidden)
     }
 
-    @Test("Two lines with the same keys are told apart")
-    func sameKeys() {
+    @Test("Two lines with the same keys are told apart, and one never takes the changes of the other")
+    mutating func sameKeys() {
         let other = ShortcutItem(name: "Other", keys: KeyCombination(.command, "1"))
-        let ids = edits.rows(for: [tabs, other], from: .karabiner).map(\.id)
-        #expect(Set(ids).count == 2)
+        let rows = edits.rows(for: [tabs, other], from: .karabiner)
+        #expect(Set(rows.map(\.id)).count == 2)
+        edits.rename(rows[1], to: "Mine")
+        #expect(edits.rows(for: [other, tabs], from: .karabiner).map(\.item.name) == ["Mine", "Tabs"])
+        #expect(edits.rows(for: [tabs], from: .karabiner).map(\.item.name) == ["Tabs"])
+    }
+
+    @Test("Keys with an accent or a tilde are found", arguments: ["cmd ñ", "⌘Ñ", "ñ"])
+    mutating func accents(search: String) {
+        edits.save(OwnShortcut(name: "Any", keys: "cmd ñ"))
+        #expect(edits.ownRows[0].rows[0].item.matches(search))
     }
 
     @Test("Own entries are added, changed and deleted, by group")
