@@ -69,7 +69,8 @@ final class OverlayView: NSView {
     private static let padding = NSEdgeInsets(top: 12, left: 18, bottom: 18, right: 18)
     private static let titleHeight: CGFloat = 28
     private static let titleDot: CGFloat = 18
-    private static let widestTitle: CGFloat = 180
+    /// To fit between the halves.
+    private static let widestPillTitle: CGFloat = 180
     private static var titleAttributes: [NSAttributedString.Key: Any] {
         [.font: NSFont.systemFont(ofSize: 14, weight: .bold), .foregroundColor: NSColor(hex: 0xe8e8ec)]
     }
@@ -89,7 +90,10 @@ final class OverlayView: NSView {
                 drawTitlePill(of: layer)
             } else {
                 drawPanel(in: bounds)
-                drawTitle(of: layer, at: NSPoint(x: Self.padding.left, y: Self.padding.top))
+                drawTitle(of: layer, in: NSRect(
+                    x: Self.padding.left, y: Self.padding.top,
+                    width: Self.board.width, height: titleSize(of: layer).height
+                ))
             }
             for (index, label) in labels.enumerated() {
                 let key = VoyagerGeometry.keys[index]
@@ -139,7 +143,8 @@ final class OverlayView: NSView {
 
     /// Between the halves, next to the row of numbers.
     private func drawTitlePill(of layer: OverlayLayer) {
-        let size = titleSize(of: layer)
+        var size = titleSize(of: layer)
+        size.width = min(size.width, Self.widestPillTitle)
         let row = Self.frame(x: 0, y: VoyagerGeometry.keys[0].y)
         let pill = NSRect(
             x: Self.size.width / 2 - size.width / 2 - 12, y: row.midY - size.height / 2 - 4,
@@ -147,18 +152,18 @@ final class OverlayView: NSView {
         )
         NSColor(hex: 0x222226).setFill()
         NSBezierPath(roundedRect: pill, xRadius: pill.height / 2, yRadius: pill.height / 2).fill()
-        drawTitle(of: layer, at: NSPoint(x: pill.minX + 12, y: pill.minY + 4))
+        drawTitle(of: layer, in: pill.insetBy(dx: 12, dy: 4))
     }
 
-    /// With the dot of its colour, and never as wide as the gap between the halves.
+    /// With the dot of its colour.
     private func titleSize(of layer: OverlayLayer) -> NSSize {
         let text = layer.title.size(withAttributes: Self.titleAttributes)
         let dot: CGFloat = layer.color.flatMap(NSColor.init(css:)) == nil ? 0 : Self.titleDot
-        return NSSize(width: min(ceil(text.width) + dot, Self.widestTitle), height: ceil(text.height))
+        return NSSize(width: ceil(text.width) + dot, height: ceil(text.height))
     }
 
-    private func drawTitle(of layer: OverlayLayer, at origin: NSPoint) {
-        var area = NSRect(origin: origin, size: titleSize(of: layer))
+    private func drawTitle(of layer: OverlayLayer, in area: NSRect) {
+        var area = area
         if let color = layer.color.flatMap(NSColor.init(css:)) {
             color.setFill()
             NSBezierPath(ovalIn: NSRect(x: area.minX, y: area.midY - 5, width: 10, height: 10)).fill()
