@@ -6,7 +6,9 @@ set -euo pipefail
 built="${ZSA_HELPER_BUILT:-@APP@}"
 folder="${ZSA_HELPER_FOLDER:-/Applications}"
 app="$folder/ZSA Helper.app"
-id="dev.ajmasia.zsa-helper"
+id="dev.ajmasia.macos-zsa-helper"
+# The one of version 0.1.0.
+earlier_id="dev.ajmasia.zsa-helper"
 
 fail() {
     echo "zsa-helper: $1" >&2
@@ -14,7 +16,9 @@ fail() {
 }
 
 is_ours() {
-    [ "$(defaults read "$app/Contents/Info" CFBundleIdentifier 2>/dev/null)" = "$id" ]
+    local found
+    found="$(defaults read "$app/Contents/Info" CFBundleIdentifier 2>/dev/null)" || return 1
+    [ "$found" = "$id" ] || [ "$found" = "$earlier_id" ]
 }
 
 is_open() {

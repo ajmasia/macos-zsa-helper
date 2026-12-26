@@ -14,5 +14,5 @@ cp Resources/Info.plist "$app/Contents/"
 cp Resources/AppIcon.icns "$app/Contents/Resources/"
 # Without a certificate, macOS would know the app by a hash that changes with each build, and refuse to open it at
 # login once it is in another folder.
-codesign --force --sign - --requirements '=designated => identifier "dev.ajmasia.zsa-helper"' "$app"
+codesign --force --sign - --requirements '=designated => identifier "dev.ajmasia.macos-zsa-helper"' "$app"
 echo "$app"

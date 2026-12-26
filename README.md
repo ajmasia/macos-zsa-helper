@@ -142,7 +142,7 @@ brew uninstall zsa-helper
 To remove also its settings and saved layouts:
 
 ```bash
-defaults delete dev.ajmasia.zsa-helper
+defaults delete dev.ajmasia.macos-zsa-helper
 rm -r ~/Library/Application\ Support/dev.ajmasia.zsa-helper
 ```
 
@@ -193,9 +193,8 @@ the details of the keyboard and its layout.
 | *This firmware is not an Oryx layout* | There is no layout to download. |
 | *… is not supported, only the Voyager is* | Another ZSA keyboard is connected. |
 
-- ***Open at login* says "Operation not permitted":** macOS remembers a copy of version 0.1.0 in another folder. Put the
-  app in `/Applications`, where it is installed since 0.1.1. If it goes on, try removing it in *System Settings → General →
-  Login Items* and switch it on again.
+- ***Open at login* says "Operation not permitted":** it is version 0.1.0, which fails once the app is in another
+  folder. Update it and switch it on again. Your settings are kept.
 - **Logs:** `log show --last 1h --predicate 'subsystem == "dev.ajmasia.zsa-helper"'`. They have neither
   key presses nor layers.
 
