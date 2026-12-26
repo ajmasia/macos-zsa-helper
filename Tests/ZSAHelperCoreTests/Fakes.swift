@@ -1,3 +1,4 @@
+import Foundation
 @testable import ZSAHelperCore
 
 /// Runs scheduled work when the test advances the time.
@@ -71,4 +72,14 @@ extension HIDDeviceInfo {
     /// The interface that types; it is never opened.
     static let voyagerTyping = HIDDeviceInfo(id: 4, name: "Voyager", productID: 0x1977, speaksOryx: false)
     static let moonlander = HIDDeviceInfo(id: 3, name: "Moonlander", productID: 0x1969)
+}
+
+/// Preferences that leave nothing on the disk.
+final class MemoryDefaults: UserDefaults {
+    private var values: [String: Any] = [:]
+
+    override func object(forKey key: String) -> Any? { values[key] }
+    override func data(forKey key: String) -> Data? { values[key] as? Data }
+    override func dictionary(forKey key: String) -> [String: Any]? { values[key] as? [String: Any] }
+    override func set(_ value: Any?, forKey key: String) { values[key] = value }
 }

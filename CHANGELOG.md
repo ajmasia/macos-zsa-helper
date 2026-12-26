@@ -33,4 +33,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The overlay lights up the keys while they are pressed, except in password fields. This can be switched off.
   It also shows a light on the Caps Lock key while it is on, and draws the Navigator, lit up while its layer
   is on.
+- The base layer comes back when the keyboard returns after losing power, instead of starting on its first
+  layer. This can be switched off, and nothing is saved on the keyboard.
 - An icon of its own for the menu bar and the app: half a split keyboard.

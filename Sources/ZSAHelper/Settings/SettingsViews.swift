@@ -32,6 +32,17 @@ struct GeneralSettings: View {
                 }
                 .disabled(!model.settings.showsAutomatically)
             }
+            Section {
+                Toggle("Bring back the base layer", isOn: $model.settings.bringsBackBaseLayer)
+            } header: {
+                Text("Keyboard")
+            } footer: {
+                Text("""
+                    Without power, the keyboard forgets its layer and starts on the first one. The app turns it on \
+                    again, without saving anything on the keyboard.
+                    """)
+                    .foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
         .onAppear(perform: model.refreshLoginItem)

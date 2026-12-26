@@ -278,3 +278,32 @@ struct KeyboardConnectionTests {
         #expect(connection.status == KeyboardStatus())
     }
 }
+
+// MARK: - Moving to a layer
+
+extension KeyboardConnectionTests {
+    @Test func movesToALayer() {
+        connection.moveToLayer(1)
+        #expect(transport.sent.isEmpty)
+        connection.start()
+        transport.attach(.voyager)
+        connection.moveToLayer(1)
+        connection.moveToLayer(300)
+        #expect(transport.sent == handshake + [OryxCommand.moveToLayer(1).report])
+    }
+
+    /// The layer is asked for while the status is changing.
+    @Test func recoversWhenMovingToALayerFails() {
+        connection.onChange = { [connection] in
+            if $0.layer == 0 { connection.moveToLayer(1) }
+        }
+        connection.start()
+        transport.attach(.voyager)
+        transport.sendError = .failed("no")
+        transport.receive(report(0x05, 0x00, 0xfe), from: .voyager)
+        #expect(connection.status == KeyboardStatus(link: .unavailable(name: "Voyager", reason: .failed("no"))))
+        transport.sendError = nil
+        scheduler.advance(by: .seconds(1))
+        #expect(connection.status.link == .connected(name: "Voyager"))
+    }
+}

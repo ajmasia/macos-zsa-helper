@@ -24,15 +24,13 @@ struct SettingsTests {
         #expect(settings.pinShortcut?.title == "⌃⌥⌘K")
         #expect(settings.menuBarStyle == .icon)
         #expect(settings.lightsUpPressedKeys)
+        #expect(settings.bringsBackBaseLayer)
         #expect(!settings.isQuiet(1, in: layout))
         #expect(settings.baseLayer(in: layout) == nil)
     }
 
     @Test func survivesARestart() throws {
-        let name = "zsa-helper-tests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
-        let store = SettingsStore(defaults: defaults)
+        let store = SettingsStore(defaults: MemoryDefaults())
         #expect(store.load() == Settings())
 
         var settings = Settings()
@@ -44,6 +42,7 @@ struct SettingsTests {
         settings.scale = 1.5
         settings.menuBarStyle = .iconAndLayer
         settings.lightsUpPressedKeys = false
+        settings.bringsBackBaseLayer = false
         settings.setQuiet(true, layer: 7, in: layout)
         settings.setBaseLayer(1, in: layout)
         settings.setPeekKey(38, in: layout)

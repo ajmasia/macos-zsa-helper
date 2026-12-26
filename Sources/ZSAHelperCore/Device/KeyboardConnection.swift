@@ -75,6 +75,16 @@ public final class KeyboardConnection {
         status = KeyboardStatus()
     }
 
+    /// Turns a layer on to stay. The keyboard answers with its active layer.
+    public func moveToLayer(_ layer: Int) {
+        guard let active, let layer = UInt8(exactly: layer) else { return }
+        do throws(HIDTransportError) {
+            try transport.send(OryxCommand.moveToLayer(layer).report, to: active.id)
+        } catch {
+            retryLater(active, after: error)
+        }
+    }
+
     private func handle(_ event: HIDTransportEvent) {
         switch event {
         case .attached(let device):

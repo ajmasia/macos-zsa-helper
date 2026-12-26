@@ -11,7 +11,7 @@ public final class OverlayModel {
         case settingsWindow, menuBarPanel
     }
 
-    /// Called when `content`, `pressedKeys`, `isVisible`, `isPinned` or `currentBase` change.
+    /// Called when anything below changes.
     public var onChange: (@MainActor () -> Void)?
 
     /// Asked for on each key press: what is typed in a password field does not light up.
@@ -40,6 +40,8 @@ public final class OverlayModel {
 
     /// The layer the keyboard rests on, or the one chosen in the settings. Nil without a layout.
     public private(set) var currentBase: Int?
+    /// The layer the keyboard was last seen resting on, whatever the settings say. Nil until it does.
+    public private(set) var restingLayer: Int?
 
     private let visibility: OverlayVisibility
     private let baseLayer: BaseLayerTracker
@@ -139,11 +141,12 @@ public final class OverlayModel {
         let newPressed = visibility.isVisible && settings.lightsUpPressedKeys && !isTypingPassword()
             ? Set(baseLayer.pressed.compactMap(VoyagerGeometry.index)) : []
         guard newContent != content || visibility.isVisible != isVisible || visibility.isPinned != isPinned
-                || newBase != currentBase || newPressed != pressedKeys
+                || newBase != currentBase || newPressed != pressedKeys || restingLayer != baseLayer.base
         else { return }
         content = newContent
         pressedKeys = newPressed
         currentBase = newBase
+        restingLayer = baseLayer.base
         isPinned = visibility.isPinned
         isVisible = visibility.isVisible
         onChange?()
