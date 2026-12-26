@@ -24,6 +24,10 @@ final class OverlayView: NSView {
         }
     }
 
+    enum Mouse { case pressed, dragged, released }
+    /// Only called when the window takes clicks.
+    var onMouse: ((Mouse) -> Void)?
+
     var hasCapsLockKey: Bool { labels.contains(where: \.isCapsLock) }
 
     private var labels: [KeyLabel] = []
@@ -38,6 +42,11 @@ final class OverlayView: NSView {
     }
 
     override var isFlipped: Bool { true }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func mouseDown(with event: NSEvent) { onMouse?(.pressed) }
+    override func mouseDragged(with event: NSEvent) { onMouse?(.dragged) }
+    override func mouseUp(with event: NSEvent) { onMouse?(.released) }
 
     static let size = NSSize(
         width: board.width + padding.left + padding.right,

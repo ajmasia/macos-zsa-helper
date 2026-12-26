@@ -176,6 +176,7 @@ struct AppearanceSettings: View {
                     """)
                     .foregroundStyle(.secondary)
             }
+            PositionSection(model: model)
             Section {
                 Picker("Show", selection: $model.settings.menuBarStyle) {
                     Text("Icon").tag(Settings.MenuBarStyle.icon)
@@ -192,6 +193,48 @@ struct AppearanceSettings: View {
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+private struct PositionSection: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        Section {
+            Picker("Position", selection: $model.settings.position) {
+                ForEach(OverlayPosition.Preset.allCases, id: \.self) { preset in
+                    Text(preset.title).tag(OverlayPosition.preset(preset))
+                }
+                if case .dragged = model.settings.position {
+                    Divider()
+                    Text("Custom").tag(model.settings.position)
+                }
+            }
+            Picker("Screen", selection: $model.chosenScreenID) {
+                Text("The one in use").tag(String?.none)
+                Divider()
+                ForEach(model.screens, id: \.id) { Text($0.name).tag(String?.some($0.id)) }
+                if let screen = model.unpluggedScreen {
+                    Text("\(screen.name) (not connected)").tag(String?.some(screen.id))
+                }
+            }
+            Toggle("Move by dragging", isOn: $model.settings.movesByDragging)
+            LabeledContent("Reset position") {
+                Button("Reset") { model.settings.resetPosition() }.disabled(model.settings.hasDefaultPosition)
+            }
+        } header: {
+            Text("Position")
+        } footer: {
+            Text("""
+                While it can be dragged, also to another screen, the overlay takes clicks instead of letting them \
+                through. If its screen is not connected, it shows on the main one.
+                """)
+                .foregroundStyle(.secondary)
+        }
+        .onAppear(perform: model.refreshScreens)
+        .onReceive(NotificationCenter.default.publisher(
+            for: NSApplication.didChangeScreenParametersNotification
+        )) { _ in model.refreshScreens() }
     }
 }
 

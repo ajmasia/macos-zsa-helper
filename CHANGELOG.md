@@ -37,4 +37,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   layer. This can be switched off, and nothing is saved on the keyboard.
 - The overlay hides at once when a key of the keyboard takes a screenshot, also when it is pinned. This can be
   switched off.
+- The overlay can be placed at six positions and on a chosen screen, or dragged anywhere, also to another screen.
+  Its place is remembered, and *Reset* undoes it. While the chosen screen is not connected, it shows on the main one.
 - An icon of its own for the menu bar and the app: half a split keyboard.

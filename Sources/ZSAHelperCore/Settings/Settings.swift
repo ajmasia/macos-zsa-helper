@@ -22,6 +22,11 @@ public struct Settings: Equatable, Sendable {
     public var pinShortcut: KeyShortcut? = .standard
     public var opacity = 0.92 { didSet { opacity = opacity.clamped(to: Self.opacities) } }
     public var scale = 1.0 { didSet { scale = scale.clamped(to: Self.scales) } }
+    public var position = OverlayPosition.preset(.bottomCenter)
+    /// Nil to follow the focus.
+    public var screen: OverlayScreen?
+    /// The overlay takes clicks while this is on.
+    public var movesByDragging = false
     public var lightsUpPressedKeys = true
     /// Hide the overlay when a key of the keyboard takes a screenshot.
     public var hidesForScreenshots = true
@@ -50,6 +55,20 @@ public struct Settings: Equatable, Sendable {
             layers.remove(layer)
         }
         quietLayers[layout.layout] = layers.isEmpty ? nil : layers
+    }
+
+    public var hasDefaultPosition: Bool { position == Settings().position && screen == nil }
+
+    public mutating func resetPosition() {
+        position = Settings().position
+        screen = nil
+    }
+
+    /// Remembers where the overlay has been dropped. It keeps following the focus unless it was dropped on
+    /// another screen.
+    public mutating func overlayDropped(at place: OverlayPosition.Place, on screen: OverlayScreen, hasFocus: Bool) {
+        position = .dragged(place)
+        if self.screen != nil || !hasFocus { self.screen = screen }
     }
 
     /// Nil when it is found out from the keyboard.
@@ -110,6 +129,7 @@ extension Settings {
     private enum Field: String, CodingKey {
         case showsAutomatically, showDelay, hideDelay, pinShortcut, opacity, scale, menuBarStyle
         case lightsUpPressedKeys, bringsBackBaseLayer, hidesForScreenshots
+        case position, screen, movesByDragging
         case quietLayers, baseLayers, peekKeys, peekTime
     }
 }
@@ -131,6 +151,9 @@ extension Settings: Codable {
         read(.lightsUpPressedKeys) { lightsUpPressedKeys = $0 }
         read(.bringsBackBaseLayer) { bringsBackBaseLayer = $0 }
         read(.hidesForScreenshots) { hidesForScreenshots = $0 }
+        read(.position) { position = $0 }
+        read(.screen) { screen = $0 }
+        read(.movesByDragging) { movesByDragging = $0 }
         read(.quietLayers) { quietLayers = $0 }
         read(.baseLayers) { baseLayers = $0 }
         read(.peekKeys) { peekKeys = $0 }
@@ -156,6 +179,9 @@ extension Settings: Codable {
         try fields.encode(lightsUpPressedKeys, forKey: .lightsUpPressedKeys)
         try fields.encode(bringsBackBaseLayer, forKey: .bringsBackBaseLayer)
         try fields.encode(hidesForScreenshots, forKey: .hidesForScreenshots)
+        try fields.encode(position, forKey: .position)
+        try fields.encodeIfPresent(screen, forKey: .screen)
+        try fields.encode(movesByDragging, forKey: .movesByDragging)
         try fields.encode(quietLayers, forKey: .quietLayers)
         try fields.encode(baseLayers, forKey: .baseLayers)
         try fields.encode(peekKeys, forKey: .peekKeys)

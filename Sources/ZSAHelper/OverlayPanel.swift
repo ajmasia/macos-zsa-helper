@@ -1,11 +1,14 @@
 import AppKit
 import ZSAHelperCore
 
-/// The floating keyboard. It never takes focus, clicks go through it, and it shows on every Space and
-/// over full-screen apps.
+/// The floating keyboard. It never takes focus, clicks go through it unless it can be dragged, and it shows
+/// on every Space and over full-screen apps.
 @MainActor
 final class OverlayPanel {
     private static let fade: TimeInterval = 0.12
+
+    /// Called when it has been dragged to another place.
+    var onDrop: ((OverlayPosition.Place, NSScreen) -> Void)?
 
     private let view = OverlayView(frame: NSRect(origin: .zero, size: OverlayView.size))
     private let panel: NSPanel
@@ -14,6 +17,12 @@ final class OverlayPanel {
     private var opacity: CGFloat = 1
     /// The chosen one; on a small screen the overlay may be smaller.
     private var scale: CGFloat = 1
+    private var position = OverlayPosition.preset(.bottomCenter)
+    private var screen: OverlayScreen?
+    /// From the corner of the overlay to the pointer, while it is being dragged.
+    private var grip: CGVector?
+    /// A click alone does not change its place.
+    private var hasMoved = false
 
     init() {
         panel = NSPanel(
@@ -31,6 +40,7 @@ final class OverlayPanel {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.alphaValue = 0
         panel.setAccessibilityElement(false)
+        view.onMouse = { [weak self] in self?.drag($0) }
         capsLock.onChange = { [view] in view.isCapsLockOn = $0 }
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(screenChanged), name: NSWorkspace.didActivateApplicationNotification, object: nil
@@ -50,6 +60,10 @@ final class OverlayPanel {
         opacity = settings.opacity
         if isShown { panel.alphaValue = opacity }
         scale = settings.scale
+        position = settings.position
+        screen = settings.screen
+        panel.ignoresMouseEvents = !settings.movesByDragging
+        if !settings.movesByDragging { grip = nil }
         if isShown { place() }
     }
 
@@ -57,15 +71,14 @@ final class OverlayPanel {
         view.pressedKeys = pressedKeys
         if content != view.content {
             view.content = content
-            // Its shape changes between a layer and a message, and the shadow follows it.
-            view.displayIfNeeded()
-            panel.invalidateShadow()
+            updateShadow()
         }
         capsLock.isFollowed = isVisible && view.hasCapsLockKey
         if isVisible { place() }
         // Also while it was already fading out.
         if atOnce, !isVisible { panel.orderOut(nil) }
         guard isVisible != isShown else { return }
+        if !isVisible { drop() }
         isShown = isVisible
         if isVisible { panel.orderFrontRegardless() }
         NSAnimationContext.runAnimationGroup { context in
@@ -79,15 +92,44 @@ final class OverlayPanel {
         }
     }
 
-    /// On the screen with the focus, which is what macOS calls the main one.
+    private func drag(_ phase: OverlayView.Mouse) {
+        let pointer = NSEvent.mouseLocation
+        switch phase {
+        case .pressed:
+            // While fading out it is no longer there to be moved.
+            guard isShown else { return }
+            hasMoved = false
+            grip = CGVector(dx: pointer.x - panel.frame.minX, dy: pointer.y - panel.frame.minY)
+        case .dragged:
+            guard let grip else { return }
+            hasMoved = true
+            panel.setFrameOrigin(NSPoint(x: pointer.x - grip.dx, y: pointer.y - grip.dy))
+        case .released:
+            drop()
+        }
+    }
+
+    /// Also when it hides while being dragged: the layer may be let go before the mouse.
+    private func drop() {
+        guard grip != nil else { return }
+        grip = nil
+        guard hasMoved, let screen = NSScreen.under(panel.frame) else { return place() }
+        onDrop?(OverlayPosition.Place(of: panel.frame, in: screen.visibleFrame), screen)
+    }
+
+    /// The shadow follows the shape, which changes with what is drawn.
+    private func updateShadow() {
+        view.displayIfNeeded()
+        panel.invalidateShadow()
+    }
+
     private func place() {
-        guard let area = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame else { return }
-        let placement = OverlayPlacement(size: OverlayView.size, scale: scale, in: area)
+        guard grip == nil, let area = NSScreen.forOverlay(screen)?.visibleFrame else { return }
+        let placement = OverlayPlacement(size: OverlayView.size, scale: scale, position: position, in: area)
         if view.scale != placement.scale {
             view.scale = placement.scale
             panel.setContentSize(view.frame.size)
-            view.displayIfNeeded()
-            panel.invalidateShadow()
+            updateShadow()
         }
         panel.setFrameOrigin(placement.origin)
     }
