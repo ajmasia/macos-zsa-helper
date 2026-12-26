@@ -1,3 +1,4 @@
+import AppKit
 import Observation
 import ServiceManagement
 import ZSAHelperCore
@@ -43,6 +44,7 @@ final class SettingsModel {
     private(set) var lines: [String] = []
     private(set) var details: [StatusText.Detail] = []
     private(set) var layout: Layout?
+    private(set) var screens: [OverlayScreen] = []
     private(set) var loginItem = SMAppService.mainApp.status
     private(set) var loginItemError: String?
 
@@ -55,6 +57,24 @@ final class SettingsModel {
 
     init() {
         settings = store.load()
+    }
+
+    func refreshScreens() {
+        screens = NSScreen.screens.compactMap(\.overlayScreen)
+    }
+
+    /// The chosen one, while it is not connected.
+    var unpluggedScreen: OverlayScreen? {
+        settings.screen.flatMap { chosen in screens.contains { $0.id == chosen.id } ? nil : chosen }
+    }
+
+    /// By its id: its name may have changed since it was chosen.
+    var chosenScreenID: String? {
+        get { settings.screen?.id }
+        set {
+            guard newValue != settings.screen?.id else { return }
+            settings.screen = screens.first { $0.id == newValue }
+        }
     }
 
     func update(status: KeyboardStatus, layout current: CurrentLayout, base: Int?) {

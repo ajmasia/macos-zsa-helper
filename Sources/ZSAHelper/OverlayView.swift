@@ -24,6 +24,17 @@ final class OverlayView: NSView {
         }
     }
 
+    /// Without the panel behind the keys.
+    var showsKeysOnly = false {
+        didSet {
+            if showsKeysOnly != oldValue { needsDisplay = true }
+        }
+    }
+
+    enum Mouse { case pressed, dragged, released }
+    /// Only called when the window takes clicks.
+    var onMouse: ((Mouse) -> Void)?
+
     var hasCapsLockKey: Bool { labels.contains(where: \.isCapsLock) }
 
     private var labels: [KeyLabel] = []
@@ -39,6 +50,11 @@ final class OverlayView: NSView {
 
     override var isFlipped: Bool { true }
 
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func mouseDown(with event: NSEvent) { onMouse?(.pressed) }
+    override func mouseDragged(with event: NSEvent) { onMouse?(.dragged) }
+    override func mouseUp(with event: NSEvent) { onMouse?(.released) }
+
     static let size = NSSize(
         width: board.width + padding.left + padding.right,
         height: board.height + padding.top + padding.bottom + titleHeight
@@ -52,6 +68,12 @@ final class OverlayView: NSView {
     )
     private static let padding = NSEdgeInsets(top: 12, left: 18, bottom: 18, right: 18)
     private static let titleHeight: CGFloat = 28
+    private static let titleDot: CGFloat = 18
+    /// To fit between the halves.
+    private static let widestPillTitle: CGFloat = 180
+    private static var titleAttributes: [NSAttributedString.Key: Any] {
+        [.font: NSFont.systemFont(ofSize: 14, weight: .bold), .foregroundColor: NSColor(hex: 0xe8e8ec)]
+    }
 
     override func draw(_ dirtyRect: NSRect) {
         NSGraphicsContext.current?.cgContext.scaleBy(x: scale, y: scale)
@@ -64,8 +86,15 @@ final class OverlayView: NSView {
             drawPanel(in: area)
             draw(text, font: font, color: NSColor(hex: 0xd7d7de), centredIn: area.insetBy(dx: 46, dy: 0))
         case .layer(let layer):
-            drawPanel(in: bounds)
-            drawTitle(of: layer)
+            if showsKeysOnly {
+                drawTitlePill(of: layer)
+            } else {
+                drawPanel(in: bounds)
+                drawTitle(of: layer, in: NSRect(
+                    x: Self.padding.left, y: Self.padding.top,
+                    width: Self.board.width, height: titleSize(of: layer).height
+                ))
+            }
             for (index, label) in labels.enumerated() {
                 let key = VoyagerGeometry.keys[index]
                 draw(label, isPressed: pressedKeys.contains(index), in: Self.frame(x: key.x, y: key.y))
@@ -112,16 +141,38 @@ final class OverlayView: NSView {
         panel.stroke()
     }
 
-    private func drawTitle(of layer: OverlayLayer) {
-        var left = Self.padding.left
+    /// Between the halves, next to the row of numbers.
+    private func drawTitlePill(of layer: OverlayLayer) {
+        var size = titleSize(of: layer)
+        size.width = min(size.width, Self.widestPillTitle)
+        let row = Self.frame(x: 0, y: VoyagerGeometry.keys[0].y)
+        let pill = NSRect(
+            x: Self.size.width / 2 - size.width / 2 - 12, y: row.midY - size.height / 2 - 4,
+            width: size.width + 24, height: size.height + 8
+        )
+        NSColor(hex: 0x222226).setFill()
+        NSBezierPath(roundedRect: pill, xRadius: pill.height / 2, yRadius: pill.height / 2).fill()
+        drawTitle(of: layer, in: pill.insetBy(dx: 12, dy: 4))
+    }
+
+    /// With the dot of its colour.
+    private func titleSize(of layer: OverlayLayer) -> NSSize {
+        let text = layer.title.size(withAttributes: Self.titleAttributes)
+        let dot: CGFloat = layer.color.flatMap(NSColor.init(css:)) == nil ? 0 : Self.titleDot
+        return NSSize(width: ceil(text.width) + dot, height: ceil(text.height))
+    }
+
+    private func drawTitle(of layer: OverlayLayer, in area: NSRect) {
+        var area = area
         if let color = layer.color.flatMap(NSColor.init(css:)) {
             color.setFill()
-            NSBezierPath(ovalIn: NSRect(x: left, y: Self.padding.top + 4, width: 10, height: 10)).fill()
-            left += 18
+            NSBezierPath(ovalIn: NSRect(x: area.minX, y: area.midY - 5, width: 10, height: 10)).fill()
+            area.origin.x += Self.titleDot
+            area.size.width -= Self.titleDot
         }
-        NSAttributedString(string: layer.title, attributes: [
-            .font: NSFont.systemFont(ofSize: 14, weight: .bold), .foregroundColor: NSColor(hex: 0xe8e8ec),
-        ]).draw(at: NSPoint(x: left, y: Self.padding.top))
+        layer.title.draw(
+            with: area, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: Self.titleAttributes
+        )
     }
 
     private func draw(_ label: KeyLabel, isPressed: Bool, in key: NSRect) {

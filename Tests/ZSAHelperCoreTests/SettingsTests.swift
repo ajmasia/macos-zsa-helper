@@ -26,6 +26,10 @@ struct SettingsTests {
         #expect(settings.lightsUpPressedKeys)
         #expect(settings.bringsBackBaseLayer)
         #expect(settings.hidesForScreenshots)
+        #expect(settings.position == .preset(.bottomCenter))
+        #expect(settings.screen == nil)
+        #expect(!settings.movesByDragging)
+        #expect(!settings.showsKeysOnly)
         #expect(!settings.isQuiet(1, in: layout))
         #expect(settings.baseLayer(in: layout) == nil)
     }
@@ -45,6 +49,10 @@ struct SettingsTests {
         settings.lightsUpPressedKeys = false
         settings.bringsBackBaseLayer = false
         settings.hidesForScreenshots = false
+        settings.position = .dragged(.init(x: 0.25, y: 0.75))
+        settings.screen = OverlayScreen(id: "B", name: "Desk")
+        settings.movesByDragging = true
+        settings.showsKeysOnly = true
         settings.setQuiet(true, layer: 7, in: layout)
         settings.setBaseLayer(1, in: layout)
         settings.setPeekKey(38, in: layout)
@@ -112,6 +120,31 @@ struct SettingsTests {
         var expected = Settings()
         expected.hideDelay = 500
         #expect(settings == expected)
+    }
+
+    @Test func remembersWhereTheOverlayIsDropped() {
+        let laptop = OverlayScreen(id: "A", name: "Laptop")
+        let desk = OverlayScreen(id: "B", name: "Desk")
+        let place = OverlayPosition.Place(x: 0.25, y: 0.75)
+        var settings = Settings()
+        #expect(settings.hasDefaultPosition)
+        settings.overlayDropped(at: place, on: nil)
+        #expect(settings.position == .dragged(place))
+        #expect(settings.screen == nil)
+        #expect(!settings.hasDefaultPosition)
+        settings.overlayDropped(at: place, on: desk)
+        #expect(settings.screen == desk)
+        // While the desk one is not connected, it shows on another and is moved there.
+        settings.overlayDropped(at: place, on: nil)
+        #expect(settings.screen == desk)
+        settings.overlayDropped(at: place, on: laptop)
+        #expect(settings.screen == laptop)
+        settings.resetPosition()
+        #expect(settings == Settings())
+    }
+
+    @Test func aDamagedPositionIsTheUsualOne() throws {
+        #expect(try decode(#"{"position": "nowhere", "screen": 3}"#) == Settings())
     }
 
     @Test func shortcutsNeedAModifier() {

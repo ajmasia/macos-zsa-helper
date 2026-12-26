@@ -59,6 +59,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard path.status == .satisfied else { return }
             MainActor.assumeIsolated { self?.layout.networkReturned() }
         }
+        overlayPanel.onDrop = { [settings] place, screen in
+            settings.settings.overlayDropped(at: place, on: screen?.overlayScreen)
+        }
         applySettings()
         update()
         network.start(queue: .main)
