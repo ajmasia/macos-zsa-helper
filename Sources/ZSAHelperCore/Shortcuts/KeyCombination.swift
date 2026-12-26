@@ -96,6 +96,7 @@ public struct KeyCombination: Hashable, Sendable {
 
     /// Some keys have several, such as `Keypad 1` or `J + K`.
     private var keyWords: [String] {
-        key.split(separator: " ").flatMap { [String($0).plain] + (KeyNames.words[String($0)] ?? []) }
+        // Split as a search is.
+        key.split { $0.isWhitespace || $0 == "+" }.flatMap { [String($0).plain] + (KeyNames.words[String($0)] ?? []) }
     }
 }

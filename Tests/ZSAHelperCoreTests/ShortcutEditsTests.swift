@@ -73,6 +73,14 @@ struct ShortcutEditsTests {
         #expect(edits == ShortcutEdits())
     }
 
+    @Test("Text that is not a combination is found as it was written", arguments: ["ctrl+b %", "cmd+k cmd+s", "⌘K ⌘S"])
+    mutating func sequences(keys: String) {
+        edits.save(OwnShortcut(name: "Any", keys: keys))
+        let item = edits.ownRows[0].rows[0].item
+        #expect(item.title == keys)
+        #expect(item.matches(keys))
+    }
+
     @Test("Keys with an accent or a tilde are found", arguments: ["cmd ñ", "⌘Ñ", "ñ"])
     mutating func accents(search: String) {
         edits.save(OwnShortcut(name: "Any", keys: "cmd ñ"))
