@@ -157,6 +157,8 @@ rm -r ~/Library/Application\ Support/dev.ajmasia.zsa-helper
   your active Karabiner-Elements profile and the most useful ones of macOS. Press it again, or Escape, to close it.
   The menu of each line renames or hides it, and **+** adds one of your own. Its keys can be recorded or written
   (`cmd shift k`), and the app only shows it: it does nothing when you press them.
+  Under each name are the keys to press on your Voyager, such as *Space + A + H*, called by what they type on the base
+  layer: hold them in that order and tap the last one. *At once* is a combo.
 - **Open the app again** from Applications or Spotlight: it shows the preferences, also when the icon is hidden
   behind the notch.
 
@@ -207,6 +209,8 @@ the details of the keyboard and its layout.
 
 **Known limitations:**
 
+- The keys of the Voyager for a shortcut do not count layers that stay on by themselves, nor `fn`, which Oryx does not
+  have. When two ways are as short, only one is shown.
 - The list of shortcuts does not say when one of Karabiner only works with some keyboards or apps.
 - Labels assume a US keyboard layout in macOS.
 - Transparent keys show the base layer, and then the first one. Other layers in between are not known.

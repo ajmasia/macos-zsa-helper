@@ -56,6 +56,8 @@ final class SettingsModel {
     private(set) var lines: [String] = []
     private(set) var details: [StatusText.Detail] = []
     private(set) var layout: Layout?
+    /// To say which keys of the keyboard press a shortcut.
+    private(set) var routes: KeyRoutes?
     private(set) var screens: [OverlayScreen] = []
     private(set) var loginItem = SMAppService.mainApp.status
     private(set) var loginItemError: String?
@@ -96,7 +98,10 @@ final class SettingsModel {
         self.lines = isConnected ? Array(lines.dropFirst()) : lines
         canRefresh = state != .none && !current.isLoading
         details = StatusText.details(for: status, layout: state, base: base)
-        if state.layout != layout { layout = state.layout }
+        if state.layout != layout || base != self.base {
+            layout = state.layout
+            routes = layout.map { KeyRoutes(layout: $0, base: base ?? $0.layers.first?.index ?? 0) }
+        }
         activeLayer = status.layer
         self.base = base
         if !isConnected { isRecordingPeekKey = false }

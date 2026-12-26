@@ -37,6 +37,8 @@ public struct ShortcutRow: Identifiable, Hashable, Sendable {
     /// The name it had when it was changed, which may be another one by now.
     let editedName: String?
 
+    public let isFromKarabiner: Bool
+
     public var isRenamed: Bool { foundName.map { $0 != item.name } ?? false }
 }
 
@@ -72,7 +74,8 @@ public struct ShortcutEdits: Equatable, Sendable {
                 ?? (times[item.identity] == 1 && edits.count == 1 ? edits[0] : nil)
             return ShortcutRow(
                 id: "\(place) \(item.name)", item: edit?.name.map(item.renamed) ?? item, foundName: item.name,
-                isHidden: edit?.isHidden ?? false, own: nil, place: place, editedName: edit?.foundName
+                isHidden: edit?.isHidden ?? false, own: nil, place: place, editedName: edit?.foundName,
+                isFromKarabiner: source == .karabiner
             )
         }
     }
@@ -105,7 +108,7 @@ public struct ShortcutEdits: Equatable, Sendable {
             .map { group, shortcuts in
                 (group, shortcuts.map {
                     ShortcutRow(id: $0.id.uuidString, item: $0.item, foundName: nil, isHidden: false, own: $0,
-                                place: "", editedName: nil)
+                                place: "", editedName: nil, isFromKarabiner: false)
                 })
             }
     }

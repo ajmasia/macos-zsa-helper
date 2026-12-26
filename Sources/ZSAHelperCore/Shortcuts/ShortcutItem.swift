@@ -4,7 +4,7 @@ import Foundation
 public struct ShortcutItem: Hashable, Sendable {
     public private(set) var name: String
     /// When it works, after the name.
-    private let note: String
+    let note: String
     /// More than one when the line stands for a run, such as ⌘1 to ⌘5.
     public private(set) var keys: [KeyCombination]
 
