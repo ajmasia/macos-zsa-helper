@@ -117,8 +117,11 @@ final class OverlayPanel {
     private func drop() {
         guard grip != nil else { return }
         grip = nil
-        guard hasMoved, let screen = NSScreen.under(panel.frame) else { return place() }
-        onDrop?(OverlayPosition.Place(of: panel.frame, in: screen.visibleFrame), screen)
+        if hasMoved, let screen = NSScreen.under(panel.frame) {
+            onDrop?(OverlayPosition.Place(of: panel.frame, in: screen.visibleFrame), screen)
+        }
+        // It may be partly off the screen, also when its place is the one it had.
+        place()
     }
 
     /// The shadow follows the shape, which changes with what is drawn.

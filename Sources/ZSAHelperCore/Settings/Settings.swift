@@ -66,11 +66,12 @@ public struct Settings: Equatable, Sendable {
         screen = nil
     }
 
-    /// Remembers where the overlay has been dropped. It keeps following the focus unless it was dropped on
-    /// another screen.
-    public mutating func overlayDropped(at place: OverlayPosition.Place, on screen: OverlayScreen, hasFocus: Bool) {
+    /// Remembers where the overlay has been dropped.
+    /// - Parameter newScreen: nil on the screen where it was showing. It then keeps following the focus, or
+    ///   waiting for the chosen screen to be connected again.
+    public mutating func overlayDropped(at place: OverlayPosition.Place, on newScreen: OverlayScreen?) {
         position = .dragged(place)
-        if self.screen != nil || !hasFocus { self.screen = screen }
+        if let newScreen { screen = newScreen }
     }
 
     /// Nil when it is found out from the keyboard.
