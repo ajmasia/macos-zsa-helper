@@ -106,6 +106,15 @@ struct KeyLabelTests {
         #expect(blocked.label(ofKey: 0, onLayer: 1, base: 0) == KeyLabel())
     }
 
+    @Test func marksTheCapsLockKey() {
+        for code in ["KC_CAPS", "KC_CAPS_LOCK", "KC_CAPSLOCK"] {
+            #expect(only(.init(tap: .init(code: code))).isCapsLock)
+        }
+        #expect(only(.init(tap: .init(code: "KC_CAPS"), customLabel: "Lock")).isCapsLock)
+        #expect(!only(.init(tap: .init(code: "CW_TOGG"))).isCapsLock)
+        #expect(!only(.init(tap: .init(code: "KC_A"), hold: .init(code: "KC_CAPS"))).isCapsLock)
+    }
+
     @Test func findsTheMouseButtons() {
         let layout = layout(
             .init(tap: .init(code: "KC_A")), .init(tap: .init(code: "KC_MS_BTN1")), .init(tap: .init(code: "MS_LEFT"))

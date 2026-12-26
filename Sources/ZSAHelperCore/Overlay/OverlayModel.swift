@@ -11,11 +11,13 @@ public final class OverlayModel {
         case settingsWindow, menuBarPanel
     }
 
-    /// Called when `content`, `isVisible`, `isPinned` or `currentBase` change.
+    /// Called when `content`, `pressedKeys`, `isVisible`, `isPinned` or `currentBase` change.
     public var onChange: (@MainActor () -> Void)?
 
     /// It does not change while the overlay hides, so the base layer never flashes before it goes.
     public private(set) var content = Content.message("")
+    /// The keys to light up, as indexes of `VoyagerGeometry.keys`. Only while the overlay is visible.
+    public private(set) var pressedKeys: Set<Int> = []
     public private(set) var isVisible = false
     public private(set) var isPinned = false
 
@@ -69,6 +71,7 @@ public final class OverlayModel {
         } else {
             baseLayer.keyUp(event.key)
         }
+        refresh()
     }
 
     /// Shows the active layer for a moment if it does not show on its own.
@@ -130,10 +133,13 @@ public final class OverlayModel {
     private func refresh() {
         let newContent = visibility.isVisible && !visibility.isLeaving ? currentContent : content
         let newBase: Int? = if case .layer(let layer) = currentContent { layer.base } else { nil }
+        let newPressed = visibility.isVisible && settings.lightsUpPressedKeys
+            ? Set(baseLayer.pressed.compactMap(VoyagerGeometry.index)) : []
         guard newContent != content || visibility.isVisible != isVisible || visibility.isPinned != isPinned
-                || newBase != currentBase
+                || newBase != currentBase || newPressed != pressedKeys
         else { return }
         content = newContent
+        pressedKeys = newPressed
         currentBase = newBase
         isPinned = visibility.isPinned
         isVisible = visibility.isVisible
@@ -162,4 +168,7 @@ public struct OverlayLayer: Equatable, Sendable {
     public var labels: [KeyLabel] {
         VoyagerGeometry.keys.indices.map { layout.label(ofKey: $0, onLayer: index, base: base) }
     }
+    public var navigators: [Layout.Navigator] { layout.navigators }
+    /// Whether the module turned this layer on.
+    public func isActive(_ navigator: Layout.Navigator) -> Bool { navigator.autoMouseLayer == index }
 }

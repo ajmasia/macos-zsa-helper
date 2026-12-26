@@ -38,6 +38,11 @@ public enum VoyagerGeometry {
         keys.firstIndex { $0.matrix == matrix }
     }
 
+    /// Top left corner of a Navigator, as big as a key and next to the inner column of its half.
+    public static func navigatorOrigin(_ side: Layout.Navigator.Side) -> (x: Double, y: Double) {
+        (side == .left ? 6 : 9, 1.925)
+    }
+
     public static let width = 16.0
     public static let height = 5.75
 

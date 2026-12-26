@@ -35,7 +35,7 @@ final class BaseLayerTracker {
     /// A key that ends a one-shot layer has been pressed since the layer was turned on.
     private var isLayerUsed = false
     /// Only the ones held right now, to know when there are none.
-    private var pressed: Set<MatrixPosition> = []
+    private(set) var pressed: Set<MatrixPosition> = []
     private var task: ScheduledTask?
 
     init(scheduler: any Scheduler) {
