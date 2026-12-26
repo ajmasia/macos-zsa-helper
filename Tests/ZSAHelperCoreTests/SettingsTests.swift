@@ -29,10 +29,7 @@ struct SettingsTests {
     }
 
     @Test func survivesARestart() throws {
-        let name = "zsa-helper-tests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
-        let store = SettingsStore(defaults: defaults)
+        let store = SettingsStore(defaults: MemoryDefaults())
         #expect(store.load() == Settings())
 
         var settings = Settings()
