@@ -14,6 +14,7 @@ final class BaseLayerMemoryTests {
     private var isLayoutLoaded = true
     private var status = KeyboardStatus()
     private var asked: [Int] = []
+    private let layerKey = MatrixPosition(row: 5, column: 0)
 
     init() throws {
         layout = try Layout(json: Fixture.trackpad.data)
@@ -48,13 +49,22 @@ final class BaseLayerMemoryTests {
         scheduler.advance(by: .seconds(1))
     }
 
-    /// In the order the keyboard answers.
-    private func connect(layout id: String? = nil, on layer: Int = 0) {
-        status = KeyboardStatus(link: .connected(name: "Voyager"))
+    /// In the order the keyboard answers. Older firmware does not say the layer.
+    private func connect(
+        layout id: String? = nil, revision: String? = nil, on layer: Int? = 0, protocolVersion: Int = 6
+    ) {
+        status = KeyboardStatus(link: .connected(name: "Voyager"), protocolVersion: protocolVersion)
         update()
-        status.firmware = .oryx(layoutID: id ?? layout.id.layout, revisionID: "any")
+        status.firmware = .oryx(
+            layoutID: id ?? layout.id.layout, revisionID: revision ?? layout.id.revision
+        )
         update()
-        report(layer)
+        if let layer { report(layer) }
+    }
+
+    private func release(_ key: MatrixPosition) {
+        model.handle(KeyEvent(key: key, isDown: false))
+        scheduler.advance(by: .milliseconds(5))
     }
 
     private func flash(titles: [String], autoMouse: Int? = nil) {
@@ -134,10 +144,9 @@ final class BaseLayerMemoryTests {
     @Test func forgetsHeldAndAutoMouseLayers() {
         connect()
         rest(on: 4)
-        let key = MatrixPosition(row: 5, column: 0)
-        model.handle(KeyEvent(key: key, isDown: true))
+        model.handle(KeyEvent(key: layerKey, isDown: true))
         rest(on: 1)
-        model.handle(KeyEvent(key: key, isDown: false))
+        model.handle(KeyEvent(key: layerKey, isDown: false))
         rest(on: 4)
         rest(on: 6)
         unplug()
@@ -187,6 +196,66 @@ final class BaseLayerMemoryTests {
         #expect(asked == [4])
     }
 
+    /// The keyboard does not tell about keys that were already pressed when it connected.
+    @Test(arguments: [true, false])
+    func waitsForALayerHeldSinceBeforeConnecting(isLayoutLoadedAtFirst: Bool) {
+        connect()
+        rest(on: 4)
+        unplug()
+        isLayoutLoaded = isLayoutLoadedAtFirst
+        connect(on: 1)
+        scheduler.advance(by: .seconds(1))
+        isLayoutLoaded = true
+        update()
+        release(layerKey)
+        report(0)
+        #expect(asked == [4])
+        unplug()
+        connect()
+        #expect(asked == [4, 4])
+    }
+
+    /// Only the release of the key of a layer ends it.
+    @Test func aLetterHeldSinceBeforeConnectingChangesNothing() {
+        connect(on: 4)
+        scheduler.advance(by: .seconds(1))
+        release(layerKey)
+        scheduler.advance(by: .seconds(1))
+        rest(on: 0)
+        #expect(asked.isEmpty)
+        unplug()
+        connect()
+        #expect(asked.isEmpty)
+    }
+
+    @Test(arguments: [4, 5])
+    func leavesFirmwareThatDoesNotSayItsLayerAlone(protocolVersion: Int) {
+        connect()
+        rest(on: 4)
+        unplug()
+        connect(on: nil, protocolVersion: protocolVersion)
+        scheduler.advance(by: .seconds(60))
+        model.handle(KeyEvent(key: layerKey, isDown: true))
+        rest(on: 1)
+        release(layerKey)
+        rest(on: 0)
+        #expect(asked.isEmpty)
+    }
+
+    /// The layout of an older revision does not tell where the layers are now.
+    @Test func waitsForTheLayoutOfTheFlashedRevision() {
+        connect()
+        rest(on: 4)
+        unplug()
+        connect(revision: "newer")
+        scheduler.advance(by: .seconds(1))
+        #expect(asked.isEmpty)
+        rest(on: 3)
+        unplug()
+        connect()
+        #expect(asked == [4])
+    }
+
     /// The failure is told while the layer is being asked for.
     @Test func aFailureDoesNotLoseTheLayer() {
         connect()
@@ -202,7 +271,11 @@ final class BaseLayerMemoryTests {
         connect()
         #expect(asked == [4])
     }
+}
 
+// MARK: - With other layouts and settings
+
+extension BaseLayerMemoryTests {
     /// The layout of the last keyboard is still there when another one connects.
     @Test func keepsEachLayoutApart() {
         connect()

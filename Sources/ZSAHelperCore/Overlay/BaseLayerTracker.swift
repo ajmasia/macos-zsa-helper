@@ -9,7 +9,13 @@ final class BaseLayerTracker {
     var isSettling: Bool { task != nil }
 
     /// Nil until the keyboard rests on a layer.
-    private(set) var base: Int?
+    private(set) var base: Int? {
+        didSet {
+            if base != oldValue { isFirstBase = oldValue == nil && base != nil }
+        }
+    }
+    /// Found before seeing the keyboard change to it, so a key pressed since earlier may be holding it.
+    private var isFirstBase = false
 
     /// Layers that stay without being held but are never the base.
     var autoMouseLayers: Set<Int> = [] {
@@ -58,7 +64,9 @@ final class BaseLayerTracker {
     }
 
     func keyUp(_ key: MatrixPosition) {
-        pressed.remove(key)
+        let wasSeen = pressed.remove(key) != nil
+        // If it was the one holding the layer, it is about to be turned off.
+        if !wasSeen, isFirstBase { base = nil }
         settle()
     }
 
