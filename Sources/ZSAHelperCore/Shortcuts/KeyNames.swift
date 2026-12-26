@@ -44,6 +44,9 @@ public enum KeyNames {
         "volume_increment": "Vol +", "volume_decrement": "Vol −", "play_or_pause": "Play",
         "fastforward": "Next", "rewind": "Prev", "scan_next_track": "Next", "scan_previous_track": "Prev",
         "display_brightness_increment": "☀+", "display_brightness_decrement": "☀−",
+        "print_screen": "PrtSc", "scroll_lock": "ScrLk", "application": "Menu", "keypad_num_lock": "Num",
+        "left_alt": "Left Option", "left_gui": "Left Command",
+        "right_alt": "Right Option", "right_gui": "Right Command",
     ]
 
     /// How a person may write the ones that are not a letter.
@@ -58,6 +61,13 @@ public enum KeyNames {
         "↩": ["return", "enter"], "⎋": ["escape", "esc"], "⌫": ["delete", "backspace"], "⌦": ["delete"],
         "⇥": ["tab"], "←": ["left", "arrow"], "→": ["right", "arrow"], "↑": ["up", "arrow"], "↓": ["down", "arrow"],
         "↖": ["home"], "↘": ["end"], "⇞": ["page", "up"], "⇟": ["page", "down"], "⇪": ["caps", "lock"],
-        "⌅": ["enter"],
+        "⌅": ["enter", "keypad"],
+        "Vol +": ["volume", "up", "increment"], "Vol −": ["volume", "down", "decrement"],
+        "☀+": ["brightness", "up", "increment"], "☀−": ["brightness", "down", "decrement"],
+        "PrtSc": ["print", "screen"], "ScrLk": ["scroll", "lock"], "Menu": ["application"],
+        "Num": ["keypad", "lock"], "Next": ["track", "forward"], "Prev": ["previous", "track", "rewind"],
+        "Play": ["pause"],
+        "Keypad *": ["asterisk"], "Keypad +": ["plus"], "Keypad -": ["hyphen", "minus"], "Keypad /": ["slash"],
+        "Keypad .": ["period"], "Keypad =": ["equal"],
     ]
 }

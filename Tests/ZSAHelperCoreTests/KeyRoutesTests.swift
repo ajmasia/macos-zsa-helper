@@ -137,6 +137,54 @@ struct KeyRoutesTests {
         #expect(try route("f6", with: routes) != nil)
     }
 
+    @Test("Two layers away: a modifier of the one in the middle, and a longer way that is not chosen")
+    func twoLayersAway() throws {
+        func routes(base: [Int: Key]) -> KeyRoutes {
+            let layers: [[Int: Key]] = [
+                base,
+                [13: Key(tap: Action(code: "KC_LEFT_GUI")), 51: Key(tap: Action(code: "MO", layer: 2))],
+                [
+                    13: Key(tap: Action(code: "KC_X")), 38: Key(tap: Action(code: "KC_F5")),
+                    42: Key(tap: Action(code: "KC_H", modifiers: .command)),
+                ],
+            ]
+            return KeyRoutes(layout: Layout(
+                id: RevisionID(layout: "a", revision: "b")!, title: "Test",
+                layers: layers.enumerated().map { index, keys in
+                    let all = (0..<Layout.keyCount).map { keys[$0] ?? Key() }
+                    return .init(index: index, title: "L\(index)", color: nil, keys: all)
+                }, navigators: []
+            ), base: 0)
+        }
+        #expect(try route("shift f5", with: routes(base: Self.base)) == "Space + ↩ + S + H")
+        #expect(try route("cmd h", with: routes(base: Self.base)) == "A + H")
+        let name = VoyagerGeometry.name(ofKey: 13)
+        let middleOnly = routes(base: Self.base.filter { $0.key != 13 })
+        #expect(try route("cmd f5", with: middleOnly) == "Space + \(name) + ↩ + H")
+    }
+
+    @Test("Keys that only Karabiner takes: a modifier alone and several at once")
+    func onlyKarabiner() {
+        let routes = Self.routes()
+        #expect(routes.route(for: KeyCombination([], "Right Command"), anySide: false) == "hold ;")
+        #expect(routes.route(for: KeyCombination([], "A + H"), anySide: false) == "A and H at once")
+        #expect(routes.route(for: KeyCombination(.shift, "A + H"), anySide: false) == "S + A and H at once")
+        #expect(routes.route(for: KeyCombination([], "A + F5"), anySide: false) == nil)
+    }
+
+    @Test("The names of Karabiner are those of the layout, and are found by their words", arguments: [
+        ("print_screen", "KC_PSCR", "print"), ("scroll_lock", "KC_SCRL", "scroll"),
+        ("application", "KC_APP", "application"), ("keypad_num_lock", "KC_NUM_LOCK", "lock"),
+        ("volume_increment", "KC_AUDIO_VOL_UP", "volume"), ("display_brightness_increment", "KC_BRIU", "brightness"),
+        ("keypad_asterisk", "KC_KP_ASTERISK", "asterisk"),
+    ])
+    func karabinerNames(name: String, code: String, word: String) {
+        let keys = KeyCombination(.command, KeyNames.karabiner(name))
+        let routes = Self.routes(base: Self.base.merging([20: Key(tap: Action(code: code))]) { $1 })
+        #expect(routes.route(for: keys, anySide: false)?.hasPrefix("A + ") == true)
+        #expect(ShortcutItem(name: "Test", keys: keys).matches(word))
+    }
+
     @Test("What the layout cannot type has no keys", arguments: ["f5", "fn h", "ctrl h", "right alt h"])
     func none(written: String) throws {
         #expect(try route(written) == nil)

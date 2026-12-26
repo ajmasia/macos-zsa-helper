@@ -15,8 +15,8 @@ public struct KeyRoutes: Equatable, Sendable {
     private struct Holder: Equatable {
         let key: Int
         let modifiers: KeyCombination.Modifiers
-        /// It has to be held before the ones that turn on the layer.
-        let isBefore: Bool
+        /// How many of the keys that turn on the layer are held before this one.
+        let after: Int
     }
 
     /// A layer that is on while some keys are held, none for the base one.
@@ -24,6 +24,20 @@ public struct KeyRoutes: Equatable, Sendable {
         let held: [Int]
         var presses: [String: [Press]] = [:]
         var holders: [Holder] = []
+
+        func presses(for key: String) -> [Press] {
+            presses[key] ?? together(key).map { [$0] } ?? []
+        }
+
+        /// The keys of `J + K`, which Karabiner takes at once.
+        private func together(_ key: String) -> Press? {
+            let parts = key.split(separator: " + ").map(String.init)
+            let keys = parts.compactMap { part in
+                presses[part]?.first { $0.how == .tap && $0.sends.modifiers.isEmpty }?.keys[0]
+            }
+            guard parts.count > 1, Set(keys).count == parts.count else { return nil }
+            return Press(keys: keys, how: .combo, sends: KeyCombination([], key))
+        }
     }
 
     private let names: [String]
@@ -34,11 +48,12 @@ public struct KeyRoutes: Equatable, Sendable {
         for (active, held) in Self.layers(of: layout, base: base) {
             places.append(Self.place(on: active, held: held, layout: layout))
         }
-        // A modifier of the base layer goes on when another layer is turned on after it.
-        guard let first = places.first else { return }
-        for index in places.indices.dropFirst() {
-            places[index].holders += first.holders.map {
-                Holder(key: $0.key, modifiers: $0.modifiers, isBefore: true)
+        // A modifier goes on when another layer is turned on after it.
+        let own = places
+        for index in places.indices {
+            let held = places[index].held
+            for count in held.indices {
+                places[index].holders += own.first { $0.held == Array(held.prefix(count)) }?.holders ?? []
             }
         }
     }
@@ -55,15 +70,15 @@ public struct KeyRoutes: Equatable, Sendable {
     private func best(for wanted: KeyCombination, anySide: Bool) -> String? {
         var best: (cost: Double, text: String)?
         for place in places {
-            for press in place.presses[wanted.key] ?? [] where place.held.allSatisfy({ !press.keys.contains($0) }) {
+            for press in place.presses(for: wanted.key) where place.held.allSatisfy({ !press.keys.contains($0) }) {
                 let sent = anySide ? press.sends.modifiers.anySide : press.sends.modifiers
                 guard sent.isSubset(of: wanted.modifiers) else { continue }
                 let holders = place.holders.filter { !press.keys.contains($0.key) && !place.held.contains($0.key) }
                 guard let chosen = Self.fewest(
                     of: holders, for: wanted.modifiers, missing: wanted.modifiers.subtracting(sent),
-                    anySide: anySide, press: press
+                    anySide: anySide, cost: { Self.cost(of: $0, press: press, layerKeys: place.held.count) }
                 ) else { continue }
-                let cost = Self.cost(of: chosen, press: press) + Double(place.held.count)
+                let cost = Self.cost(of: chosen, press: press, layerKeys: place.held.count)
                 if cost < best?.cost ?? .infinity {
                     best = (cost, text(holding: chosen, and: place.held, press: press))
                 }
@@ -75,7 +90,7 @@ public struct KeyRoutes: Equatable, Sendable {
     /// The keys that hold the missing modifiers and no other than the wanted ones. Nil when there are none.
     private static func fewest(
         of holders: [Holder], for wanted: KeyCombination.Modifiers, missing: KeyCombination.Modifiers,
-        anySide: Bool, press: Press
+        anySide: Bool, cost: ([Holder]) -> Double
     ) -> [Holder]? {
         guard !missing.isEmpty else { return [] }
         var best: [Holder]?
@@ -85,33 +100,35 @@ public struct KeyRoutes: Equatable, Sendable {
             guard modifiers.isSubset(of: wanted), modifiers.contains(missing.first) else { continue }
             guard let others = fewest(
                 of: holders.filter { $0.key != holder.key }, for: wanted, missing: missing.subtracting(modifiers),
-                anySide: anySide, press: press
+                anySide: anySide, cost: cost
             ) else { continue }
             let group = [holder] + others
-            if cost(of: group, press: press) < best.map({ cost(of: $0, press: press) }) ?? .infinity { best = group }
+            if cost(group) < best.map(cost) ?? .infinity { best = group }
         }
         return best
     }
 
     /// The number of keys. With as many, a combo goes first, as it was made for that. Then it is easier to tap, and
     /// to hold a modifier with the other hand.
-    private static func cost(of holders: [Holder], press: Press) -> Double {
+    private static func cost(of holders: [Holder], press: Press, layerKeys: Int) -> Double {
         let isLeft = press.keys[0] < Layout.keyCount / 2
         let sameHand = holders.count { ($0.key < Layout.keyCount / 2) == isLeft }
-        let before = holders.count(where: \.isBefore)
+        let before = holders.count { $0.after < layerKeys }
         let how = switch press.how {
         // With something else held, it is no longer what it was made for.
         case .combo: holders.isEmpty ? -0.2 : 0.5
         case .tap: 0.0
         case .hold, .doubleTap, .tapHold: 0.5
         }
-        return Double(press.keys.count + holders.count) + how
+        return Double(press.keys.count + holders.count + layerKeys) + how
             + Double(sameHand) * 0.01 + Double(before) * 0.1
     }
 
     private func text(holding holders: [Holder], and held: [Int], press: Press) -> String {
         let inOrder = holders.sorted { $0.key < $1.key }
-        let keys = inOrder.filter(\.isBefore).map(\.key) + held + inOrder.filter { !$0.isBefore }.map(\.key)
+        let keys = (0...held.count).flatMap { count in
+            inOrder.filter { $0.after == count }.map(\.key) + held.dropFirst(count).prefix(1)
+        }
         let last = press.keys.map { names[$0] }
         let end = switch press.how {
         case .tap: last[0]
@@ -154,7 +171,7 @@ public struct KeyRoutes: Equatable, Sendable {
     private static func place(on active: Set<Int>, held: [Int], layout: Layout) -> Place {
         var place = Place(held: held)
         func add(_ action: Layout.Action?, keys: [Int], how: How) {
-            guard let sends = action?.combination else { return }
+            guard let sends = action?.combination ?? action?.modifierAlone else { return }
             place.presses[sends.key, default: []].append(Press(keys: keys, how: how, sends: sends))
         }
         for index in 0..<Layout.keyCount where !held.contains(index) {
@@ -165,7 +182,7 @@ public struct KeyRoutes: Equatable, Sendable {
             add(key.tapHold, keys: [index], how: .tapHold)
             // Held, it is what it does when held.
             if let modifiers = (key.hold ?? key.tap)?.heldModifiers {
-                place.holders.append(Holder(key: index, modifiers: modifiers, isBefore: false))
+                place.holders.append(Holder(key: index, modifiers: modifiers, after: held.count))
             }
         }
         for combo in layout.combos ?? [] where combo.layer == active.max() {
@@ -203,6 +220,22 @@ extension Layout.Action {
         }
         guard let label = KeycodeLabels.keys[code] else { return nil }
         return KeyCombination(sentModifiers, Self.shortcutNames[label] ?? label).withoutShiftedSymbol
+    }
+
+    /// A modifier as a key of its own, as Karabiner can take it.
+    fileprivate var modifierAlone: KeyCombination? {
+        let key: String? = switch code {
+        case "KC_LEFT_CTRL", "KC_LCTL": "Left Control"
+        case "KC_LEFT_SHIFT", "KC_LSFT": "Left Shift"
+        case "KC_LEFT_ALT", "KC_LALT": "Left Option"
+        case "KC_LEFT_GUI", "KC_LGUI": "Left Command"
+        case "KC_RIGHT_CTRL", "KC_RCTL": "Right Control"
+        case "KC_RIGHT_SHIFT", "KC_RSFT": "Right Shift"
+        case "KC_RIGHT_ALT", "KC_RALT": "Right Option"
+        case "KC_RIGHT_GUI", "KC_RGUI": "Right Command"
+        default: nil
+        }
+        return key.map { KeyCombination(sentModifiers, $0) }
     }
 
     /// What it holds while it is pressed, for a key that is only a modifier.
