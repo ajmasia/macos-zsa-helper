@@ -209,7 +209,7 @@ the details of the keyboard and its layout.
 
 **Known limitations:**
 
-- The keys of the Voyager for a shortcut do not count layers that stay on by themselves, nor `fn`, which Oryx does not
+- The keys of the Voyager for a shortcut do not count layers that stay on by themselves or are only for the next key, nor `fn`, which Oryx does not
   have. When two ways are as short, only one is shown.
 - The list of shortcuts does not say when one of Karabiner only works with some keyboards or apps.
 - Labels assume a US keyboard layout in macOS.

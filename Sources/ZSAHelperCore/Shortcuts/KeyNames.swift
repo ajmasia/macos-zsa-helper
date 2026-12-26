@@ -36,15 +36,21 @@ public enum KeyNames {
         "spacebar": "Space", "left_arrow": "←", "right_arrow": "→", "up_arrow": "↑", "down_arrow": "↓",
         "home": "↖", "end": "↘", "page_up": "⇞", "page_down": "⇟", "caps_lock": "⇪", "keypad_enter": "⌅",
         "hyphen": "-", "equal_sign": "=", "open_bracket": "[", "close_bracket": "]", "backslash": "\\",
-        "non_us_pound": "#", "semicolon": ";", "quote": "'", "grave_accent_and_tilde": "`", "comma": ",",
+        "non_us_pound": "Non-US #", "semicolon": ";", "quote": "'", "grave_accent_and_tilde": "`", "comma": ",",
         "period": ".", "slash": "/", "non_us_backslash": "§",
+        "keypad_asterisk": "Keypad *", "keypad_plus": "Keypad +", "keypad_hyphen": "Keypad -",
+        "keypad_slash": "Keypad /", "keypad_period": "Keypad .", "keypad_equal_sign": "Keypad =",
+        // As the overlay calls them.
+        "volume_increment": "Vol +", "volume_decrement": "Vol −", "play_or_pause": "Play",
+        "fastforward": "Next", "rewind": "Prev", "scan_next_track": "Next", "scan_previous_track": "Prev",
+        "display_brightness_increment": "☀+", "display_brightness_decrement": "☀−",
     ]
 
     /// How a person may write the ones that are not a letter.
     static let written = [
         "space": "Space", "return": "↩", "enter": "↩", "escape": "⎋", "esc": "⎋", "tab": "⇥",
         "delete": "⌫", "backspace": "⌫", "left": "←", "right": "→", "up": "↑", "down": "↓",
-        "home": "↖", "end": "↘", "pageup": "⇞", "pagedown": "⇟",
+        "home": "↖", "end": "↘", "pageup": "⇞", "pagedown": "⇟", "insert": "Insert",
     ]
 
     /// Other ways of calling them in a search.

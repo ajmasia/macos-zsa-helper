@@ -9,7 +9,7 @@ public struct KeyRoutes: Equatable, Sendable {
     }
 
     private enum How {
-        case tap, hold, doubleTap, combo
+        case tap, hold, doubleTap, tapHold, combo
     }
 
     private struct Holder: Equatable {
@@ -31,8 +31,8 @@ public struct KeyRoutes: Equatable, Sendable {
 
     public init(layout: Layout, base: Int) {
         names = (0..<Layout.keyCount).map { layout.keyName($0, base: base) }
-        for (layer, held) in Self.layers(of: layout, base: base) {
-            places.append(Self.place(on: layer, held: held, layout: layout, base: base))
+        for (active, held) in Self.layers(of: layout, base: base) {
+            places.append(Self.place(on: active, held: held, layout: layout))
         }
         // A modifier of the base layer goes on when another layer is turned on after it.
         guard let first = places.first else { return }
@@ -47,8 +47,9 @@ public struct KeyRoutes: Equatable, Sendable {
     ///
     /// - Parameter anySide: whether the right modifiers are as good as the left ones, as in macOS.
     public func route(for wanted: KeyCombination, anySide: Bool) -> String? {
+        let wanted = wanted.withoutShiftedSymbol
         // The left ones first: Karabiner may give the right ones another use.
-        best(for: wanted, anySide: false) ?? (anySide ? best(for: wanted, anySide: true) : nil)
+        return best(for: wanted, anySide: false) ?? (anySide ? best(for: wanted, anySide: true) : nil)
     }
 
     private func best(for wanted: KeyCombination, anySide: Bool) -> String? {
@@ -59,7 +60,8 @@ public struct KeyRoutes: Equatable, Sendable {
                 guard sent.isSubset(of: wanted.modifiers) else { continue }
                 let holders = place.holders.filter { !press.keys.contains($0.key) && !place.held.contains($0.key) }
                 guard let chosen = Self.fewest(
-                    of: holders, for: wanted.modifiers.subtracting(sent), anySide: anySide, press: press
+                    of: holders, for: wanted.modifiers, missing: wanted.modifiers.subtracting(sent),
+                    anySide: anySide, press: press
                 ) else { continue }
                 let cost = Self.cost(of: chosen, press: press) + Double(place.held.count)
                 if cost < best?.cost ?? .infinity {
@@ -70,19 +72,20 @@ public struct KeyRoutes: Equatable, Sendable {
         return best?.text
     }
 
-    /// The keys that hold exactly these modifiers. Nil when there are none.
+    /// The keys that hold the missing modifiers and no other than the wanted ones. Nil when there are none.
     private static func fewest(
-        of holders: [Holder], for wanted: KeyCombination.Modifiers, anySide: Bool, press: Press
+        of holders: [Holder], for wanted: KeyCombination.Modifiers, missing: KeyCombination.Modifiers,
+        anySide: Bool, press: Press
     ) -> [Holder]? {
-        guard !wanted.isEmpty else { return [] }
+        guard !missing.isEmpty else { return [] }
         var best: [Holder]?
         for holder in holders {
             let modifiers = anySide ? holder.modifiers.anySide : holder.modifiers
             // Each one starts with the first that is missing, so that no group is tried twice.
-            guard modifiers.isSubset(of: wanted), modifiers.contains(wanted.first) else { continue }
+            guard modifiers.isSubset(of: wanted), modifiers.contains(missing.first) else { continue }
             guard let others = fewest(
-                of: holders.filter { $0.key != holder.key }, for: wanted.subtracting(modifiers), anySide: anySide,
-                press: press
+                of: holders.filter { $0.key != holder.key }, for: wanted, missing: missing.subtracting(modifiers),
+                anySide: anySide, press: press
             ) else { continue }
             let group = [holder] + others
             if cost(of: group, press: press) < best.map({ cost(of: $0, press: press) }) ?? .infinity { best = group }
@@ -100,7 +103,7 @@ public struct KeyRoutes: Equatable, Sendable {
         // With something else held, it is no longer what it was made for.
         case .combo: holders.isEmpty ? -0.2 : 0.5
         case .tap: 0.0
-        case .hold, .doubleTap: 0.5
+        case .hold, .doubleTap, .tapHold: 0.5
         }
         return Double(press.keys.count + holders.count) + how
             + Double(sameHand) * 0.01 + Double(before) * 0.1
@@ -114,6 +117,7 @@ public struct KeyRoutes: Equatable, Sendable {
         case .tap: last[0]
         case .hold: "hold \(last[0])"
         case .doubleTap: "\(last[0]) twice"
+        case .tapHold: "\(last[0]) twice, holding it"
         case .combo: "\(last.joined(separator: " and ")) at once"
         }
         return (keys.map { names[$0] } + [end]).joined(separator: " + ")
@@ -121,45 +125,52 @@ public struct KeyRoutes: Equatable, Sendable {
 
     // MARK: Reading the layout
 
-    /// The layers that can be on while keys are held, with the fewest keys. The ones that stay on by themselves
-    /// change what the whole keyboard does, so they are not a way of pressing a shortcut.
-    private static func layers(of layout: Layout, base: Int) -> [(layer: Int, held: [Int])] {
-        var found = [(layer: base, held: [Int]())]
+    /// The layers that can be on while keys are held, with every way of turning them on that takes the fewest. The
+    /// ones that stay on by themselves change what the whole keyboard does, so they are not a way of pressing a
+    /// shortcut.
+    private static func layers(of layout: Layout, base: Int) -> [(active: Set<Int>, held: [Int])] {
+        var found = [(active: Set([base, layout.layers.first?.index ?? base]), held: [Int]())]
         var next = 0
         while next < found.count {
-            let (layer, held) = found[next]
+            let (active, held) = found[next]
             next += 1
             guard held.count < 2 else { continue }
             for index in 0..<Layout.keyCount where !held.contains(index) {
-                let key = layout.effectiveKey(index, onLayer: layer, base: base)?.key
+                let key = layout.key(index, onLayers: active)
                 for action in [key?.hold, key?.tap] {
                     guard let action, ["MO", "LT", "TT"].contains(action.code), let target = action.layer,
-                          layout.layer(target) != nil, !found.contains(where: { $0.layer == target })
+                          layout.layer(target) != nil, !active.contains(target)
                     else { continue }
-                    found.append((target, held + [index]))
+                    let turnedOn = active.union([target])
+                    guard !found.contains(where: { $0.active == turnedOn && $0.held.count <= held.count })
+                    else { continue }
+                    found.append((turnedOn, held + [index]))
                 }
             }
         }
         return found
     }
 
-    private static func place(on layer: Int, held: [Int], layout: Layout, base: Int) -> Place {
+    private static func place(on active: Set<Int>, held: [Int], layout: Layout) -> Place {
         var place = Place(held: held)
         func add(_ action: Layout.Action?, keys: [Int], how: How) {
             guard let sends = action?.combination else { return }
             place.presses[sends.key, default: []].append(Press(keys: keys, how: how, sends: sends))
         }
         for index in 0..<Layout.keyCount where !held.contains(index) {
-            guard let key = layout.effectiveKey(index, onLayer: layer, base: base)?.key else { continue }
+            guard let key = layout.key(index, onLayers: active) else { continue }
             add(key.tap, keys: [index], how: .tap)
             add(key.hold, keys: [index], how: .hold)
             add(key.doubleTap, keys: [index], how: .doubleTap)
+            add(key.tapHold, keys: [index], how: .tapHold)
             // Held, it is what it does when held.
             if let modifiers = (key.hold ?? key.tap)?.heldModifiers {
                 place.holders.append(Holder(key: index, modifiers: modifiers, isBefore: false))
             }
         }
-        for combo in layout.combos ?? [] where combo.layer == layer { add(combo.action, keys: combo.keys, how: .combo) }
+        for combo in layout.combos ?? [] where combo.layer == active.max() {
+            add(combo.action, keys: combo.keys, how: .combo)
+        }
         return place
     }
 }
@@ -182,13 +193,16 @@ extension Layout {
 extension Layout.Action {
     /// The combination it sends. Nil for what is not a key, such as a layer or a modifier on its own.
     fileprivate var combination: KeyCombination? {
-        // The shortcuts tell the keypad from the numbers.
-        guard code.wholeMatch(of: /KC_(KP_.*|P\d|PMNS|PEQL|PDOT|PSLS|PAST|PPLS|PENT)/) == nil,
-              let label = KeycodeLabels.keys[code]
-        else { return nil }
-        let modifiers = sentModifiers
-        if let key = Self.shifted[label] { return KeyCombination(modifiers.union(.shift), key) }
-        return KeyCombination(modifiers, Self.shortcutNames[label] ?? label)
+        // Where they are depends on the country of the keyboard.
+        guard !code.contains("NONUS") else { return nil }
+        let keypad = code.firstMatch(of: /^KC_(?:KP_|P(?=\d$))(.+)$/).map { String($0.output.1) }
+            ?? Self.shortKeypad[code]
+        if let keypad {
+            let key = keypad == "ENTER" ? "⌅" : "Keypad \(Self.keypadSymbols[keypad] ?? keypad)"
+            return KeyCombination(sentModifiers, key)
+        }
+        guard let label = KeycodeLabels.keys[code] else { return nil }
+        return KeyCombination(sentModifiers, Self.shortcutNames[label] ?? label).withoutShiftedSymbol
     }
 
     /// What it holds while it is pressed, for a key that is only a modifier.
@@ -204,9 +218,22 @@ extension Layout.Action {
         case "KC_RIGHT_GUI", "KC_RGUI": .rightCommand
         case "KC_MEH", "MEH_T": [.control, .option, .shift]
         case "KC_HYPR", "ALL_T", "HYPR_T": [.control, .option, .shift, .command]
+        // For one key when it is tapped, but also a modifier like the others when it is held.
+        case "OSM": oneShot
         default: nil
         }
         return own.map { $0.union(sentModifiers) }
+    }
+
+    /// From a QMK expression such as `MOD_RALT` or `MOD_LCTL | MOD_LSFT`.
+    private var oneShot: KeyCombination.Modifiers? {
+        let bits: [String: KeyCombination.Modifiers] = [
+            "MOD_LCTL": .control, "MOD_LSFT": .shift, "MOD_LALT": .option, "MOD_LGUI": .command,
+            "MOD_RCTL": .rightControl, "MOD_RSFT": .rightShift, "MOD_RALT": .rightOption, "MOD_RGUI": .rightCommand,
+            "MOD_MEH": [.control, .option, .shift], "MOD_HYPR": [.control, .option, .shift, .command],
+        ]
+        let held = (modifier ?? "").matches(of: /MOD_[A-Z]+/).compactMap { bits[String($0.output)] }
+        return held.isEmpty ? nil : KeyCombination.Modifiers(held)
     }
 
     private var sentModifiers: KeyCombination.Modifiers {
@@ -222,12 +249,15 @@ extension Layout.Action {
     /// The overlay writes them in another way.
     private static let shortcutNames = [
         "Esc": "⎋", "␣": "Space", "Del": "⌦", "Home": "↖", "End": "↘", "PgUp": "⇞", "PgDn": "⇟", "Caps": "⇪",
+        "Ins": "Insert",
     ]
 
-    /// The key of each symbol that is typed with Shift.
-    private static let shifted = [
-        "~": "`", "!": "1", "@": "2", "#": "3", "$": "4", "%": "5", "^": "6", "&": "7", "*": "8", "(": "9", ")": "0",
-        "_": "-", "+": "=", "{": "[", "}": "]", "|": "\\", ":": ";", "\"": "'", "<": ",", ">": ".", "?": "/",
+    private static let shortKeypad = [
+        "KC_PMNS": "MINUS", "KC_PEQL": "EQUAL", "KC_PDOT": "DOT", "KC_PSLS": "SLASH", "KC_PAST": "ASTERISK",
+        "KC_PPLS": "PLUS", "KC_PENT": "ENTER",
+    ]
+    private static let keypadSymbols = [
+        "MINUS": "-", "EQUAL": "=", "DOT": ".", "SLASH": "/", "ASTERISK": "*", "PLUS": "+",
     ]
 }
 

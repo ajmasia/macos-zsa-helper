@@ -65,6 +65,76 @@ struct KeyRoutesTests {
     func shiftedSymbols() throws {
         let routes = Self.routes(base: Self.base.merging([3: Key(tap: Action(code: "KC_QUES"))]) { $1 })
         #expect(try route("cmd shift /", with: routes) == "A + ?")
+        #expect(try route("cmd ?", with: routes) == "A + ?")
+    }
+
+    @Test("Every way into a layer counts, as one of them may be on the key that is needed")
+    func twoWaysIn() throws {
+        let layerKey = Key(tap: Action(code: "KC_BSPC"), hold: Action(code: "MO", layer: 1))
+        let routes = Self.routes(base: Self.base.merging([50: layerKey]) { $1 })
+        #expect(try route("left", with: routes) == "Space + H")
+        #expect(try route("cmd space", with: routes) == "A + Space")
+        // On that layer, Space is transparent only for the one who holds the other key.
+        let combo = Self.routes(base: Self.base.merging([50: layerKey]) { $1 }, combos: [
+            Layout.Combo(keys: [24, 38], layer: 1, action: Action(code: "KC_F20")),
+        ])
+        #expect(try route("f20", with: combo) == "⌫ + Space and H at once")
+    }
+
+    @Test("The fewest keys are chosen, wherever they are")
+    func fewest() throws {
+        let both = Key(tap: Action(code: "KC_D"), hold: Action(code: "KC_LEFT_GUI", modifiers: .shift))
+        let direct = Key(tap: Action(code: "KC_H", modifiers: [.command, .shift]))
+        #expect(try route("cmd shift h", with: Self.routes(base: Self.base.merging([15: both]) { $1 })) == "D + H")
+        #expect(try route("cmd shift h", with: Self.routes(
+            base: Self.base.merging([15: both, 20: direct]) { $1 }
+        )) == "⇧⌘H")
+    }
+
+    @Test("A combo made for a shortcut goes before a modifier and a key")
+    func comboFirst() throws {
+        let combo = Layout.Combo(keys: [1, 2], layer: 0, action: Action(code: "KC_H", modifiers: .command))
+        #expect(try route("cmd h", with: Self.routes(combos: [combo])) == "1 and 2 at once")
+        #expect(try route("cmd shift h", with: Self.routes(combos: [combo])) == "A + S + H")
+    }
+
+    @Test("Other keys are called as in the shortcuts", arguments: [
+        ("KC_INSERT", "Insert"), ("KC_AUDIO_VOL_UP", "Vol +"), ("KC_KP_1", "Keypad 1"), ("KC_P1", "Keypad 1"),
+        ("KC_KP_ASTERISK", "Keypad *"), ("KC_PPLS", "Keypad +"), ("KC_PENT", "⌅"), ("KC_PAUSE", "Pause"),
+    ])
+    func names(code: String, key: String) {
+        let routes = Self.routes(base: Self.base.merging([20: Key(tap: Action(code: code))]) { $1 })
+        #expect(routes.route(for: KeyCombination(.command, key), anySide: false)?.hasPrefix("A + ") == true)
+    }
+
+    @Test("One-shot modifiers, keys tapped and held, and modifiers that overlap")
+    func moreActions() throws {
+        let routes = Self.routes(base: Self.base.merging([
+            20: Key(tap: Action(code: "OSM", modifier: "MOD_LCTL | MOD_LSFT")),
+            21: Key(tap: Action(code: "KC_C"), tapHold: Action(code: "KC_F15")),
+            22: Key(tap: Action(code: "KC_LCBR")),
+        ]) { $1 })
+        #expect(try route("ctrl shift c", with: routes) == "1×⌃⇧ + C")
+        #expect(try route("f15", with: routes) == "C twice, holding it")
+        #expect(try route("ctrl shift [", with: routes) == "1×⌃⇧ + {")
+    }
+
+    @Test("A key of a lower layer does nothing under a higher one that has it")
+    func nestedLayers() throws {
+        func layer(_ index: Int, _ keys: [Int: Key]) -> Layout.Layer {
+            .init(index: index, title: "L\(index)", color: nil, keys: (0..<Layout.keyCount).map { keys[$0] ?? Key() })
+        }
+        let routes = KeyRoutes(layout: Layout(id: RevisionID(layout: "a", revision: "b")!, title: "Test", layers: [
+            layer(0, [0: Key(tap: Action(code: "KC_A"), hold: Action(code: "MO", layer: 2))]),
+            layer(1, [5: Key(tap: Action(code: "KC_F5")), 6: Key(tap: Action(code: "KC_F6"))]),
+            layer(2, [
+                1: Key(tap: Action(code: "KC_B"), hold: Action(code: "MO", layer: 1)),
+                5: Key(tap: Action(code: "KC_F9")),
+            ]),
+        ], navigators: []), base: 0)
+        #expect(try route("f9", with: routes) != nil)
+        #expect(try route("f5", with: routes) == nil)
+        #expect(try route("f6", with: routes) != nil)
     }
 
     @Test("What the layout cannot type has no keys", arguments: ["f5", "fn h", "ctrl h", "right alt h"])
@@ -154,5 +224,24 @@ struct ComboTests {
             #expect(failures == 0)
             #expect(sources.contents.withLock { $0.downloads } == 1)
         }
+    }
+
+    @MainActor
+    @Test("They are asked for again when the network returns")
+    func networkReturns() async throws {
+        let id = try #require(RevisionID(layout: "aOa9o", revision: "nlzDl9"))
+        let sources = FakeSources(.init(cache: [id: try Fixture.keymapp.data]))
+        let layout = CurrentLayout(loader: sources.loader)
+        layout.keyboardRuns(.oryx(layoutID: "aOa9o", revisionID: "nlzDl9"))
+        await layout.task?.value
+        #expect(layout.state.layout?.combos == nil)
+        let online = try Fixture.oryx.data
+        sources.contents.withLock { $0.oryx = online }
+        layout.networkReturned()
+        await layout.task?.value
+        #expect(layout.state.layout?.combos == [])
+        layout.networkReturned()
+        await layout.task?.value
+        #expect(sources.contents.withLock { $0.downloads } == 2)
     }
 }

@@ -78,6 +78,18 @@ public struct KeyCombination: Hashable, Sendable {
         return parts.joined(separator: parts.dropLast().allSatisfy { $0.count == 1 } ? "" : " ")
     }
 
+    /// With the key as it is without Shift: `⌘?` is `⇧⌘/`.
+    var withoutShiftedSymbol: KeyCombination {
+        guard let plain = Self.shifted[key] else { return self }
+        // A right Shift is as good.
+        return KeyCombination(modifiers.contains(.rightShift) ? modifiers : modifiers.union(.shift), plain)
+    }
+
+    private static let shifted = [
+        "~": "`", "!": "1", "@": "2", "#": "3", "$": "4", "%": "5", "^": "6", "&": "7", "*": "8", "(": "9", ")": "0",
+        "_": "-", "+": "=", "{": "[", "}": "]", "|": "\\", ":": ";", "\"": "'", "<": ",", ">": ".", "?": "/",
+    ]
+
     var anySide: KeyCombination { KeyCombination(modifiers.anySide, key) }
 
     /// Whether these are its symbols, in any order, or some of them: `⌘⇧4`, `⌃⌥`, `fn⌃←`.
