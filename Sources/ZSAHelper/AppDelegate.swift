@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let overlay = OverlayModel()
     private let overlayPanel = OverlayPanel()
     private let activeLayer = ActiveLayerName()
+    private let baseLayerMemory = BaseLayerMemory()
     private let settings = SettingsModel()
     private lazy var settingsWindow = SettingsWindow(model: settings) { [weak self] in self?.returnFocus() }
     private lazy var pinShortcut = GlobalShortcut { [overlay] in overlay.togglePin() }
@@ -32,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.mainMenu = .settings(target: self, open: #selector(openSettings))
         settings.onChange = { [weak self] in self?.applySettings() }
         settings.onRecording = { [weak self] in self?.registerShortcut() }
+        baseLayerMemory.onReturn = { [connection] in connection.moveToLayer($0) }
         activeLayer.onChange = { [weak self] in self?.updateMenuBar() }
         // Password fields turn on this protection of macOS, which is the same for every app.
         overlay.isTypingPassword = { IsSecureEventInputEnabled() }
@@ -70,6 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func update() {
         overlay.update(status: connection.status, layout: layout.state)
+        baseLayerMemory.update(status: connection.status, layout: layout.state, resting: overlay.restingLayer)
         updateDetails()
         updateMenuBar()
     }
@@ -90,6 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let settings = settings.settings
         overlayPanel.apply(settings)
         overlay.settings = settings
+        baseLayerMemory.isOn = settings.bringsBackBaseLayer
         registerShortcut()
         updateMenuBar()
         updateDetails()
@@ -120,6 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func updateOverlay() {
         overlayPanel.show(overlay.content, pressedKeys: overlay.pressedKeys, isVisible: overlay.isVisible)
         settings.isPinned = overlay.isPinned
+        baseLayerMemory.update(status: connection.status, layout: layout.state, resting: overlay.restingLayer)
         updateDetails()
     }
 
