@@ -7,6 +7,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-26
+
+### Added
+
+- With Homebrew, the `zsa-helper` command puts the app in the Applications folder, so that it is among the other apps and
+  Spotlight finds it, and updates it there. `zsa-helper remove` takes it away.
+
+### Fixed
+
+- *Open at login* failed with "Operation not permitted" once the app was in another folder, as after installing it
+  another way.
+
 ## [0.1.0] - 2026-12-26
 
 First release, with the features of [version 0.6.0 of the GNOME extension][gnome] adapted to macOS.
@@ -49,5 +61,6 @@ An unofficial project, not affiliated with ZSA Technology Labs.
 - Installation from the repository, with one command, or with Homebrew.
 
 [gnome]: https://github.com/ajmasia/gnome-shell-extension-zsa-helper
-[Unreleased]: https://github.com/ajmasia/macos-zsa-helper/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ajmasia/macos-zsa-helper/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ajmasia/macos-zsa-helper/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ajmasia/macos-zsa-helper/releases/tag/v0.1.0
