@@ -64,6 +64,20 @@ extension OverlayModelTests {
         #expect(model.pressedKeys.isEmpty)
     }
 
+    @Test func doesNotLightUpWhatIsTypedInAPasswordField() {
+        var isTypingPassword = true
+        model.isTypingPassword = { isTypingPassword }
+        rest(on: 0)
+        model.togglePin()
+        press(VoyagerGeometry.keys[7].matrix)
+        #expect(model.pressedKeys.isEmpty)
+        #expect(model.isVisible)
+        release(VoyagerGeometry.keys[7].matrix)
+        isTypingPassword = false
+        press(VoyagerGeometry.keys[8].matrix)
+        #expect(model.pressedKeys == [8])
+    }
+
     @Test func canBeSwitchedOff() {
         rest(on: 0)
         model.togglePin()

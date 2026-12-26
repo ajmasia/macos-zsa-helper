@@ -1,4 +1,5 @@
 import AppKit
+import Carbon
 import Network
 import os
 import ZSAHelperCore
@@ -32,6 +33,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settings.onChange = { [weak self] in self?.applySettings() }
         settings.onRecording = { [weak self] in self?.registerShortcut() }
         activeLayer.onChange = { [weak self] in self?.updateMenuBar() }
+        // Password fields turn on this protection of macOS, which is the same for every app.
+        overlay.isTypingPassword = { IsSecureEventInputEnabled() }
         overlay.onChange = { [weak self] in self?.updateOverlay() }
         layout.onChange = { [weak self] in
             self?.logLayout()

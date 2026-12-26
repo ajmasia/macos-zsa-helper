@@ -14,6 +14,9 @@ public final class OverlayModel {
     /// Called when `content`, `pressedKeys`, `isVisible`, `isPinned` or `currentBase` change.
     public var onChange: (@MainActor () -> Void)?
 
+    /// Asked for on each key press: what is typed in a password field does not light up.
+    public var isTypingPassword: @MainActor () -> Bool = { false }
+
     /// It does not change while the overlay hides, so the base layer never flashes before it goes.
     public private(set) var content = Content.message("")
     /// The keys to light up, as indexes of `VoyagerGeometry.keys`. Only while the overlay is visible.
@@ -133,7 +136,7 @@ public final class OverlayModel {
     private func refresh() {
         let newContent = visibility.isVisible && !visibility.isLeaving ? currentContent : content
         let newBase: Int? = if case .layer(let layer) = currentContent { layer.base } else { nil }
-        let newPressed = visibility.isVisible && settings.lightsUpPressedKeys
+        let newPressed = visibility.isVisible && settings.lightsUpPressedKeys && !isTypingPassword()
             ? Set(baseLayer.pressed.compactMap(VoyagerGeometry.index)) : []
         guard newContent != content || visibility.isVisible != isVisible || visibility.isPinned != isPinned
                 || newBase != currentBase || newPressed != pressedKeys

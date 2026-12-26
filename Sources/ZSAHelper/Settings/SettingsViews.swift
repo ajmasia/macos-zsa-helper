@@ -158,7 +158,10 @@ struct AppearanceSettings: View {
             } header: {
                 Text("Overlay")
             } footer: {
-                Text("The overlay stays on screen while you change it, and never grows beyond the screen.")
+                Text("""
+                    The overlay stays on screen while you change it, and never grows beyond the screen. Pressed keys \
+                    do not light up in password fields.
+                    """)
                     .foregroundStyle(.secondary)
             }
             Section {

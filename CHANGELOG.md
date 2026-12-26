@@ -30,6 +30,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   keyboard and its layout.
 - A key of the keyboard, chosen in the settings, shows for a moment a layer that never does on its own, such
   as the one the Navigator turns on.
-- The overlay lights up the keys while they are pressed, which can be switched off, shows a light on the Caps
-  Lock key while it is on, and draws the Navigator, lit up while its layer is on.
+- The overlay lights up the keys while they are pressed, except in password fields. This can be switched off.
+  It also shows a light on the Caps Lock key while it is on, and draws the Navigator, lit up while its layer
+  is on.
 - An icon of its own for the menu bar and the app: half a split keyboard.
