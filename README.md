@@ -164,7 +164,8 @@ The layers are chosen for each Oryx layout.
 
 ## Troubleshooting
 
-Start with the **Status** tab of the preferences: it shows what is detected.
+Start with the panel of the menu bar, which says what is wrong. The **Status** tab of the preferences has
+the details of the keyboard and its layout.
 
 | Message | What to do |
 |---|---|
@@ -172,6 +173,7 @@ Start with the **Status** tab of the preferences: it shows what is detected.
 | *Keymapp is using the keyboard* | Close Keymapp. |
 | *Layout … is not available, check the network* | There is no saved copy and Oryx cannot be reached. Connect to the network, then use *Refresh Layout* in the panel. |
 | *Out of date: revision … could not be loaded* | An older revision is shown meanwhile. Same solution. |
+| *Oryx did not return layout …* | Check that the layout is still in your Oryx account, or flash it again. |
 | *This firmware is not an Oryx layout* | There is no layout to download. |
 | *… is not supported, only the Voyager is* | Another ZSA keyboard is connected. |
 
