@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Opening the app again from Applications or Spotlight while it runs shows the preferences. They also open the first
+  time the app is used.
+
 ## [0.1.1] - 2026-12-26
 
 ### Added
