@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-26
+
+First release, with the features of [version 0.6.0 of the GNOME extension][gnome] adapted to macOS.
+An unofficial project, not affiliated with ZSA Technology Labs.
+
 ### Added
 
 - Menu bar app that finds the ZSA Voyager, connects to it and shows its state, the flashed layout
@@ -41,3 +46,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Its place is remembered, and *Reset* undoes it. While the chosen screen is not connected, it shows on the main one.
 - *Show keys only* hides the panel behind the keys and keeps the name of the layer between the halves.
 - An icon of its own for the menu bar and the app: half a split keyboard.
+- Installation from the repository, with one command, or with Homebrew.
+
+[gnome]: https://github.com/ajmasia/gnome-shell-extension-zsa-helper
+[Unreleased]: https://github.com/ajmasia/macos-zsa-helper/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ajmasia/macos-zsa-helper/releases/tag/v0.1.0
