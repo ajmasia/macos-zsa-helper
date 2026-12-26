@@ -114,6 +114,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func registerShortcuts() {
+        // One may take the keys the other has just left.
+        pinShortcut.unregister()
+        listShortcut.unregister()
         register(pinShortcut, as: settings.settings.pinShortcut, for: .pin)
         register(listShortcut, as: settings.settings.listShortcut, for: .list)
     }

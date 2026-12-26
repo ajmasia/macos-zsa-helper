@@ -20,6 +20,8 @@ struct ShortcutRecorder: View {
                     .help("Restore \(standard.title)")
             }
         }
+        // Another recorder may have taken its place.
+        .onChange(of: isRecording) { if !isRecording { stopListening() } }
         .onDisappear(perform: stop)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in stop() }
     }
@@ -30,6 +32,7 @@ struct ShortcutRecorder: View {
     }
 
     private func start() {
+        stopListening()
         isRecording = true
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             handle(event)
@@ -38,9 +41,13 @@ struct ShortcutRecorder: View {
     }
 
     private func stop() {
+        stopListening()
+        isRecording = false
+    }
+
+    private func stopListening() {
         monitor.map(NSEvent.removeMonitor)
         monitor = nil
-        isRecording = false
     }
 
     private func handle(_ event: NSEvent) {
