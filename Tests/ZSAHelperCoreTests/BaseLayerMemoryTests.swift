@@ -163,6 +163,38 @@ final class BaseLayerMemoryTests {
         #expect(asked.isEmpty)
     }
 
+    /// For example, moving the Navigator while the app opens at login.
+    @Test(arguments: [true, false])
+    func waitsForATemporaryLayerToEnd(isLayoutLoadedAtFirst: Bool) {
+        connect()
+        rest(on: 4)
+        unplug()
+        isLayoutLoaded = isLayoutLoadedAtFirst
+        connect(on: 6)
+        scheduler.advance(by: .seconds(1))
+        isLayoutLoaded = true
+        update()
+        #expect(asked.isEmpty)
+        report(0)
+        #expect(asked == [4])
+    }
+
+    /// The failure is told while the layer is being asked for.
+    @Test func aFailureDoesNotLoseTheLayer() {
+        connect()
+        rest(on: 4)
+        unplug()
+        isLayoutLoaded = false
+        connect()
+        scheduler.advance(by: .seconds(1))
+        memory.onReturn = { [weak self] _ in self?.unplug() }
+        isLayoutLoaded = true
+        update()
+        memory.onReturn = { [weak self] in self?.asked.append($0) }
+        connect()
+        #expect(asked == [4])
+    }
+
     /// The layout of the last keyboard is still there when another one connects.
     @Test func keepsEachLayoutApart() {
         connect()

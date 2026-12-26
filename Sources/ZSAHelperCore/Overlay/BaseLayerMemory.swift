@@ -14,6 +14,8 @@ public final class BaseLayerMemory {
     private let defaults: UserDefaults
     /// The keyboard has already been brought back to its layer, or did not need it.
     private var hasReturned = false
+    /// Layers it rested on before its layout was known, which may be the ones of a Navigator.
+    private var earlyLayers: Set<Int> = []
     /// The layer asked for, until the keyboard leaves its first one.
     private var asked: Int?
 
@@ -25,6 +27,7 @@ public final class BaseLayerMemory {
     public func update(status: KeyboardStatus, layout: CurrentLayout.State, resting: Int?) {
         guard case .connected = status.link else {
             hasReturned = false
+            earlyLayers = []
             asked = nil
             return
         }
@@ -33,16 +36,20 @@ public final class BaseLayerMemory {
         guard case .oryx(let id, _) = status.firmware, let active = status.layer,
               let layout = layout.layout, layout.id.layout == id, let first = layout.layers.first?.index
         else {
-            // It has been used before it could be known where it was.
-            if let active = status.layer, active != 0 { hasReturned = true }
+            if let resting { earlyLayers.insert(resting) }
             return
         }
         if active != first { asked = nil }
-        if !hasReturned {
+        // Moved to a layer to stay, it is in use. Otherwise that layer ends, and then it is on its first one.
+        let wasUsed = earlyLayers.contains { $0 != first && canRest(on: $0, in: layout) }
+        if wasUsed || (active != first && active == resting) { hasReturned = true }
+        if !hasReturned, active == first {
             hasReturned = true
-            if isOn, active == first, let layer = remembered[id], layer != first, canRest(on: layer, in: layout) {
+            if isOn, let layer = remembered[id], layer != first, canRest(on: layer, in: layout) {
                 asked = layer
+                // It may fail at once and call this again: nothing here is up to date after it.
                 onReturn?(layer)
+                return
             }
         }
         // Until the keyboard answers it rests on its first layer, which is not what the user chose.
