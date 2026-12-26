@@ -32,6 +32,10 @@ public struct ShortcutRow: Identifiable, Hashable, Sendable {
     public let foundName: String?
     public let isHidden: Bool
     public let own: OwnShortcut?
+    /// Where it comes from and its keys.
+    let place: String
+    /// The name it had when it was changed, which may be another one by now.
+    let editedName: String?
 
     public var isRenamed: Bool { foundName.map { $0 != item.name } ?? false }
 }
@@ -42,35 +46,54 @@ public struct ShortcutEdits: Equatable, Sendable {
         case karabiner, mac
     }
 
-    /// By the id of the line.
-    private var names: [String: String] = [:]
-    private var hidden: Set<String> = []
+    /// A change in a line that was found, with what is needed to know it again.
+    private struct Edit: Hashable, Codable, Sendable {
+        let place: String
+        let foundName: String
+        var name: String?
+        var isHidden = false
+    }
+
+    private var found: [Edit] = []
     public private(set) var own: [OwnShortcut] = []
 
     public init() {}
 
     // MARK: Detected
 
-    /// The id comes from the keys, and not from the name, which changes with the description of its rule. Only lines
-    /// with the same keys need both: by their place, what was changed in one could end up in another.
+    /// A line is known by its keys and its name. When it is the only one with its keys, they are enough, as its name
+    /// changes with the description of its rule.
     public func rows(for items: [ShortcutItem], from source: Source) -> [ShortcutRow] {
         let times = Dictionary(items.map { ($0.identity, 1) }, uniquingKeysWith: +)
         return items.map { item in
-            var id = "\(source.rawValue) \(item.identity)"
-            if times[item.identity] != 1 { id += " \(item.name)" }
-            return ShortcutRow(id: id, item: names[id].map(item.renamed) ?? item, foundName: item.name,
-                               isHidden: hidden.contains(id), own: nil)
+            let place = "\(source.rawValue) \(item.identity)"
+            let edits = found.filter { $0.place == place }
+            let edit = edits.first { $0.foundName == item.name }
+                ?? (times[item.identity] == 1 && edits.count == 1 ? edits[0] : nil)
+            return ShortcutRow(
+                id: "\(place) \(item.name)", item: edit?.name.map(item.renamed) ?? item, foundName: item.name,
+                isHidden: edit?.isHidden ?? false, own: nil, place: place, editedName: edit?.foundName
+            )
         }
     }
 
     /// An empty name brings back the one it was found with.
     public mutating func rename(_ row: ShortcutRow, to name: String) {
         let name = name.trimmed
-        names[row.id] = name.isEmpty || name == row.foundName ? nil : name
+        change(row) { $0.name = name.isEmpty || name == row.foundName ? nil : name }
     }
 
     public mutating func setHidden(_ isHidden: Bool, _ row: ShortcutRow) {
-        if isHidden { hidden.insert(row.id) } else { hidden.remove(row.id) }
+        change(row) { $0.isHidden = isHidden }
+    }
+
+    private mutating func change(_ row: ShortcutRow, _ change: (inout Edit) -> Void) {
+        guard let foundName = row.foundName else { return }
+        let old = found.firstIndex { $0.place == row.place && $0.foundName == row.editedName }
+            .map { found.remove(at: $0) }
+        var edit = Edit(place: row.place, foundName: foundName, name: old?.name, isHidden: old?.isHidden ?? false)
+        change(&edit)
+        if edit.name != nil || edit.isHidden { found.append(edit) }
     }
 
     // MARK: Own
@@ -81,7 +104,8 @@ public struct ShortcutEdits: Equatable, Sendable {
             .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
             .map { group, shortcuts in
                 (group, shortcuts.map {
-                    ShortcutRow(id: $0.id.uuidString, item: $0.item, foundName: nil, isHidden: false, own: $0)
+                    ShortcutRow(id: $0.id.uuidString, item: $0.item, foundName: nil, isHidden: false, own: $0,
+                                place: "", editedName: nil)
                 })
             }
     }
@@ -103,14 +127,13 @@ public struct ShortcutEdits: Equatable, Sendable {
 
 extension ShortcutEdits: Codable {
     private enum Field: String, CodingKey {
-        case names, hidden, own
+        case found, own
     }
 
     /// Fields that are missing or damaged stay empty, without losing the others.
     public init(from decoder: any Decoder) throws {
         let fields = try decoder.container(keyedBy: Field.self)
-        names = (try? fields.decode([String: String].self, forKey: .names)) ?? [:]
-        hidden = (try? fields.decode(Set<String>.self, forKey: .hidden)) ?? []
+        found = (try? fields.decode([Edit].self, forKey: .found)) ?? []
         own = (try? fields.decode([OwnShortcut].self, forKey: .own)) ?? []
     }
 }

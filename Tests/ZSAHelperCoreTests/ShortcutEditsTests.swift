@@ -48,14 +48,29 @@ struct ShortcutEditsTests {
         #expect(!row(tabs).isHidden)
     }
 
-    @Test("Two lines with the same keys are told apart, and one never takes the changes of the other")
+    @Test("Two lines with the same keys are told apart, and keep their changes when the other comes or goes")
     mutating func sameKeys() {
         let other = ShortcutItem(name: "Other", keys: KeyCombination(.command, "1"))
-        let rows = edits.rows(for: [tabs, other], from: .karabiner)
-        #expect(Set(rows.map(\.id)).count == 2)
-        edits.rename(rows[1], to: "Mine")
-        #expect(edits.rows(for: [other, tabs], from: .karabiner).map(\.item.name) == ["Mine", "Tabs"])
-        #expect(edits.rows(for: [tabs], from: .karabiner).map(\.item.name) == ["Tabs"])
+        edits.rename(row(tabs), to: "Mine")
+        edits.setHidden(true, row(tabs))
+        let both = edits.rows(for: [other, tabs], from: .karabiner)
+        #expect(Set(both.map(\.id)).count == 2)
+        #expect(both.map(\.item.name) == ["Other", "Mine"])
+        #expect(both.map(\.isHidden) == [false, true])
+        edits.rename(both[0], to: "Second")
+        #expect(row(tabs).item.name == "Mine")
+        #expect(row(other).item.name == "Second")
+    }
+
+    @Test("Changing one after its description did leaves nothing behind")
+    mutating func changedTwice() {
+        edits.rename(row(tabs), to: "Mine")
+        let renamed = ShortcutItem(name: "New description", keys: KeyCombination(.command, "1"))
+        edits.setHidden(true, row(renamed))
+        #expect(row(renamed).item.name == "Mine")
+        edits.setHidden(false, row(renamed))
+        edits.rename(row(renamed), to: "")
+        #expect(edits == ShortcutEdits())
     }
 
     @Test("Keys with an accent or a tilde are found", arguments: ["cmd ñ", "⌘Ñ", "ñ"])
@@ -99,7 +114,7 @@ struct ShortcutEditsTests {
 
         let data = try #require(defaults.data(forKey: "shortcuts"))
         var json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        json["names"] = 3
+        json["found"] = 3
         defaults.set(try JSONSerialization.data(withJSONObject: json), forKey: "shortcuts")
         #expect(store.load().own == edits.own)
     }
