@@ -14,6 +14,15 @@ public struct ShortcutItem: Hashable, Sendable {
         self.keys = [keys]
     }
 
+    /// What tells it from the others: its first key, as a run may grow, and when it works.
+    var identity: String { (keys.first?.title ?? "") + note }
+
+    func renamed(_ name: String) -> ShortcutItem {
+        var item = self
+        item.name = name
+        return item
+    }
+
     public var title: String {
         guard let first = keys.first, let last = keys.last, keys.count > 1 else { return keys.first?.title ?? "" }
         return "\(first.title) – \(last.title)"

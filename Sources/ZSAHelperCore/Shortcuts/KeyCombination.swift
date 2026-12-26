@@ -35,6 +35,14 @@ public struct KeyCombination: Hashable, Sendable {
             Kind(either: .command, right: .rightCommand, symbol: "⌘", words: ["command", "cmd"]),
         ]
 
+        /// - Parameter word: its symbol, or one of its names.
+        init?(word: String, isRight: Bool) {
+            guard let one = Self.all.first(where: { $0.symbol == word || $0.words.contains(word) }),
+                  !isRight || !one.right.isEmpty
+            else { return nil }
+            self = isRight ? one.right : one.either
+        }
+
         /// macOS shortcuts work with both sides.
         var anySide: Modifiers {
             Self.all.reduce(into: []) { result, one in
