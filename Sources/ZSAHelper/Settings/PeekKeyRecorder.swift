@@ -6,9 +6,9 @@ import ZSAHelperCore
 struct PeekKeyRecorder: View {
     @Bindable var model: SettingsModel
     let layout: Layout
-    @State private var monitor: Any?
+    @ViewState private var monitor: Any?
     /// When the key was chosen.
-    @State private var chosenAt: Date?
+    @ViewState private var chosenAt: Date?
 
     var body: some View {
         HStack(spacing: 10) {

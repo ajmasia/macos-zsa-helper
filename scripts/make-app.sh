@@ -1,11 +1,11 @@
 #!/bin/bash
-# Builds "build/ZSA Helper.app", signed for this Mac only.
+# Builds "build/ZSA Helper.app", signed for this Mac only. Its arguments go to swift build.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 app="build/ZSA Helper.app"
-swift build -c release --product ZSAHelper
-bin="$(swift build -c release --show-bin-path)"
+swift build -c release --product ZSAHelper "$@"
+bin="$(swift build -c release --show-bin-path "$@")"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
