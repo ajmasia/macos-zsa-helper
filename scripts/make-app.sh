@@ -12,5 +12,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/ZSAHelper" "$app/Contents/MacOS/"
 cp Resources/Info.plist "$app/Contents/"
 cp Resources/AppIcon.icns "$app/Contents/Resources/"
-codesign --force --sign - "$app"
+# Without a certificate, macOS would know the app by a hash that changes with each build, and refuse to open it at
+# login once it is in another folder.
+codesign --force --sign - --requirements '=designated => identifier "dev.ajmasia.zsa-helper"' "$app"
 echo "$app"
