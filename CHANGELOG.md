@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
 - Opening the app again from Applications or Spotlight while it runs shows the preferences. They also open the first
@@ -81,6 +83,7 @@ An unofficial project, not affiliated with ZSA Technology Labs.
 - Installation from the repository, with one command, or with Homebrew.
 
 [gnome]: https://github.com/ajmasia/gnome-shell-extension-zsa-helper
-[Unreleased]: https://github.com/ajmasia/macos-zsa-helper/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/ajmasia/macos-zsa-helper/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ajmasia/macos-zsa-helper/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/ajmasia/macos-zsa-helper/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ajmasia/macos-zsa-helper/releases/tag/v0.1.0
