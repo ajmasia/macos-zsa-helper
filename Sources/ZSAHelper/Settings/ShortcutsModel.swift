@@ -2,11 +2,18 @@ import Foundation
 import Observation
 import ZSAHelperCore
 
-/// The shortcuts found on this Mac. It only reads them, and only while they are on screen.
+/// The shortcuts found on this Mac, which it only reads, and only while they are on screen, and what the user has
+/// changed in the list.
 @MainActor
 @Observable
 final class ShortcutsModel {
     var search = ""
+    var showsHidden = false
+    var edits: ShortcutEdits {
+        didSet {
+            if edits != oldValue { store.save(edits) }
+        }
+    }
     /// Changes when the search has to take the keyboard.
     private(set) var searchRequests = 0
     private(set) var karabinerProblem: KarabinerShortcuts.Problem?
@@ -14,6 +21,8 @@ final class ShortcutsModel {
     private var karabiner: [ShortcutItem] = []
     private var mac: [ShortcutItem] = []
 
+    @ObservationIgnored var onRecording: ((Bool) -> Void)?
+    @ObservationIgnored private let store: ShortcutEditsStore
     @ObservationIgnored private var watching: Task<Void, Never>?
     @ObservationIgnored private var last: Sources?
 
@@ -23,9 +32,27 @@ final class ShortcutsModel {
         let mac: NSDictionary?
     }
 
-    var foundInKarabiner: [ShortcutItem] { karabiner.filter { $0.matches(search) } }
-    var foundInMac: [ShortcutItem] { mac.filter { $0.matches(search) } }
+    init(store: ShortcutEditsStore = ShortcutEditsStore()) {
+        self.store = store
+        edits = store.load()
+    }
+
     var hasKarabinerShortcuts: Bool { !karabiner.isEmpty }
+    var karabinerRows: [ShortcutRow] { visible(edits.rows(for: karabiner, from: .karabiner)) }
+    var macRows: [ShortcutRow] { visible(edits.rows(for: mac, from: .mac)) }
+
+    var ownRows: [(group: String, rows: [ShortcutRow])] {
+        edits.ownRows.map { ($0.group, visible($0.rows)) }.filter { !$0.rows.isEmpty }
+    }
+
+    /// Of the ones that are still on this Mac.
+    var hiddenCount: Int {
+        (edits.rows(for: karabiner, from: .karabiner) + edits.rows(for: mac, from: .mac)).count { $0.isHidden }
+    }
+
+    private func visible(_ rows: [ShortcutRow]) -> [ShortcutRow] {
+        rows.filter { (showsHidden || !$0.isHidden) && $0.item.matches(search) }
+    }
 
     func startSearching() {
         search = ""

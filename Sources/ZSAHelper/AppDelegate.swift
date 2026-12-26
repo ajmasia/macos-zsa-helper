@@ -122,7 +122,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func register(_ global: GlobalShortcut, as shortcut: KeyShortcut?, for action: SettingsModel.GlobalAction) {
-        let error = global.register(settings.recordingShortcut == nil ? shortcut : nil)
+        let isRecording = settings.recordingShortcut != nil || settings.isRecordingEntry
+        let error = global.register(isRecording ? nil : shortcut)
         if error == noErr {
             settings.failedShortcuts.remove(action)
         } else {

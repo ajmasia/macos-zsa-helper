@@ -22,7 +22,7 @@ public enum KeyNames {
     ]
 
     /// The special ones except those that every keyboard has next to the letters.
-    static let alwaysWithFunction = Set(special.keys).subtracting([36, 48, 49, 51, 53])
+    public static let alwaysWithFunction = Set(special.keys).subtracting([36, 48, 49, 51, 53])
 
     /// Karabiner's name of a key.
     static func karabiner(_ code: String) -> String {
@@ -38,6 +38,13 @@ public enum KeyNames {
         "hyphen": "-", "equal_sign": "=", "open_bracket": "[", "close_bracket": "]", "backslash": "\\",
         "non_us_pound": "#", "semicolon": ";", "quote": "'", "grave_accent_and_tilde": "`", "comma": ",",
         "period": ".", "slash": "/", "non_us_backslash": "§",
+    ]
+
+    /// How a person may write the ones that are not a letter.
+    static let written = [
+        "space": "Space", "return": "↩", "enter": "↩", "escape": "⎋", "esc": "⎋", "tab": "⇥",
+        "delete": "⌫", "backspace": "⌫", "left": "←", "right": "→", "up": "↑", "down": "↓",
+        "home": "↖", "end": "↘", "pageup": "⇞", "pagedown": "⇟",
     ]
 
     /// Other ways of calling them in a search.

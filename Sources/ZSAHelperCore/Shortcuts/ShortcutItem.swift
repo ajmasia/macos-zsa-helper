@@ -14,6 +14,15 @@ public struct ShortcutItem: Hashable, Sendable {
         self.keys = [keys]
     }
 
+    /// What tells it from the others: its first key, as a run may grow, and when it works.
+    var identity: String { (keys.first?.title ?? "") + note }
+
+    func renamed(_ name: String) -> ShortcutItem {
+        var item = self
+        item.name = name
+        return item
+    }
+
     public var title: String {
         guard let first = keys.first, let last = keys.last, keys.count > 1 else { return keys.first?.title ?? "" }
         return "\(first.title) – \(last.title)"
@@ -64,10 +73,10 @@ public struct ShortcutItem: Hashable, Sendable {
 
     /// Whether every word is in its name or in its keys, which can be written as symbols or as words: `⌘c`, `cmd c`.
     public func matches(_ search: String) -> Bool {
-        let name = Self.plain(name)
+        let name = name.plain
         let nameWords = name.split { !$0.isLetter && !$0.isNumber }
         let keyWords = Set(keys.flatMap(\.words))
-        return Self.plain(search).split { $0.isWhitespace || "+–".contains($0) }.allSatisfy { word in
+        return search.plain.split { $0.isWhitespace || "+–".contains($0) }.allSatisfy { word in
             if keyWords.contains(String(word)) || keys.contains(where: { $0.isWritten(as: word) }) { return true }
             // A letter on its own is a key, or how a word starts: it is inside almost every name.
             if word.count == 1, word.allSatisfy({ $0.isLetter || $0.isNumber }) {
@@ -76,8 +85,9 @@ public struct ShortcutItem: Hashable, Sendable {
             return name.contains(word) || keyWords.contains { $0.hasPrefix(word) }
         }
     }
+}
 
-    private static func plain(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-    }
+extension String {
+    /// To compare without minding capitals or accents.
+    var plain: String { folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) }
 }

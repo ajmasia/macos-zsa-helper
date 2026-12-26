@@ -25,6 +25,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         add(AppearanceSettings(model: model), title: Self.appearance, symbol: "paintpalette")
         add(ShortcutsSettings(model: shortcuts), title: Self.shortcuts, symbol: "command")
         add(StatusSettings(model: model), title: "Status", symbol: "info.circle")
+        shortcuts.onRecording = { model.isRecordingEntry = $0 }
         tabs.onSelect = { [weak self] in self?.tabChanged() }
         // Minimized, it would keep the app active without a window to type in.
         window.styleMask = [.titled, .closable]
@@ -46,6 +47,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
     /// Opens the list of shortcuts, ready to search. When it already is in front, closes it.
     func toggleShortcuts() {
+        // What is being written in a sheet is not lost.
+        if window.attachedSheet != nil { return open() }
         if window.isKeyWindow, tabs.selectedTitle == Self.shortcuts { return window.close() }
         tabs.select(Self.shortcuts)
         shortcuts.startSearching()
