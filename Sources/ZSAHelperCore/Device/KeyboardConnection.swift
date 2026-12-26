@@ -84,7 +84,10 @@ public final class KeyboardConnection {
             connect()
         case .detached(let id):
             attached.removeAll { $0.id == id }
-            if active?.id == id { disconnect() }
+            if active?.id == id {
+                disconnect()
+                status = KeyboardStatus(link: .searching)
+            }
             connect()
         case .report(let bytes, let id):
             if active?.id == id { handle(OryxEvent(report: bytes)) }

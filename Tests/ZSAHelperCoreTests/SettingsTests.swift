@@ -23,6 +23,7 @@ struct SettingsTests {
         #expect(settings.hideDelay == 300)
         #expect(settings.pinShortcut?.title == "⌃⌥⌘K")
         #expect(settings.menuBarStyle == .icon)
+        #expect(settings.lightsUpPressedKeys)
         #expect(!settings.isQuiet(1, in: layout))
         #expect(settings.baseLayer(in: layout) == nil)
     }
@@ -42,6 +43,7 @@ struct SettingsTests {
         settings.opacity = 0.5
         settings.scale = 1.5
         settings.menuBarStyle = .iconAndLayer
+        settings.lightsUpPressedKeys = false
         settings.setQuiet(true, layer: 7, in: layout)
         settings.setBaseLayer(1, in: layout)
         settings.setPeekKey(38, in: layout)

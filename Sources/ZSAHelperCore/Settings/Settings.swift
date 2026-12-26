@@ -22,6 +22,7 @@ public struct Settings: Equatable, Sendable {
     public var pinShortcut: KeyShortcut? = .standard
     public var opacity = 0.92 { didSet { opacity = opacity.clamped(to: Self.opacities) } }
     public var scale = 1.0 { didSet { scale = scale.clamped(to: Self.scales) } }
+    public var lightsUpPressedKeys = true
     public var menuBarStyle = MenuBarStyle.icon
 
     /// Layers that never show the overlay on their own, by layout id.
@@ -103,7 +104,7 @@ extension Layout.Modifiers: Codable {}
 
 extension Settings {
     private enum Field: String, CodingKey {
-        case showsAutomatically, showDelay, hideDelay, pinShortcut, opacity, scale, menuBarStyle
+        case showsAutomatically, showDelay, hideDelay, pinShortcut, opacity, scale, menuBarStyle, lightsUpPressedKeys
         case quietLayers, baseLayers, peekKeys, peekTime
     }
 }
@@ -122,6 +123,7 @@ extension Settings: Codable {
         read(.opacity) { opacity = $0 }
         read(.scale) { scale = $0 }
         read(.menuBarStyle) { menuBarStyle = $0 }
+        read(.lightsUpPressedKeys) { lightsUpPressedKeys = $0 }
         read(.quietLayers) { quietLayers = $0 }
         read(.baseLayers) { baseLayers = $0 }
         read(.peekKeys) { peekKeys = $0 }
@@ -144,6 +146,7 @@ extension Settings: Codable {
         try fields.encode(opacity, forKey: .opacity)
         try fields.encode(scale, forKey: .scale)
         try fields.encode(menuBarStyle, forKey: .menuBarStyle)
+        try fields.encode(lightsUpPressedKeys, forKey: .lightsUpPressedKeys)
         try fields.encode(quietLayers, forKey: .quietLayers)
         try fields.encode(baseLayers, forKey: .baseLayers)
         try fields.encode(peekKeys, forKey: .peekKeys)

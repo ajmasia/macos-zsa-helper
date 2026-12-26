@@ -154,10 +154,14 @@ struct AppearanceSettings: View {
             Section {
                 PercentRow(title: "Opacity", value: $model.settings.opacity, range: Settings.opacities)
                 PercentRow(title: "Size", value: $model.settings.scale, range: Settings.scales)
+                Toggle("Light up pressed keys", isOn: $model.settings.lightsUpPressedKeys)
             } header: {
                 Text("Overlay")
             } footer: {
-                Text("The overlay stays on screen while you change it, and never grows beyond the screen.")
+                Text("""
+                    The overlay stays on screen while you change it, and never grows beyond the screen. Pressed keys \
+                    do not light up in password fields.
+                    """)
                     .foregroundStyle(.secondary)
             }
             Section {

@@ -46,4 +46,12 @@ struct GeometryTests {
         #expect(VoyagerGeometry.name(ofKey: 39) == "Right half, row 3, column 2")
         #expect(VoyagerGeometry.name(ofKey: 50) == "Right thumb, key 1")
     }
+
+    @Test(arguments: Layout.Navigator.Side.allCases)
+    func placesTheNavigatorWithoutTouchingAKey(side: Layout.Navigator.Side) {
+        let place = VoyagerGeometry.navigatorOrigin(side)
+        #expect(VoyagerGeometry.keys.allSatisfy { abs($0.x - place.x) >= 1 || abs($0.y - place.y) >= 1 })
+        // Next to the inner column of its half.
+        #expect(place.x == (side == .left ? 6 : 9))
+    }
 }

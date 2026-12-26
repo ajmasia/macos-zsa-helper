@@ -11,6 +11,8 @@ public struct KeyLabel: Equatable, Sendable {
     public var isInherited = false
     /// Colour the key sets on the keyboard, e.g. `#ff0000`.
     public var color: String?
+    /// The key turns Caps Lock on and off.
+    public var isCapsLock = false
     /// Keycodes with no known label.
     var unknownCodes: [String] = []
 }
@@ -51,7 +53,8 @@ extension Layout {
     }
 
     private func label(of key: Key) -> KeyLabel {
-        let primary = (key.tap ?? key.hold ?? key.tapHold ?? key.doubleTap).map(label(of:)) ?? KeyLabel()
+        let main = key.tap ?? key.hold ?? key.tapHold ?? key.doubleTap
+        let primary = main.map(label(of:)) ?? KeyLabel()
         let secondary = key.tap == nil ? nil : (key.hold ?? key.tapHold).map(label(of:))
 
         var label = primary
@@ -61,6 +64,7 @@ extension Layout {
         }
         if let text = secondary?.main, !text.isEmpty, text != label.main { label.sub = text }
         label.color = key.tap?.code == "RGB" ? key.tap?.color : nil
+        label.isCapsLock = main.map { ["KC_CAPS", "KC_CAPS_LOCK", "KC_CAPSLOCK"].contains($0.code) } ?? false
         label.unknownCodes += secondary?.unknownCodes ?? []
         return label
     }
