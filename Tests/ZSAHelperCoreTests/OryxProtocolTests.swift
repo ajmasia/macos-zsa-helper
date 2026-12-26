@@ -58,14 +58,10 @@ struct OryxCommandTests {
         #expect(OryxCommand.pair.report == report(0x01))
         #expect(OryxCommand.firmwareVersion.report == report(0x00))
         #expect(OryxCommand.protocolVersion.report == report(0xfe))
+        #expect(OryxCommand.moveToLayer(3).report == report(0x04, 0x01, 0x03))
     }
 
     @Test func supportTheProtocolsWithTheSameLayerAndKeyEvents() {
         #expect(OryxCommand.supportedProtocolVersions == [4, 5, 6])
-    }
-
-    /// The app must never change layers, lights or anything else on the keyboard.
-    @Test func onlyIncludeVersionQueriesAndPairing() {
-        #expect(Set(OryxCommand.allCases.map(\.rawValue)) == [0x00, 0x01, 0xfe])
     }
 }
