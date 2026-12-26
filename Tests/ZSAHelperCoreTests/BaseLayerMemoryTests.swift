@@ -1,0 +1,211 @@
+import Testing
+@testable import ZSAHelperCore
+
+/// With the overlay model, which finds the layer the keyboard rests on.
+@MainActor
+@Suite("Base layer memory")
+final class BaseLayerMemoryTests {
+    private let scheduler = ManualScheduler()
+    private let model: OverlayModel
+    private let defaults = MemoryDefaults()
+    private var memory: BaseLayerMemory
+    /// The fixture has layers 0 to 6 and the last one is the auto-mouse layer.
+    private let layout: Layout
+    private var isLayoutLoaded = true
+    private var status = KeyboardStatus()
+    private var asked: [Int] = []
+
+    init() throws {
+        layout = try Layout(json: Fixture.trackpad.data)
+        model = OverlayModel(scheduler: scheduler)
+        memory = BaseLayerMemory(defaults: defaults)
+        memory.onReturn = { [weak self] in self?.asked.append($0) }
+        model.onChange = { [weak self] in self?.remember() }
+    }
+
+    private var state: CurrentLayout.State {
+        isLayoutLoaded
+            ? .loaded(LoadedLayout(layout: layout, source: .cache, requested: layout.id, refreshProblem: nil))
+            : .loading(layout.id)
+    }
+
+    private func remember() {
+        memory.update(status: status, layout: state, resting: model.restingLayer)
+    }
+
+    private func update() {
+        model.update(status: status, layout: state)
+        remember()
+    }
+
+    private func report(_ layer: Int) {
+        status.layer = layer
+        update()
+    }
+
+    private func rest(on layer: Int) {
+        report(layer)
+        scheduler.advance(by: .seconds(1))
+    }
+
+    /// In the order the keyboard answers.
+    private func connect(layout id: String? = nil, on layer: Int = 0) {
+        status = KeyboardStatus(link: .connected(name: "Voyager"))
+        update()
+        status.firmware = .oryx(layoutID: id ?? layout.id.layout, revisionID: "any")
+        update()
+        report(layer)
+    }
+
+    private func unplug() {
+        status = KeyboardStatus(link: .searching)
+        update()
+    }
+
+    @Test func bringsBackTheLayerOncePerConnection() {
+        connect()
+        rest(on: 4)
+        #expect(asked.isEmpty)
+        unplug()
+        connect()
+        #expect(asked == [4])
+        rest(on: 4)
+        rest(on: 0)
+        #expect(asked == [4])
+    }
+
+    @Test func remembersAfterRestartingTheApp() {
+        connect()
+        rest(on: 4)
+        unplug()
+        memory = BaseLayerMemory(defaults: defaults)
+        memory.onReturn = { [weak self] in self?.asked.append($0) }
+        connect()
+        #expect(asked == [4])
+    }
+
+    @Test func respectsGoingBackToTheFirstLayer() {
+        connect()
+        rest(on: 4)
+        rest(on: 0)
+        unplug()
+        connect()
+        #expect(asked.isEmpty)
+    }
+
+    @Test func respectsTheLayerTheKeyboardIsOn() {
+        connect()
+        rest(on: 4)
+        unplug()
+        connect(on: 3)
+        scheduler.advance(by: .seconds(1))
+        #expect(asked.isEmpty)
+        unplug()
+        connect()
+        #expect(asked == [3])
+    }
+
+    /// Nothing happens if the keyboard ignores the command, and the layer is not forgotten.
+    @Test func anUnansweredCommandDoesNotLoseTheLayer() {
+        connect()
+        rest(on: 4)
+        unplug()
+        connect()
+        scheduler.advance(by: .seconds(5))
+        unplug()
+        connect()
+        #expect(asked == [4, 4])
+        // From here on the user decides.
+        rest(on: 4)
+        rest(on: 0)
+        unplug()
+        connect()
+        #expect(asked == [4, 4])
+    }
+
+    @Test func forgetsHeldAndAutoMouseLayers() {
+        connect()
+        rest(on: 4)
+        let key = MatrixPosition(row: 5, column: 0)
+        model.handle(KeyEvent(key: key, isDown: true))
+        rest(on: 1)
+        model.handle(KeyEvent(key: key, isDown: false))
+        rest(on: 4)
+        rest(on: 6)
+        unplug()
+        connect()
+        #expect(asked == [4])
+    }
+
+    @Test func waitsForTheLayout() {
+        connect()
+        rest(on: 4)
+        unplug()
+        isLayoutLoaded = false
+        connect()
+        scheduler.advance(by: .seconds(2))
+        #expect(asked.isEmpty)
+        isLayoutLoaded = true
+        update()
+        #expect(asked == [4])
+    }
+
+    @Test func doesNotInterruptAKeyboardUsedBeforeItsLayoutLoads() {
+        connect()
+        rest(on: 4)
+        unplug()
+        isLayoutLoaded = false
+        connect()
+        rest(on: 3)
+        rest(on: 0)
+        isLayoutLoaded = true
+        update()
+        #expect(asked.isEmpty)
+    }
+
+    /// The layout of the last keyboard is still there when another one connects.
+    @Test func keepsEachLayoutApart() {
+        connect()
+        rest(on: 4)
+        unplug()
+        connect(layout: "other")
+        scheduler.advance(by: .seconds(1))
+        #expect(asked.isEmpty)
+        unplug()
+        connect()
+        #expect(asked == [4])
+    }
+
+    @Test func ignoresALayerThatIsGone() {
+        defaults.set([layout.id.layout: 30], forKey: "restingLayers")
+        connect()
+        #expect(asked.isEmpty)
+        unplug()
+        defaults.set([layout.id.layout: 6], forKey: "restingLayers")
+        connect()
+        #expect(asked.isEmpty)
+    }
+
+    @Test func canBeSwitchedOff() {
+        connect()
+        rest(on: 4)
+        unplug()
+        memory.isOn = false
+        connect()
+        #expect(asked.isEmpty)
+        // Switching it on does not move a keyboard in use.
+        memory.isOn = true
+        rest(on: 0)
+        #expect(asked.isEmpty)
+    }
+
+    /// The base layer chosen in the settings is about the overlay, not about the keyboard.
+    @Test func doesNotDependOnTheChosenBaseLayer() {
+        model.settings.setBaseLayer(2, in: layout.id)
+        connect()
+        rest(on: 4)
+        unplug()
+        connect()
+        #expect(asked == [4])
+    }
+}
