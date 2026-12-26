@@ -163,6 +163,13 @@ struct KeyRoutesTests {
         #expect(try route("cmd f5", with: middleOnly) == "Space + \(name) + ↩ + H")
     }
 
+    @Test("macOS takes Scroll Lock as F14, and Karabiner does not")
+    func pcKeys() throws {
+        let routes = Self.routes(base: Self.base.merging([20: Key(tap: Action(code: "KC_SCRL"))]) { $1 })
+        #expect(try route("cmd f14", anySide: true, with: routes) == "; + ScrLk")
+        #expect(try route("cmd f14", with: routes) == nil)
+    }
+
     @Test("Keys that only Karabiner takes: a modifier alone and several at once")
     func onlyKarabiner() {
         let routes = Self.routes()
@@ -176,7 +183,7 @@ struct KeyRoutesTests {
         ("print_screen", "KC_PSCR", "print"), ("scroll_lock", "KC_SCRL", "scroll"),
         ("application", "KC_APP", "application"), ("keypad_num_lock", "KC_NUM_LOCK", "lock"),
         ("volume_increment", "KC_AUDIO_VOL_UP", "volume"), ("display_brightness_increment", "KC_BRIU", "brightness"),
-        ("keypad_asterisk", "KC_KP_ASTERISK", "asterisk"),
+        ("keypad_asterisk", "KC_KP_ASTERISK", "asterisk"), ("button4", "KC_MS_BTN4", "button"),
     ])
     func karabinerNames(name: String, code: String, word: String) {
         let keys = KeyCombination(.command, KeyNames.karabiner(name))
@@ -193,9 +200,17 @@ struct KeyRoutesTests {
 
     @Test("A side only matters when it is told apart")
     func sides() throws {
+        let rightKeys = Self.base.filter { $0.key != 13 }.merging([
+            14: Key(tap: Action(code: "KC_S"), hold: Action(code: "KC_RIGHT_SHIFT")),
+        ]) { $1 }
         let rightOnly = Self.routes(base: Self.base.filter { $0.key != 13 })
         #expect(try route("cmd h", with: rightOnly) == nil)
         #expect(try route("cmd h", anySide: true, with: rightOnly) == "; + H")
+        // The one wanted on the right stays there, and the other may be on any.
+        let bothRight = Self.routes(base: rightKeys)
+        #expect(try route("right cmd shift h", anySide: true, with: bothRight) == "S + ; + H")
+        let leftOnly = Self.routes(base: Self.base.filter { $0.key != 42 })
+        #expect(try route("right cmd h", anySide: true, with: leftOnly) == nil)
         // Its Shift is the right one.
         #expect(try route("cmd shift 4") == nil)
         #expect(try route("cmd shift 4", anySide: true) == "Space + ↩")

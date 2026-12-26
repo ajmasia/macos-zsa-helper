@@ -69,9 +69,10 @@ public struct KeyRoutes: Equatable, Sendable {
 
     private func best(for wanted: KeyCombination, anySide: Bool) -> String? {
         var best: (cost: Double, text: String)?
+        let keys = [wanted.key] + (anySide ? Self.sameInMac[wanted.key].map { [$0] } ?? [] : [])
         for place in places {
-            for press in place.presses(for: wanted.key) where place.held.allSatisfy({ !press.keys.contains($0) }) {
-                let sent = anySide ? press.sends.modifiers.anySide : press.sends.modifiers
+            for press in keys.flatMap(place.presses) where place.held.allSatisfy({ !press.keys.contains($0) }) {
+                let sent = anySide ? press.sends.modifiers.serving(wanted.modifiers) : press.sends.modifiers
                 guard sent.isSubset(of: wanted.modifiers) else { continue }
                 let holders = place.holders.filter { !press.keys.contains($0.key) && !place.held.contains($0.key) }
                 guard let chosen = Self.fewest(
@@ -87,6 +88,9 @@ public struct KeyRoutes: Equatable, Sendable {
         return best?.text
     }
 
+    /// macOS takes these keys of a PC keyboard as the function ones.
+    private static let sameInMac = ["F13": "PrtSc", "F14": "ScrLk", "F15": "Pause"]
+
     /// The keys that hold the missing modifiers and no other than the wanted ones. Nil when there are none.
     private static func fewest(
         of holders: [Holder], for wanted: KeyCombination.Modifiers, missing: KeyCombination.Modifiers,
@@ -95,7 +99,7 @@ public struct KeyRoutes: Equatable, Sendable {
         guard !missing.isEmpty else { return [] }
         var best: [Holder]?
         for holder in holders {
-            let modifiers = anySide ? holder.modifiers.anySide : holder.modifiers
+            let modifiers = anySide ? holder.modifiers.serving(wanted) : holder.modifiers
             // Each one starts with the first that is missing, so that no group is tried twice.
             guard modifiers.isSubset(of: wanted), modifiers.contains(missing.first) else { continue }
             guard let others = fewest(
@@ -195,6 +199,11 @@ public struct KeyRoutes: Equatable, Sendable {
 extension KeyCombination.Modifiers {
     /// Only one of them.
     fileprivate var first: Self { Self(rawValue: rawValue & -rawValue) }
+
+    /// With the right ones as the left ones, except those that are wanted on the right.
+    fileprivate func serving(_ wanted: Self) -> Self {
+        intersection(wanted).union(subtracting(wanted).anySide)
+    }
 }
 
 extension Layout {
@@ -217,6 +226,10 @@ extension Layout.Action {
         if let keypad {
             let key = keypad == "ENTER" ? "⌅" : "Keypad \(Self.keypadSymbols[keypad] ?? keypad)"
             return KeyCombination(sentModifiers, key)
+        }
+        // As Karabiner calls them.
+        if let button = code.firstMatch(of: /^(?:KC_|MS_|KC_MS_)BTN(\d)$/) {
+            return KeyCombination(sentModifiers, "Button\(button.output.1)")
         }
         guard let label = KeycodeLabels.keys[code] else { return nil }
         return KeyCombination(sentModifiers, Self.shortcutNames[label] ?? label).withoutShiftedSymbol
