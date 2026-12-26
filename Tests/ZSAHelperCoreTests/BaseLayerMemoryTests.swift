@@ -9,7 +9,8 @@ final class BaseLayerMemoryTests {
     private let model: OverlayModel
     private let defaults = MemoryDefaults()
     private var memory: BaseLayerMemory
-    /// The fixture has layers 0 to 6 and the last one is the auto-mouse layer.
+    /// The fixture has layers 0 to 7: 2 and 3 are only held with a key, 6 is the auto-mouse one, and 1, 4, 5 and
+    /// 7 can be turned on to stay.
     private var layout: Layout
     private var isLayoutLoaded = true
     private var status = KeyboardStatus()
@@ -67,10 +68,11 @@ final class BaseLayerMemoryTests {
         scheduler.advance(by: .milliseconds(5))
     }
 
-    private func flash(titles: [String], autoMouse: Int? = nil) {
+    private func flash(titles: [String], autoMouse: Int? = nil, oneShot: Int? = nil) {
+        let keys = oneShot.map { [Layout.Key(tap: .init(code: "OSL", layer: $0))] } ?? []
         layout = Layout(
             id: layout.id, title: layout.title,
-            layers: titles.enumerated().map { .init(index: $0, title: $1, color: nil, keys: []) },
+            layers: titles.enumerated().map { .init(index: $0, title: $1, color: nil, keys: keys) },
             navigators: [.init(side: .right, kind: .trackpad, autoMouseLayer: autoMouse)]
         )
     }
@@ -115,12 +117,12 @@ final class BaseLayerMemoryTests {
         connect()
         rest(on: 4)
         unplug()
-        connect(on: 3)
+        connect(on: 7)
         scheduler.advance(by: .seconds(1))
         #expect(asked.isEmpty)
         unplug()
         connect()
-        #expect(asked == [3])
+        #expect(asked == [7])
     }
 
     /// Nothing happens if the keyboard ignores the command, and the layer is not forgotten.
@@ -173,7 +175,7 @@ final class BaseLayerMemoryTests {
         unplug()
         isLayoutLoaded = false
         connect()
-        rest(on: 3)
+        rest(on: 7)
         rest(on: 0)
         isLayoutLoaded = true
         update()
@@ -195,7 +197,11 @@ final class BaseLayerMemoryTests {
         report(0)
         #expect(asked == [4])
     }
+}
 
+// MARK: - Connecting while the keyboard is in use
+
+extension BaseLayerMemoryTests {
     /// The keyboard does not tell about keys that were already pressed when it connected.
     @Test(arguments: [true, false])
     func waitsForALayerHeldSinceBeforeConnecting(isLayoutLoadedAtFirst: Bool) {
@@ -203,7 +209,7 @@ final class BaseLayerMemoryTests {
         rest(on: 4)
         unplug()
         isLayoutLoaded = isLayoutLoadedAtFirst
-        connect(on: 1)
+        connect(on: 2)
         scheduler.advance(by: .seconds(1))
         isLayoutLoaded = true
         update()
@@ -215,9 +221,57 @@ final class BaseLayerMemoryTests {
         #expect(asked == [4, 4])
     }
 
+    @Test(arguments: [true, false])
+    func neverRemembersALayerHeldSinceBeforeConnecting(isLayoutLoadedAtFirst: Bool) {
+        connect()
+        rest(on: 4)
+        unplug()
+        isLayoutLoaded = isLayoutLoadedAtFirst
+        connect(on: 2)
+        scheduler.advance(by: .seconds(1))
+        isLayoutLoaded = true
+        update()
+        // The Navigator, over it, comes and goes.
+        report(6)
+        rest(on: 2)
+        // The connection ends with the key still held.
+        unplug()
+        connect()
+        #expect(asked == [4])
+    }
+
+    @Test func aOneShotLayerUsedBeforeTheLayoutLoadsDoesNotCount() {
+        flash(titles: ["Base", "Num", "Once"], oneShot: 2)
+        connect()
+        rest(on: 1)
+        unplug()
+        isLayoutLoaded = false
+        connect()
+        rest(on: 2)
+        rest(on: 0)
+        isLayoutLoaded = true
+        update()
+        #expect(asked == [1])
+    }
+
+    @Test func respectsAKeyboardUsedBeforeItsLayoutLoadsWithTheNavigatorOn() {
+        connect()
+        rest(on: 4)
+        unplug()
+        isLayoutLoaded = false
+        connect()
+        rest(on: 7)
+        rest(on: 0)
+        rest(on: 6)
+        isLayoutLoaded = true
+        update()
+        report(0)
+        #expect(asked.isEmpty)
+    }
+
     /// Only the release of the key of a layer ends it.
     @Test func aLetterHeldSinceBeforeConnectingChangesNothing() {
-        connect(on: 4)
+        connect(on: 7)
         scheduler.advance(by: .seconds(1))
         release(layerKey)
         scheduler.advance(by: .seconds(1))

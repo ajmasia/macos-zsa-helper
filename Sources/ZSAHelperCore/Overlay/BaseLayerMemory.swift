@@ -16,10 +16,8 @@ public final class BaseLayerMemory {
     private let defaults: UserDefaults
     /// The keyboard has already been brought back to its layer, or did not need it.
     private var hasReturned = false
-    /// Layers it rested on before its layout was known, which may be the ones of a Navigator.
+    /// Layers it rested on before its layout was known.
     private var earlyLayers: Set<Int> = []
-    /// The keyboard was found resting on a layer, which may turn out to be held or of a Navigator.
-    private var found: (layout: String, previous: RememberedLayer?)?
     /// The layer asked for, until the keyboard leaves its first one.
     private var asked: Int?
 
@@ -30,29 +28,29 @@ public final class BaseLayerMemory {
     /// - Parameter resting: the layer the keyboard was seen resting on. Nil until it does.
     public func update(status: KeyboardStatus, layout: CurrentLayout.State, resting: Int?) {
         guard case .connected = status.link else { return forgetConnection() }
-        guard let version = status.protocolVersion, version >= Self.minimumProtocolVersion else { return }
-        if resting == nil { undoFound() }
-        guard let active = status.layer, let layout = Self.flashed(layout, on: status),
-              let first = layout.layers.first?.index
-        else {
+        guard let version = status.protocolVersion, version >= Self.minimumProtocolVersion,
+              let active = status.layer
+        else { return }
+        guard let layout = Self.flashed(layout, on: status), let first = layout.layers.first?.index else {
             if let resting { earlyLayers.insert(resting) }
             return
         }
         if active != first { asked = nil }
-        if !hasReturned, let layer = layerToBringBack(active: active, resting: resting, first: first, in: layout) {
+        // The keyboard does not tell about keys pressed since before connecting, so one may be holding a layer.
+        let chosen = resting == active && !layout.temporaryLayers.contains(active) ? resting : nil
+        if !hasReturned, let layer = layerToBringBack(active: active, chosen: chosen, first: first, in: layout) {
             asked = layer
             // It may fail at once and call this again: nothing here is up to date after it.
             onReturn?(layer)
-        } else if asked == nil, let resting, resting == active {
+        } else if asked == nil, let chosen {
             // While asked, it rests on its first layer, which is not what the user chose.
-            remember(resting, in: layout)
+            remember(chosen, in: layout)
         }
     }
 
     private func forgetConnection() {
         hasReturned = false
         earlyLayers = []
-        found = nil
         asked = nil
     }
 
@@ -65,12 +63,11 @@ public final class BaseLayerMemory {
         return layout
     }
 
-    private func layerToBringBack(active: Int, resting: Int?, first: Int, in layout: Layout) -> Int? {
+    private func layerToBringBack(active: Int, chosen: Int?, first: Int, in layout: Layout) -> Int? {
         // Moved to a layer to stay, it is in use. Otherwise that layer ends, and then it is on its first one.
-        let wasUsed = earlyLayers.contains { $0 != first && canRest(on: $0, in: layout) }
-        if wasUsed || (active != first && active == resting) {
+        let wasUsed = !earlyLayers.subtracting(layout.temporaryLayers).subtracting([first]).isEmpty
+        if wasUsed || (chosen != nil && chosen != first) {
             hasReturned = true
-            found = (layout.id.layout, remembered[layout.id.layout])
             return nil
         }
         guard active == first else { return nil }
@@ -87,17 +84,8 @@ public final class BaseLayerMemory {
         if remembered[layout.id.layout] != seen { remembered[layout.id.layout] = seen }
     }
 
-    /// The keyboard was not resting there after all: it is as if it had just connected.
-    private func undoFound() {
-        earlyLayers = []
-        guard let found else { return }
-        remembered[found.layout] = found.previous
-        hasReturned = false
-        self.found = nil
-    }
-
     private func canRest(on layer: Int, in layout: Layout) -> Bool {
-        layout.layer(layer) != nil && !layout.autoMouseLayers.contains(layer)
+        layout.layer(layer) != nil && !layout.temporaryLayers.contains(layer)
     }
 
     private var remembered: [String: RememberedLayer] {
@@ -122,5 +110,14 @@ private struct RememberedLayer: Codable, Equatable {
         if layout.layer(index)?.title == title { return index }
         let named = layout.layers.filter { $0.title == title }
         return named.count == 1 ? named[0].index : nil
+    }
+}
+
+extension Layout {
+    /// Layers that keys, or a Navigator, only turn on for a while.
+    fileprivate var temporaryLayers: Set<Int> {
+        let actions = layers.flatMap(\.keys).flatMap { [$0.tap, $0.hold, $0.doubleTap, $0.tapHold].compactMap { $0 } }
+        let staying = Set(actions.filter { ["TG", "TO", "DF", "PDF"].contains($0.code) }.compactMap(\.layer))
+        return autoMouseLayers.union(Set(actions.compactMap(\.layer)).subtracting(staying))
     }
 }
