@@ -66,6 +66,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         update()
         network.start(queue: .main)
         connection.start()
+        if UserDefaults.standard.isFirstUse() { openSettings() }
+    }
+
+    /// Opening the app again while it runs, from Applications or Spotlight. Without a Dock icon nothing else would
+    /// happen, and the icon of the menu bar may be hidden behind the notch.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        openSettings()
+        return false
     }
 
     func applicationWillTerminate(_ notification: Notification) {

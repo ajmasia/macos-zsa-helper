@@ -153,6 +153,8 @@ rm -r ~/Library/Application\ Support/dev.ajmasia.zsa-helper
 - **`⌃⌥⌘K`:** pins or unpins the overlay.
 - **Menu bar:** a click on the icon opens a panel with the state of the keyboard, pinning, opacity and
   size. *Preferences…* (`⌘,`) has the rest.
+- **Open the app again** from Applications or Spotlight: it shows the preferences, also when the icon is hidden
+  behind the notch.
 
 | Setting | Default |
 |---|---|
