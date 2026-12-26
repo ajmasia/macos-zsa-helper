@@ -5,9 +5,11 @@ import SwiftUI
 @MainActor
 final class SettingsWindow: NSObject, NSWindowDelegate {
     private static let appearance = "Appearance"
-    private static let size = NSSize(width: 480, height: 440)
+    private static let shortcuts = "Shortcuts"
+    private static let size = NSSize(width: 600, height: 560)
 
     private let model: SettingsModel
+    private let shortcuts = ShortcutsModel()
     private let onClose: () -> Void
     private let tabs = SettingsTabs()
     private let window: NSWindow
@@ -16,13 +18,14 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         self.model = model
         self.onClose = onClose
         tabs.tabStyle = .toolbar
-        window = NSWindow(contentViewController: tabs)
+        window = EscapableWindow(contentViewController: tabs)
         super.init()
         add(GeneralSettings(model: model), title: "General", symbol: "gearshape")
         add(LayerSettings(model: model), title: "Layers", symbol: "square.3.layers.3d")
         add(AppearanceSettings(model: model), title: Self.appearance, symbol: "paintpalette")
+        add(ShortcutsSettings(model: shortcuts), title: Self.shortcuts, symbol: "command")
         add(StatusSettings(model: model), title: "Status", symbol: "info.circle")
-        tabs.onSelect = { [weak self] in self?.updatePreview() }
+        tabs.onSelect = { [weak self] in self?.tabChanged() }
         // Minimized, it would keep the app active without a window to type in.
         window.styleMask = [.titled, .closable]
         window.toolbarStyle = .preference
@@ -38,16 +41,26 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         // The app has no Dock icon, so macOS does not bring it forward by itself.
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
-        updatePreview()
+        tabChanged()
+    }
+
+    /// Opens the list of shortcuts, ready to search. When it already is in front, closes it.
+    func toggleShortcuts() {
+        if window.isKeyWindow, tabs.selectedTitle == Self.shortcuts { return window.close() }
+        tabs.select(Self.shortcuts)
+        shortcuts.startSearching()
+        open()
     }
 
     func windowWillClose(_ notification: Notification) {
         model.actions.preview(false, .settingsWindow)
+        shortcuts.watch(false)
         // The window is still open until this returns.
         Task { onClose() }
     }
 
-    private func updatePreview() {
+    private func tabChanged() {
+        shortcuts.watch(window.isVisible && tabs.selectedTitle == Self.shortcuts)
         model.actions.preview(window.isVisible && tabs.selectedTitle == Self.appearance, .settingsWindow)
     }
 
@@ -61,9 +74,18 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     }
 }
 
+/// Escape closes it, unless what has the keyboard uses that key.
+private final class EscapableWindow: NSWindow {
+    override func cancelOperation(_ sender: Any?) { performClose(sender) }
+}
+
 private final class SettingsTabs: NSTabViewController {
     var onSelect: (() -> Void)?
     var selectedTitle: String? { tabViewItems[selectedTabViewItemIndex].label }
+
+    func select(_ title: String) {
+        if let index = tabViewItems.firstIndex(where: { $0.label == title }) { selectedTabViewItemIndex = index }
+    }
 
     override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         super.tabView(tabView, didSelect: tabViewItem)

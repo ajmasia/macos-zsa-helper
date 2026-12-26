@@ -19,12 +19,10 @@ struct GeneralSettings: View {
                 }
             }
             Section("Overlay") {
-                LabeledContent("Pin shortcut") {
-                    ShortcutRecorder(shortcut: $model.settings.pinShortcut, isRecording: $model.isRecordingShortcut)
-                }
-                if model.shortcutFailed {
-                    Text("macOS does not accept this shortcut. Another app may be using it.").foregroundStyle(.red)
-                }
+                GlobalShortcutRow(
+                    title: "Pin shortcut", action: .pin, standard: .pin,
+                    shortcut: $model.settings.pinShortcut, model: model
+                )
                 Toggle("Show it while a layer is active", isOn: $model.settings.showsAutomatically)
                 Group {
                     DelayRow(title: "Show after", milliseconds: $model.settings.showDelay)
@@ -32,6 +30,12 @@ struct GeneralSettings: View {
                 }
                 .disabled(!model.settings.showsAutomatically)
                 Toggle("Hide when taking a screenshot", isOn: $model.settings.hidesForScreenshots)
+            }
+            Section("Shortcuts") {
+                GlobalShortcutRow(
+                    title: "Open the list", action: .list, standard: .list,
+                    shortcut: $model.settings.listShortcut, model: model
+                )
             }
             Section {
                 Toggle("Bring back the base layer", isOn: $model.settings.bringsBackBaseLayer)
@@ -49,6 +53,32 @@ struct GeneralSettings: View {
         .onAppear(perform: model.refreshLoginItem)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.refreshLoginItem()
+        }
+    }
+}
+
+private struct GlobalShortcutRow: View {
+    let title: String
+    let action: SettingsModel.GlobalAction
+    let standard: KeyShortcut
+    @Binding var shortcut: KeyShortcut?
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        LabeledContent(title) {
+            ShortcutRecorder(standard: standard, shortcut: $shortcut, isRecording: Binding(
+                get: { model.recordingShortcut == action },
+                set: { isRecording in
+                    if isRecording {
+                        model.recordingShortcut = action
+                    } else if model.recordingShortcut == action {
+                        model.recordingShortcut = nil
+                    }
+                }
+            ))
+        }
+        if model.failedShortcuts.contains(action) {
+            Text("macOS does not accept this shortcut. It may be in use already.").foregroundStyle(.red)
         }
     }
 }

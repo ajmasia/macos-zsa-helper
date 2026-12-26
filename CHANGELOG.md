@@ -11,6 +11,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Opening the app again from Applications or Spotlight while it runs shows the preferences. They also open the first
   time the app is used.
+- *Shortcuts* tab in the preferences, with the shortcuts of the active Karabiner-Elements profile and the most useful ones
+  of macOS, read from the Mac, and a search by name or by keys. Control + Option + Command + / opens it, and it can be
+  changed. The app only reads them.
+
+### Changed
+
+- The preferences are larger, and Escape closes them.
 
 ## [0.1.1] - 2026-12-26
 
