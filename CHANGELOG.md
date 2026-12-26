@@ -18,6 +18,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - *Open at login* failed with "Operation not permitted" once the app was in another folder, as after installing it
   another way.
+- Two copies of the app in different folders could be open at once. Now the second one closes by itself.
 
 ## [0.1.0] - 2026-12-26
 
