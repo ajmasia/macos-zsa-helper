@@ -42,7 +42,7 @@ extension Layout {
     /// Transparent keys, and keys without any action, which Oryx compiles as transparent, do what the
     /// base layer does, and then the first one. The keyboard only reports the highest layer, so other
     /// layers in between are unknown.
-    private func effectiveKey(_ index: Int, onLayer layer: Int, base: Int) -> (key: Key, layer: Int)? {
+    func effectiveKey(_ index: Int, onLayer layer: Int, base: Int) -> (key: Key, layer: Int)? {
         for candidate in [layer, base, layers.first?.index ?? 0] {
             guard let keys = self.layer(candidate)?.keys, keys.indices.contains(index),
                   !keys[index].isTransparent

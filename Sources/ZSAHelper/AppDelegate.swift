@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.mainMenu = .settings(target: self, open: #selector(openSettings))
         settings.onChange = { [weak self] in self?.applySettings() }
         settings.onRecording = { [weak self] in self?.registerShortcut() }
+        overlay.isTakingScreenshot = { Screenshot.isBeingTaken }
         baseLayerMemory.onReturn = { [connection] in connection.moveToLayer($0) }
         activeLayer.onChange = { [weak self] in self?.updateMenuBar() }
         // Password fields turn on this protection of macOS, which is the same for every app.
@@ -122,7 +123,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func updateOverlay() {
-        overlayPanel.show(overlay.content, pressedKeys: overlay.pressedKeys, isVisible: overlay.isVisible)
+        overlayPanel.show(overlay.content, pressedKeys: overlay.pressedKeys, isVisible: overlay.isVisible,
+                          atOnce: overlay.hidesAtOnce)
         settings.isPinned = overlay.isPinned
         baseLayerMemory.update(status: connection.status, layout: layout.state, resting: overlay.restingLayer)
         updateDetails()

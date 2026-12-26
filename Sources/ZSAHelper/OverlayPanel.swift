@@ -53,7 +53,7 @@ final class OverlayPanel {
         if isShown { place() }
     }
 
-    func show(_ content: OverlayModel.Content, pressedKeys: Set<Int>, isVisible: Bool) {
+    func show(_ content: OverlayModel.Content, pressedKeys: Set<Int>, isVisible: Bool, atOnce: Bool) {
         view.pressedKeys = pressedKeys
         if content != view.content {
             view.content = content
@@ -63,6 +63,8 @@ final class OverlayPanel {
         }
         capsLock.isFollowed = isVisible && view.hasCapsLockKey
         if isVisible { place() }
+        // Also while it was already fading out.
+        if atOnce, !isVisible { panel.orderOut(nil) }
         guard isVisible != isShown else { return }
         isShown = isVisible
         if isVisible { panel.orderFrontRegardless() }
