@@ -14,6 +14,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - *Shortcuts* tab in the preferences, with the shortcuts of the active Karabiner-Elements profile and the most useful ones
   of macOS, read from the Mac, and a search by name or by keys. Option + / opens it, and it can be
   changed. The app only reads them.
+- The shortcuts of the list can be renamed or hidden, and others added by hand with their keys, name and group. The app
+  only shows them.
 
 ### Changed
 

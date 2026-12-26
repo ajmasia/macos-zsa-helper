@@ -155,6 +155,8 @@ rm -r ~/Library/Application\ Support/dev.ajmasia.zsa-helper
   size. *Preferences…* (`⌘,`) has the rest.
 - **`⌥/`:** opens the list of shortcuts, ready to search by name or by keys (`half`, `cmd 1`). It has the ones of
   your active Karabiner-Elements profile and the most useful ones of macOS. Press it again, or Escape, to close it.
+  The menu of each line renames or hides it, and **+** adds one of your own. Its keys can be recorded or written
+  (`cmd shift k`), and the app only shows it: it does nothing when you press them.
 - **Open the app again** from Applications or Spotlight: it shows the preferences, also when the icon is hidden
   behind the notch.
 

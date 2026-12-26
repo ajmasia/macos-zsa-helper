@@ -71,7 +71,7 @@ struct ShortcutRecorder: View {
 
 extension NSEvent {
     /// How macOS names the key in menus.
-    fileprivate var keyName: String {
+    var keyName: String {
         KeyNames.special[Int(keyCode)] ?? characters(byApplyingModifiers: [])?.uppercased() ?? ""
     }
 }
