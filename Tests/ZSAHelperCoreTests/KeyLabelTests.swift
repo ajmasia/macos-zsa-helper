@@ -74,6 +74,7 @@ struct KeyLabelTests {
         for code in ["KC_MS_BTN1", "KC_BTN1", "MS_BTN1"] {
             #expect(only(.init(tap: .init(code: code))).main == "Click")
         }
+        #expect(only(.init(tap: .init(code: "KC_MS_BTN8"))).main == "Button 8")
     }
 
     @Test func dimsWhatComesFromTheBaseLayer() {

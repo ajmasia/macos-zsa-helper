@@ -72,7 +72,8 @@ enum KeycodeLabels {
     /// Older `KC_MS_*` and `KC_BTN*` names and the newer `MS_*` ones.
     private static let mouse: [String: String] = {
         var labels: [String: String] = [:]
-        for (index, name) in ["Click", "Right", "Middle", "Back", "Fwd"].enumerated() {
+        let buttons = ["Click", "Right", "Middle", "Back", "Fwd", "Button 6", "Button 7", "Button 8"]
+        for (index, name) in buttons.enumerated() {
             for prefix in ["KC_MS_BTN", "KC_BTN", "MS_BTN"] { labels["\(prefix)\(index + 1)"] = name }
         }
         for (name, arrow) in [("UP", "↑"), ("DOWN", "↓"), ("LEFT", "←"), ("RIGHT", "→")] {
