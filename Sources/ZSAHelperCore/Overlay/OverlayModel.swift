@@ -27,7 +27,7 @@ public final class OverlayModel {
     public private(set) var isVisible = false
     public private(set) var isPinned = false
     /// Hidden for a screenshot: fading out would still be in it.
-    public var hidesAtOnce: Bool { visibility.isTakingScreenshot }
+    public private(set) var hidesAtOnce = false
 
     /// Where the look of the overlay is being changed. It shows until there is none left.
     private var previews: Set<Preview> = [] {
@@ -203,6 +203,7 @@ public final class OverlayModel {
         let newPressed = visibility.isVisible && settings.lightsUpPressedKeys && !isTypingPassword()
             ? Set(baseLayer.pressed.compactMap(VoyagerGeometry.index)) : []
         guard newContent != content || visibility.isVisible != isVisible || visibility.isPinned != isPinned
+                || visibility.isTakingScreenshot != hidesAtOnce
                 || newBase != currentBase || newPressed != pressedKeys || restingLayer != baseLayer.base
         else { return }
         content = newContent
@@ -210,6 +211,7 @@ public final class OverlayModel {
         currentBase = newBase
         restingLayer = baseLayer.base
         isPinned = visibility.isPinned
+        hidesAtOnce = visibility.isTakingScreenshot
         isVisible = visibility.isVisible
         onChange?()
     }

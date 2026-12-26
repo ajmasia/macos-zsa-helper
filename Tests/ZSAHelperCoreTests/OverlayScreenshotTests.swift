@@ -217,6 +217,19 @@ struct OverlayScreenshotTests {
         capture()
         #expect(model.isVisible)
     }
+
+    /// It fades out for longer than that.
+    @Test func tellsAboutAScreenshotWhileFadingOut() {
+        rest()
+        model.togglePin()
+        press(layerKey)
+        report(1)
+        model.togglePin()
+        var hidesAtOnce = false
+        model.onChange = { [model] in hidesAtOnce = model.hidesAtOnce }
+        press(captureKey)
+        #expect(hidesAtOnce)
+    }
 }
 
 /// Keys that also do something else, and which ones take a screenshot.
