@@ -109,10 +109,15 @@ your Mac:
 
 ```bash
 brew install ajmasia/tap/zsa-helper
-zsa-helper        # opens the app
+zsa-helper
 ```
 
-To have it in Launchpad and Spotlight, install it from the repository instead.
+`zsa-helper` puts the app in `/Applications` and opens it. Afterwards, open it like any other app. To update it:
+
+```bash
+brew upgrade zsa-helper
+zsa-helper
+```
 
 ### From the repository
 
@@ -126,11 +131,18 @@ It builds the app, puts it in `/Applications` and opens it. Run it again after `
 
 ### Uninstall
 
-Switch off *Open at login* and quit the app from its panel. Then run `brew uninstall zsa-helper`, or move
-the app from `/Applications` to the Trash. To remove also its settings and saved layouts:
+Switch off *Open at login* and quit the app from its panel. Then move it from `/Applications` to the Trash or,
+with Homebrew:
 
 ```bash
-defaults delete dev.ajmasia.zsa-helper
+zsa-helper remove
+brew uninstall zsa-helper
+```
+
+To remove also its settings and saved layouts:
+
+```bash
+defaults delete dev.ajmasia.macos-zsa-helper
 rm -r ~/Library/Application\ Support/dev.ajmasia.zsa-helper
 ```
 
@@ -181,8 +193,8 @@ the details of the keyboard and its layout.
 | *This firmware is not an Oryx layout* | There is no layout to download. |
 | *… is not supported, only the Voyager is* | Another ZSA keyboard is connected. |
 
-- **It does not open at login after updating it with Homebrew:** each version is in its own folder. Switch
-  *Open at login* off and on again.
+- ***Open at login* says "Operation not permitted":** it is version 0.1.0, which fails once the app is in another
+  folder. Update it and switch it on again. Your settings are kept.
 - **Logs:** `log show --last 1h --predicate 'subsystem == "dev.ajmasia.zsa-helper"'`. They have neither
   key presses nor layers.
 
@@ -202,6 +214,7 @@ the details of the keyboard and its layout.
 | `swiftlint --strict` | Style, as in CI |
 | `scripts/make-app.sh` | Builds `build/ZSA Helper.app` |
 | `scripts/install.sh` | Builds it and installs it in `/Applications` |
+| `scripts/zsa-helper` | The command of Homebrew, also used by `install.sh` |
 | `scripts/screenshots.sh` | Draws the images of this page again |
 | `scripts/make-icon.sh` | Draws the icon of the app again |
 

@@ -26,6 +26,7 @@ jobs:
       - run: swift test
       - run: scripts/make-app.sh
       - run: codesign --verify --strict "build/ZSA Helper.app"
+      - run: codesign --display --requirements - "build/ZSA Helper.app" | grep 'identifier "dev.ajmasia.macos-zsa-helper"'
 
   lint:
     name: Lint

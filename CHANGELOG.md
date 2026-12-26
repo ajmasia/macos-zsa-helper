@@ -7,6 +7,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-26
+
+### Added
+
+- With Homebrew, the `zsa-helper` command puts the app in the Applications folder, so that it is among the other apps and
+  Spotlight finds it, and updates it there. `zsa-helper remove` takes it away.
+
+### Fixed
+
+- *Open at login* failed with "Operation not permitted" once the app was in another folder, as after installing it
+  another way. The app has a new identifier for that, `dev.ajmasia.macos-zsa-helper`, and moves the settings to it.
+  Switch on *Open at login* again if you used it in 0.1.0.
+- Two copies of the app in different folders could be open at once. Now the second one closes by itself.
+  A copy of 0.1.0 does not know about this: remove it if you have one in another folder.
+
 ## [0.1.0] - 2026-12-26
 
 First release, with the features of [version 0.6.0 of the GNOME extension][gnome] adapted to macOS.
@@ -49,5 +64,6 @@ An unofficial project, not affiliated with ZSA Technology Labs.
 - Installation from the repository, with one command, or with Homebrew.
 
 [gnome]: https://github.com/ajmasia/gnome-shell-extension-zsa-helper
-[Unreleased]: https://github.com/ajmasia/macos-zsa-helper/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ajmasia/macos-zsa-helper/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ajmasia/macos-zsa-helper/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ajmasia/macos-zsa-helper/releases/tag/v0.1.0

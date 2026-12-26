@@ -1,0 +1,71 @@
+#!/bin/bash
+# Puts the app that was built in the Applications folder, if it is not there yet, and opens it.
+# Homebrew installs this command with the path of the app it has built. A formula cannot write in that folder.
+set -euo pipefail
+
+built="${ZSA_HELPER_BUILT:-@APP@}"
+folder="${ZSA_HELPER_FOLDER:-/Applications}"
+app="$folder/ZSA Helper.app"
+id="dev.ajmasia.macos-zsa-helper"
+# The one of version 0.1.0.
+earlier_id="dev.ajmasia.zsa-helper"
+
+fail() {
+    echo "zsa-helper: $1" >&2
+    exit 1
+}
+
+is_ours() {
+    local found
+    found="$(defaults read "$app/Contents/Info" CFBundleIdentifier 2>/dev/null)" || return 1
+    [ "$found" = "$id" ] || [ "$found" = "$earlier_id" ]
+}
+
+is_open() {
+    pgrep -U "$(id -u)" -x ZSAHelper >/dev/null
+}
+
+quit() {
+    pkill -U "$(id -u)" -x ZSAHelper || return 0
+    for _ in {1..50}; do
+        is_open || return 0
+        sleep 0.1
+    done
+    fail "the app is still open. Quit it and run this again."
+}
+
+if [ -e "$app" ] && ! is_ours; then
+    fail "$app is another app. Nothing has been changed."
+fi
+
+case "${1:-}" in
+"")
+    [ -d "$built" ] || fail "there is no app in $built"
+    if ! diff -rq "$built" "$app" >/dev/null 2>&1; then
+        [ -w "$folder" ] || fail "you cannot write in $folder. Copy the app there by hand from $built"
+        # Complete before the one that was there goes.
+        new="$folder/.ZSA Helper.$$.app"
+        trap 'rm -rf "$new"' EXIT
+        ditto "$built" "$new"
+        quit
+        rm -rf "$app"
+        mv "$new" "$app"
+        echo "Installed in $app"
+    elif ! pgrep -U "$(id -u)" -f "^$app/" >/dev/null; then
+        # A copy opened from another folder keeps the keyboard.
+        quit
+    fi
+    open "$app"
+    ;;
+remove)
+    [ -e "$app" ] || fail "the app is not in $folder"
+    quit
+    rm -rf "$app"
+    echo "Removed $app"
+    ;;
+*)
+    echo "Usage: zsa-helper          puts the app in $folder, or updates it, and opens it"
+    echo "       zsa-helper remove   removes it from there"
+    [ "$1" = "--help" ] || exit 2
+    ;;
+esac
