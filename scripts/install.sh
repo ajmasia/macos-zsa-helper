@@ -12,8 +12,15 @@ fi
 
 scripts/make-app.sh
 # Only one can follow the keyboard, wherever it was opened from.
-if pkill -x ZSAHelper; then
-    while pgrep -x ZSAHelper >/dev/null; do sleep 0.1; done
+if pkill -U "$(id -u)" -x ZSAHelper; then
+    for _ in {1..50}; do
+        pgrep -U "$(id -u)" -x ZSAHelper >/dev/null || break
+        sleep 0.1
+    done
+    if pgrep -U "$(id -u)" -x ZSAHelper >/dev/null; then
+        echo "ZSA Helper is still open. Quit it and run this again." >&2
+        exit 1
+    fi
 fi
 rm -rf "$app"
 cp -R "build/ZSA Helper.app" "$app"
