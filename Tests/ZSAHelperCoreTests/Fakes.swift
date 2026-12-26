@@ -77,7 +77,11 @@ extension HIDDeviceInfo {
 /// Preferences that leave nothing on the disk.
 final class MemoryDefaults: UserDefaults {
     private var values: [String: Any] = [:]
+    /// The ones saved under other identifiers.
+    var domains: [String: [String: Any]] = [:]
 
+    override func persistentDomain(forName name: String) -> [String: Any]? { domains[name] }
+    override func removePersistentDomain(forName name: String) { domains[name] = nil }
     override func object(forKey key: String) -> Any? { values[key] }
     override func data(forKey key: String) -> Data? { values[key] as? Data }
     override func dictionary(forKey key: String) -> [String: Any]? { values[key] as? [String: Any] }
