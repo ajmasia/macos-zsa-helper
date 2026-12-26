@@ -157,6 +157,17 @@ struct KarabinerShortcutsTests {
         #expect(found.map(\.title) == ["O", "F13"])
     }
 
+    @Test("Caps Lock can be held like a modifier")
+    func capsLock() throws {
+        let found = try items("""
+            {"description": "Arrows", "manipulators": [
+                {"from": {"key_code": "h", "modifiers": {"mandatory": ["caps_lock"]}},
+                 "to": [{"key_code": "left_arrow"}]}
+            ]}
+            """)
+        #expect(found == [item("Arrows", .capsLock, "H")])
+    }
+
     @Test("Keys pressed at once and buttons of the mouse")
     func otherKeys() throws {
         let found = try items("""
@@ -207,9 +218,15 @@ struct ShortcutItemTests {
     @Test("It is found by what the list shows", arguments: [
         KeyCombination(.rightCommand, "1"), KeyCombination([], "J + K"), KeyCombination(.control, "Keypad 1"),
         KeyCombination([.function, .control], "←"), KeyCombination([.command, .rightCommand], "["),
+        KeyCombination(.capsLock, "O"),
     ])
     func shown(keys: KeyCombination) {
         #expect(ShortcutItem(name: "Any", keys: keys).matches(keys.title))
+    }
+
+    @Test("Each key of the ones pressed at once can be written as a word", arguments: ["caps", "left", "arrow"])
+    func wordsOfSeveralKeys(search: String) {
+        #expect(item("Any", [], "⇪ + ←").matches(search))
     }
 
     @Test("One side is told from the other")
@@ -260,6 +277,7 @@ struct ShortcutItemTests {
         let run = ShortcutItem.joiningRuns((1...5).map { item("Tabs", .command, String($0)) })
         #expect(run[0].matches("cmd 3"))
         #expect(run[0].matches("⌘3"))
+        #expect(run[0].matches(run[0].title))
         #expect(!run[0].matches("cmd 7"))
     }
 }

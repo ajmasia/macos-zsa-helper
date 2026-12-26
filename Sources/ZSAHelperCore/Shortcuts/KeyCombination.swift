@@ -15,6 +15,9 @@ public struct KeyCombination: Hashable, Sendable {
         public static let rightShift = Modifiers(rawValue: 1 << 7)
         public static let rightCommand = Modifiers(rawValue: 1 << 8)
 
+        /// Only Karabiner uses it as one.
+        public static let capsLock = Modifiers(rawValue: 1 << 9)
+
         private struct Kind {
             let either: Modifiers
             let right: Modifiers
@@ -25,6 +28,7 @@ public struct KeyCombination: Hashable, Sendable {
         /// In the order of macOS menus.
         private static let all = [
             Kind(either: .function, right: [], symbol: "fn", words: ["fn", "function", "globe"]),
+            Kind(either: .capsLock, right: [], symbol: "⇪", words: ["caps", "lock"]),
             Kind(either: .control, right: .rightControl, symbol: "⌃", words: ["control", "ctrl"]),
             Kind(either: .option, right: .rightOption, symbol: "⌥", words: ["option", "alt"]),
             Kind(either: .shift, right: .rightShift, symbol: "⇧", words: ["shift"]),
@@ -84,6 +88,6 @@ public struct KeyCombination: Hashable, Sendable {
 
     /// Some keys have several, such as `Keypad 1` or `J + K`.
     private var keyWords: [String] {
-        key.lowercased().split(separator: " ").map(String.init) + (KeyNames.words[key] ?? [])
+        key.split(separator: " ").flatMap { [$0.lowercased()] + (KeyNames.words[String($0)] ?? []) }
     }
 }

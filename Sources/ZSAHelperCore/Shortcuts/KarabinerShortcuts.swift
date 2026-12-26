@@ -65,21 +65,19 @@ public enum KarabinerShortcuts {
     ]
 
     private static func modifiers(_ names: [String]) -> KeyCombination.Modifiers {
-        names.reduce(into: []) { result, name in
-            switch name {
-            case "fn": result.insert(.function)
-            case "control", "left_control": result.insert(.control)
-            case "option", "left_option", "left_alt": result.insert(.option)
-            case "shift", "left_shift": result.insert(.shift)
-            case "command", "left_command", "left_gui": result.insert(.command)
-            case "right_control": result.insert(.rightControl)
-            case "right_option", "right_alt": result.insert(.rightOption)
-            case "right_shift": result.insert(.rightShift)
-            case "right_command", "right_gui": result.insert(.rightCommand)
-            default: break
-            }
-        }
+        KeyCombination.Modifiers(names.compactMap { modifierNames[$0] })
     }
+
+    /// Without a side, any of them works, as in macOS.
+    private static let modifierNames: [String: KeyCombination.Modifiers] = [
+        "fn": .function, "caps_lock": .capsLock,
+        "control": .control, "left_control": .control, "right_control": .rightControl,
+        "option": .option, "left_option": .option, "left_alt": .option,
+        "right_option": .rightOption, "right_alt": .rightOption,
+        "shift": .shift, "left_shift": .shift, "right_shift": .rightShift,
+        "command": .command, "left_command": .command, "left_gui": .command,
+        "right_command": .rightCommand, "right_gui": .rightCommand,
+    ]
 
     // Karabiner takes one value where it also takes a list.
     private static func strings(_ value: Any?) -> [String] {
