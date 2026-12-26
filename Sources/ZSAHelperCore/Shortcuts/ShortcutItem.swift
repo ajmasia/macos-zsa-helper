@@ -2,12 +2,15 @@ import Foundation
 
 /// A line of the list of shortcuts.
 public struct ShortcutItem: Hashable, Sendable {
-    public var name: String
+    public private(set) var name: String
+    /// When it works, after the name.
+    private let note: String
     /// More than one when the line stands for a run, such as ⌘1 to ⌘5.
     public private(set) var keys: [KeyCombination]
 
-    public init(name: String, keys: KeyCombination) {
-        self.name = name
+    public init(name: String, keys: KeyCombination, note: String = "") {
+        self.note = note.isEmpty ? "" : " \(note)"
+        self.name = name + self.note
         self.keys = [keys]
     }
 
@@ -24,24 +27,29 @@ public struct ShortcutItem: Hashable, Sendable {
         var result: [(item: ShortcutItem, stem: String)] = []
         for item in items {
             let stem = item.stem
-            if let run = result.lastIndex(where: { $0.stem == stem && item.follows($0.item) }) {
+            let run = result.lastIndex { last, lastStem in
+                lastStem == stem && last.note == item.note && item.follows(last)
+            }
+            if let run {
                 result[run].item.keys += item.keys
             } else {
                 result.append((item, stem))
             }
         }
         return result.map { item, stem in
-            guard item.keys.count > 1, stem != item.name, let first = item.keys.first, let last = item.keys.last
+            guard item.keys.count > 1, stem + item.note != item.name,
+                  let first = item.keys.first, let last = item.keys.last
             else { return item }
             var item = item
-            item.name = "\(stem) \(first.key)–\(last.key)"
+            item.name = "\(stem) \(first.key)–\(last.key)\(item.note)"
             return item
         }
     }
 
-    /// The name without the number of its key: "Switch to Desktop" for ⌃2, "Switch to Desktop 2".
+    /// The name without the note nor the number of its key: "Switch to Desktop" for ⌃2, "Switch to Desktop 2".
     private var stem: String {
-        guard let key = keys.first?.key, Int(key) != nil, name.hasSuffix(" \(key)") else { return name }
+        let name = name.dropLast(note.count)
+        guard let key = keys.first?.key, Int(key) != nil, name.hasSuffix(" \(key)") else { return String(name) }
         return String(name.dropLast(key.count + 1))
     }
 

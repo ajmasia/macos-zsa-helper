@@ -153,7 +153,8 @@ struct KarabinerShortcutsTests {
                  "conditions": [{"type": "variable_if", "name": "hyper", "value": 0}]}
             ]}
             """)
-        #expect(found == [item("Apps (while hyper is on)", [], "O"), item("Apps", [], "F13")])
+        #expect(found.map(\.name) == ["Apps (while hyper is on)", "Apps"])
+        #expect(found.map(\.title) == ["O", "F13"])
     }
 
     @Test("Keys pressed at once and buttons of the mouse")
@@ -190,6 +191,31 @@ struct ShortcutItemTests {
         let joined = ShortcutItem.joiningRuns(desktops + tabs + [item("Other", .command, "6")])
         #expect(joined.map(\.name) == ["Switch to Desktop 1–3", "Tabs", "Other"])
         #expect(joined.map(\.title) == ["⌃1 – ⌃3", "⌘1 – ⌘5", "⌘6"])
+    }
+
+    @Test("Runs in a layer keep saying so")
+    func runsInALayer() {
+        let items = (1...3).map {
+            ShortcutItem(name: "Desktop \($0)", keys: KeyCombination([], String($0)), note: "(while hyper is on)")
+        }
+        let outside = item("Desktop 4", [], "4")
+        #expect(ShortcutItem.joiningRuns(items + [outside]).map(\.name) == [
+            "Desktop 1–3 (while hyper is on)", "Desktop 4",
+        ])
+    }
+
+    @Test("It is found by what the list shows", arguments: [
+        KeyCombination(.rightCommand, "1"), KeyCombination([], "J + K"), KeyCombination(.control, "Keypad 1"),
+        KeyCombination([.function, .control], "←"), KeyCombination([.command, .rightCommand], "["),
+    ])
+    func shown(keys: KeyCombination) {
+        #expect(ShortcutItem(name: "Any", keys: keys).matches(keys.title))
+    }
+
+    @Test("One side is told from the other")
+    func sides() {
+        #expect(item("Any", .rightCommand, "1").matches("right cmd"))
+        #expect(!item("Any", .command, "1").matches("right cmd"))
     }
 
     @Test("Two runs that take turns are two lines")

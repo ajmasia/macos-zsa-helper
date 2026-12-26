@@ -47,6 +47,7 @@ public struct KeyCombination: Hashable, Sendable {
 
         var words: [String] {
             Self.all.filter { anySide.contains($0.either) }.flatMap(\.words)
+                + (Self.all.contains { !isDisjoint(with: $0.right) } ? ["right"] : [])
         }
     }
 
@@ -73,11 +74,16 @@ public struct KeyCombination: Hashable, Sendable {
         for part in modifiers.anySide.symbols {
             if let place = rest.range(of: part) { rest.removeSubrange(place) }
         }
-        return rest.isEmpty || rest == key.lowercased() || KeyNames.words[key]?.contains(rest) == true
+        return rest.isEmpty || keyWords.contains(rest)
     }
 
     /// Everything it can be searched by.
     var words: [String] {
-        modifiers.words + [key.lowercased()] + (KeyNames.words[key] ?? [])
+        modifiers.words + keyWords
+    }
+
+    /// Some keys have several, such as `Keypad 1` or `J + K`.
+    private var keyWords: [String] {
+        key.lowercased().split(separator: " ").map(String.init) + (KeyNames.words[key] ?? [])
     }
 }

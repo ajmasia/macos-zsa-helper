@@ -36,7 +36,7 @@ public enum KarabinerShortcuts {
         if keys.modifiers.isEmpty, let target, target.modifiers.isEmpty { return nil }
         let name = target.flatMap { names[$0.anySide] }
             ?? text(manipulator["description"]) ?? text(rule["description"]) ?? target.map { "Sends \($0.title)" }
-        return ShortcutItem(name: (name ?? "No description") + layers(of: manipulator), keys: keys)
+        return ShortcutItem(name: name ?? "No description", keys: keys, note: layers(of: manipulator))
     }
 
     /// A layer made with Karabiner is a variable that is on while a key is held.
@@ -44,7 +44,7 @@ public enum KarabinerShortcuts {
         let names = list(manipulator["conditions"]).filter {
             $0["type"] as? String == "variable_if" && ($0["value"] as? Int) != 0
         }.compactMap { text($0["name"]) }
-        return names.isEmpty ? "" : " (while \(names.joined(separator: ", ")) is on)"
+        return names.isEmpty ? "" : "(while \(names.joined(separator: ", ")) is on)"
     }
 
     private static func target(of action: JSON) -> KeyCombination? {
