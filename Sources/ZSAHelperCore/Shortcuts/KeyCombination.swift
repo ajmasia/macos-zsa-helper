@@ -67,6 +67,15 @@ public struct KeyCombination: Hashable, Sendable {
 
     var anySide: KeyCombination { KeyCombination(modifiers.anySide, key) }
 
+    /// Whether these are its symbols, in any order, or some of them: `⌘⇧4`, `⌃⌥`, `fn⌃←`.
+    func isWritten(as text: some StringProtocol) -> Bool {
+        var rest = String(text)
+        for part in modifiers.anySide.symbols {
+            if let place = rest.range(of: part) { rest.removeSubrange(place) }
+        }
+        return rest.isEmpty || rest == key.lowercased() || KeyNames.words[key]?.contains(rest) == true
+    }
+
     /// Everything it can be searched by.
     var words: [String] {
         modifiers.words + [key.lowercased()] + (KeyNames.words[key] ?? [])

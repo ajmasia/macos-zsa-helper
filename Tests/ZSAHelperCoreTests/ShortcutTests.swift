@@ -56,6 +56,8 @@ struct MacShortcutsTests {
     func function() {
         #expect(title("Previous desktop", saved: ["79": changed(true, [65535, 123, 8_650_752])]) == "⌃←")
         #expect(title("Tile Left Half", saved: ["240": changed(true, [65535, 123, 8_650_752])]) == "fn ⌃ ←")
+        #expect(title("Tile Left Half", saved: ["240": changed(true, [65535, 123, 9_175_040])]) == "⌃⌥←")
+        #expect(title("Show Spotlight search", saved: ["64": changed(true, [32, 49, 8_388_608])]) == "fn Space")
     }
 
     @Test("Damaged values leave the usual ones", arguments: [[], [1], [65535, 65535, 0]])
@@ -141,6 +143,19 @@ struct KarabinerShortcutsTests {
         #expect(found == [item("On", .command, "K")])
     }
 
+    @Test("The ones of a layer say so, as their keys do nothing without it")
+    func layers() throws {
+        let found = try items("""
+            {"description": "Apps", "manipulators": [
+                {"from": {"key_code": "o"}, "to": [{"shell_command": "x"}],
+                 "conditions": [{"type": "variable_if", "name": "hyper", "value": 1}, {"type": "device_if"}]},
+                {"from": {"key_code": "f13"}, "to": [{"shell_command": "x"}],
+                 "conditions": [{"type": "variable_if", "name": "hyper", "value": 0}]}
+            ]}
+            """)
+        #expect(found == [item("Apps (while hyper is on)", [], "O"), item("Apps", [], "F13")])
+    }
+
     @Test("Keys pressed at once and buttons of the mouse")
     func otherKeys() throws {
         let found = try items("""
@@ -175,6 +190,21 @@ struct ShortcutItemTests {
         let joined = ShortcutItem.joiningRuns(desktops + tabs + [item("Other", .command, "6")])
         #expect(joined.map(\.name) == ["Switch to Desktop 1–3", "Tabs", "Other"])
         #expect(joined.map(\.title) == ["⌃1 – ⌃3", "⌘1 – ⌘5", "⌘6"])
+    }
+
+    @Test("Two runs that take turns are two lines")
+    func alternateRuns() {
+        let items = (1...3).flatMap {
+            [item("Tabs", .command, String($0)), item("Tabs", .rightCommand, String($0))]
+        }
+        #expect(ShortcutItem.joiningRuns(items).map(\.title) == ["⌘1 – ⌘3", "right ⌘ 1 – right ⌘ 3"])
+    }
+
+    @Test("Symbols are found in any order, and only with their key", arguments: [
+        ("⌘⇧4", true), ("⇧⌘4", true), ("⌘⇧", true), ("4⌘", true), ("⌘5", false), ("⌥4", false), ("⌘s", false),
+    ])
+    func symbols(search: String, isFound: Bool) {
+        #expect(item("Save picture", [.shift, .command], "4").matches(search) == isFound)
     }
 
     @Test("Only keys that follow one another, with the same modifiers, make a run")

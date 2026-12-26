@@ -21,6 +21,9 @@ public enum KeyNames {
         79: "F18", 80: "F19", 90: "F20",
     ]
 
+    /// The special ones except those that every keyboard has next to the letters.
+    static let alwaysWithFunction = Set(special.keys).subtracting([36, 48, 49, 51, 53])
+
     /// Karabiner's name of a key.
     static func karabiner(_ code: String) -> String {
         if let known = karabinerNames[code] { return known }

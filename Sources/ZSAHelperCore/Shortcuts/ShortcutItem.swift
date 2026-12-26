@@ -18,13 +18,14 @@ public struct ShortcutItem: Hashable, Sendable {
 
     // MARK: Runs
 
-    /// Joins the ones that only differ in a number that goes up, in the keys and maybe in the name.
+    /// Joins the ones that only differ in a number that goes up, in the keys and maybe in the name. There may be
+    /// others in between, as when a rule does each number with both sides.
     public static func joiningRuns(_ items: [ShortcutItem]) -> [ShortcutItem] {
         var result: [(item: ShortcutItem, stem: String)] = []
         for item in items {
             let stem = item.stem
-            if let last = result.last, last.stem == stem, item.follows(last.item) {
-                result[result.count - 1].item.keys += item.keys
+            if let run = result.lastIndex(where: { $0.stem == stem && item.follows($0.item) }) {
+                result[run].item.keys += item.keys
             } else {
                 result.append((item, stem))
             }
@@ -57,16 +58,14 @@ public struct ShortcutItem: Hashable, Sendable {
     public func matches(_ search: String) -> Bool {
         let name = Self.plain(name)
         let nameWords = name.split { !$0.isLetter && !$0.isNumber }
-        let titles = keys.map { Self.plain($0.title.replacing(" ", with: "")) }
         let keyWords = Set(keys.flatMap(\.words))
         return Self.plain(search).split { $0.isWhitespace || $0 == "+" }.allSatisfy { word in
-            if titles.contains(where: { $0 == word }) || keyWords.contains(String(word)) { return true }
+            if keyWords.contains(String(word)) || keys.contains(where: { $0.isWritten(as: word) }) { return true }
             // A letter on its own is a key, or how a word starts: it is inside almost every name.
             if word.count == 1, word.allSatisfy({ $0.isLetter || $0.isNumber }) {
                 return nameWords.contains { $0.hasPrefix(word) }
             }
-            return name.contains(word) || titles.contains { $0.contains(word) }
-                || keyWords.contains { $0.hasPrefix(word) }
+            return name.contains(word) || keyWords.contains { $0.hasPrefix(word) }
         }
     }
 

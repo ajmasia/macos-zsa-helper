@@ -47,8 +47,10 @@ public enum MacShortcuts {
         var modifiers = flags.reduce(into: KeyCombination.Modifiers()) { result, flag in
             if numbers[2] & flag.bit != 0 { result.insert(flag.modifier) }
         }
-        // macOS sets this one for arrows and function keys, whether or not Fn has to be held.
-        if KeyNames.special[numbers[1]] != nil, !known.keys.modifiers.contains(.function) {
+        // macOS sets this one for arrows and function keys, whether or not Fn has to be held. Only the usual keys
+        // tell.
+        if KeyNames.alwaysWithFunction.contains(numbers[1]) {
+            if KeyCombination(modifiers.union(.function), key) == known.keys { return known.keys }
             modifiers.remove(.function)
         }
         return KeyCombination(modifiers, key)
